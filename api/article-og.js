@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   }
 
   const userAgent = req.headers['user-agent'] || '';
-  const isSocialCrawler = /facebookexternalhit|facebot|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot|redditbot|pinterest|skypeuripreview|embedly|quora link preview|googlebot|bingbot|yandex|duckduckbot|crawler|spider|bot\\b/i.test(userAgent);
+  const isSocialCrawler = /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|facebookcatalog|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot|redditbot|pinterest|skypeuripreview|embedly|quora link preview|googlebot|bingbot|yandex|duckduckbot|crawler|spider|bot\\b/i.test(userAgent);
 
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
