@@ -305,39 +305,58 @@ function FootballLive() {
 
 function FrontPages() {
   const [refreshKey, setRefreshKey] = useState(0)
+  const [updatedAt, setUpdatedAt] = useState(() => new Date())
 
   useEffect(() => {
-    const timer = window.setInterval(() => setRefreshKey((key) => key + 1), 10 * 60 * 1000)
+    const timer = window.setInterval(() => {
+      setRefreshKey((key) => key + 1)
+      setUpdatedAt(new Date())
+    }, 10 * 60 * 1000)
     return () => window.clearInterval(timer)
   }, [])
+
+  const refreshFrontPages = () => {
+    setRefreshKey((key) => key + 1)
+    setUpdatedAt(new Date())
+  }
 
   return (
     <section className="frontpages-section section-wrap" aria-label="Πρωτοσέλιδα ελληνικών εφημερίδων">
       <div className="frontpages-heading">
-        <div>
-          <div className="section-label"><span>LIVE</span> / ΕΛΛΗΝΙΚΟΣ ΤΥΠΟΣ</div>
-          <h2>Τα πρωτοσέλιδα <span>της ημέρας.</span></h2>
-          <p>Οι πρώτες σελίδες του ελληνικού Τύπου, συγκεντρωμένες σε ένα σημείο.</p>
+        <div className="frontpages-heading-copy">
+          <div className="section-label"><span>ΣΗΜΕΡΑ</span> / ΕΛΛΗΝΙΚΟΣ ΤΥΠΟΣ</div>
+          <h2>Ο Τύπος <span>στο επίκεντρο.</span></h2>
+          <p>Μια γρήγορη ματιά στα πρωτοσέλιδα που διαμορφώνουν την επικαιρότητα.</p>
         </div>
-        <span className="frontpages-live"><i /> ΑΥΤΟΜΑΤΗ ΕΝΗΜΕΡΩΣΗ</span>
+        <div className="frontpages-tools">
+          <span className="frontpages-live"><i /> ΖΩΝΤΑΝΗ ΡΟΗ</span>
+          <button type="button" className="frontpages-refresh" onClick={refreshFrontPages} aria-label="Ανανέωση πρωτοσέλιδων">
+            <span aria-hidden="true">↻</span> ΑΝΑΝΕΩΣΗ
+          </button>
+        </div>
       </div>
-      <div className="frontpages-frame">
-        <iframe
-          key={refreshKey}
-          src="https://www.frontpages.gr/f/0/7"
-          title="Πρωτοσέλιδα ελληνικών εφημερίδων από το Frontpages.gr"
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      </div>
-      <div className="frontpages-footer">
-        <span>Ανανέωση ανά 10 λεπτά · Τα πρωτοσέλιδα παρέχονται από το Frontpages.gr</span>
-        <a href="https://www.frontpages.gr/" target="_blank" rel="noopener noreferrer">ΟΛΑ ΤΑ ΠΡΩΤΟΣΕΛΙΔΑ <Arrow /></a>
+      <div className="frontpages-panel">
+        <div className="frontpages-panel-top">
+          <div><span className="frontpages-panel-kicker">ΤΑ ΠΡΩΤΟΣΕΛΙΔΑ</span><strong>Η σημερινή εικόνα των εφημερίδων</strong></div>
+          <span className="frontpages-date">{updatedAt.toLocaleDateString('el-GR', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+        </div>
+        <div className="frontpages-frame">
+          <iframe
+            key={refreshKey}
+            src="https://www.frontpages.gr/f/0/7"
+            title="Πρωτοσέλιδα ελληνικών εφημερίδων από το Frontpages.gr"
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+        <div className="frontpages-panel-bottom">
+          <span>Τελευταία ανανέωση: {updatedAt.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })} · Αυτόματη ενημέρωση ανά 10 λεπτά</span>
+          <a href="https://www.frontpages.gr/" target="_blank" rel="noopener noreferrer">ΠΕΡΙΣΣΟΤΕΡΑ ΠΡΩΤΟΣΕΛΙΔΑ <Arrow /></a>
+        </div>
       </div>
     </section>
   )
 }
-
 
 const articles = []
 
