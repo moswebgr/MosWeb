@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import mosweb from './assets/mosweb-logo.svg'
+import mosweb from './assets/mosweb-logo.png'
 import Admin from './Admin.jsx'
 import { supabase } from './lib/supabase.js'
 import './App.css'
