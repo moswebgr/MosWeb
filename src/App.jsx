@@ -19,7 +19,7 @@ function CryptoTicker() {
     let active = true
     const loadPrices = async () => {
       try {
-        const response = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(cryptoSymbols)))
+        const response = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(cryptoSymbols)))
         if (!response.ok) throw new Error('Market data unavailable')
         const data = await response.json()
         if (!active || !Array.isArray(data)) return
