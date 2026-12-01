@@ -477,11 +477,6 @@ function Site() {
       <main id="top">
 
         {currentPage === 'home' && <section className="tech-home section-wrap">
-          <div className="tech-home-heading">
-            <h1>Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.</h1>
-            <p>Ειδήσεις, εξελίξεις, αναλύσεις και οδηγοί για την τεχνολογία, την επιστήμη, το διαδίκτυο και τον ψηφιακό κόσμο.</p>
-            <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
-          </div>
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
             <div className="tech-home-lead">
@@ -556,6 +551,11 @@ function Site() {
       </main>
 
       <footer className="site-footer">
+        <section className="footer-home-promo" aria-label="MOSWEB τεχνολογία και άρθρα">
+          <h2>Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.</h2>
+          <p>Ειδήσεις, εξελίξεις, αναλύσεις και οδηγοί για την τεχνολογία, την επιστήμη, το διαδίκτυο και τον ψηφιακό κόσμο.</p>
+          <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
+        </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:moswebgr@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
