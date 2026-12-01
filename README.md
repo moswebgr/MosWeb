@@ -1,31 +1,20 @@
 # MosWeb
 
-Official website and portfolio for MosWeb, showcasing web applications and digital products.
+MosWeb is an independent technology blog featuring practical guides, tutorials, and explainers about Windows, Windows PE (WinPE), Linux, software, and web development.
 
-## 🌐 Website
+## Website
 
-Visit: https://www.mosweb.gr
+https://mosweb.gr
 
-## 🚀 Featured project: MosSuite
+## Topics
 
-MosSuite is a free, open-source collection of browser-based productivity apps presented through a shared website and workspace. The portfolio showcases its current applications:
+- **Windows & WinPE** — Windows Preinstallation Environment, bootable media, customization, deployment, and troubleshooting.
+- **Linux** — Live USBs, distributions, and getting started.
+- **Web Development** — JavaScript, frameworks, and modern web concepts.
+- **WordPress** — Website maintenance and security.
+- **Mobile** — Android and iOS development topics.
 
-- **GridForge** — calendar and schedule management.
-- **SlideSpark** — create, edit, arrange, and present slides.
-- **PlanPilot** — organize tasks, priorities, due dates, and progress.
-- **DataNest** — manage structured records, custom fields, and CSV import/export.
-- **MailNest** — email workspace with folder views, message composition, local drafts, and Outlook connection controls.
-
-MosSuite is actively evolving. Some features run locally in the browser, and external integrations such as Outlook require valid provider configuration. 
-
-## ✨ MosWeb website features
-
-- Modern, responsive project portfolio.
-- Featured project card with product overview and direct links.
-- Responsive layout for desktop and mobile.
-- Clear project descriptions and portfolio navigation.
-
-## 🛠️ Technologies
+## Technology
 
 - React
 - Vite
@@ -33,7 +22,7 @@ MosSuite is actively evolving. Some features run locally in the browser, and ext
 - HTML5
 - CSS3
 
-## 📦 Installation
+## Local development
 
 ```bash
 git clone https://github.com/moswebgr/MosWeb.git
@@ -42,18 +31,14 @@ npm install
 npm run dev
 ```
 
-## 🏗️ Build
+## Production build
 
 ```bash
 npm run build
 ```
 
-## 📄 License
+## Author
 
-This project is licensed under the MIT License.
+Vasilis Moskofidis
 
-## 👨‍💻 Author
-
-Made by MosWeb.
-
-Website: https://www.mosweb.gr
+Website: https://mosweb.gr
