@@ -23,9 +23,6 @@ export default async function handler(req, res) {
     return res.status(503).send('Article preview is temporarily unavailable');
   }
 
-  const userAgent = req.headers['user-agent'] || '';
-  const isSocialCrawler = /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|facebookcatalog|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot|redditbot|pinterest|skypeuripreview|embedly|quora link preview|googlebot|bingbot|yandex|duckduckbot|crawler|spider|bot\b/i.test(userAgent);
-
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
@@ -48,11 +45,6 @@ export default async function handler(req, res) {
       && /^https:\/\//i.test(article.cover_image_url)
       ? article.cover_image_url
       : 'https://www.mosweb.gr/mosweb-logo.png';
-    if (!isSocialCrawler) {
-      res.setHeader('Cache-Control', 'no-store');
-      return res.redirect(302, pageUrl);
-    }
-
     const title = article.title + ' | MOSWEB';
     const description = article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.gr.';
     const siteResponse = await fetch('https://www.mosweb.gr/', {
