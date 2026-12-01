@@ -11,7 +11,7 @@ function Arrow() {
 
 const articles = []
 
-const topics = ['Windows', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Ασφάλεια & Απόρρητο', 'AI & Τεχνητή Νοημοσύνη', 'Οδηγοί Αγοράς', 'Gaming', 'Linux']
+const topics = ['Windows', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Οδηγοί Αγοράς', 'Gaming', 'Linux']
 
 function App() {
   return window.location.pathname === '/admin' ? <Admin /> : <Site />
