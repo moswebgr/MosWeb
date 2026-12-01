@@ -4,32 +4,6 @@ import { supabase } from './lib/supabase.js'
 import './App.css'
 
 
-function DonationWallet() {
-  const [copied, setCopied] = useState(false)
-  const wallet = '1MR9D45XHYGUGJ5T6pjnhoTG8oPyVCWmD4'
-
-  const copyWallet = async () => {
-    try {
-      await navigator.clipboard.writeText(wallet)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2200)
-    } catch {
-      setCopied(false)
-    }
-  }
-
-  return (
-    <section className="footer-donate" aria-label="Υποστήριξε το MOSWEB">
-      <h3>Υποστήριξε το MOSWEB</h3>
-      <p>Αν θέλεις να στηρίξεις τη δουλειά μας, μπορείς να κάνεις μια δωρεά σε Bitcoin (BTC) στο παρακάτω wallet.</p>
-      <div className="donation-wallet">
-        <code>{wallet}</code>
-        <button type="button" onClick={copyWallet}>{copied ? 'ΑΝΤΙΓΡΑΦΗ ΕΓΙΝΕ' : 'ΑΝΤΙΓΡΑΦΗ'}</button>
-      </div>
-      <small>Δίκτυο: Bitcoin (BTC) αποκλειστικά. Μην στείλεις άλλα κρυπτονομίσματα ή μέσω άλλου δικτύου.</small>
-    </section>
-  )
-}
 
 function CookieConsent() {
   const [consent, setConsent] = useState(() => {
@@ -741,7 +715,6 @@ function Site() {
         </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
-        <DonationWallet />
         <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:moswebgr@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a><button type="button" className="cookie-footer-link" onClick={() => window.dispatchEvent(new Event("mosweb:open-cookie-settings"))}>ΡΥΘΜΙΣΕΙΣ COOKIES</button><a href="/?page=privacy">ΑΠΟΡΡΗΤΟ</a></div>
       </footer>
     </div>
