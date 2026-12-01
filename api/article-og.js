@@ -69,7 +69,8 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:card', 'summary_large_image');
     html = setMeta(html, 'name', 'twitter:title', title);
     html = setMeta(html, 'name', 'twitter:description', description);
-    html = setMeta(html, 'name', 'twitter:image', imageUrl);\n    const structuredData = {
+    html = setMeta(html, 'name', 'twitter:image', imageUrl);
+    const structuredData = {
       '@context': 'https://schema.org',
       '@type': 'NewsArticle',
       headline: article.title,
