@@ -143,24 +143,32 @@ function App() {
           <div className="project-grid-heading"><span>DEVELOPMENT FOCUS</span><span>PORTFOLIO</span></div>
           <div className="project-grid">
             <article className="product-card">
-              <div className="product-card-top"><div className="product-logo blue" aria-hidden="true">A</div><span className="product-number">01</span></div>
+              <div className="product-card-top"><div className="product-brand-icons" aria-label="Android and Apple logos">
+                <img src="https://cdn.simpleicons.org/android" alt="Android" />
+                <img src="https://cdn.simpleicons.org/apple" alt="Apple" />
+              </div><span className="product-number">01</span></div>
               <div className="product-category">MOBILE DEVELOPMENT</div>
               <h3>Android &amp; iOS</h3>
               <p>Mobile application development for Android and iOS platforms.</p>
               <span className="product-status">DEVELOPMENT</span>
             </article>
             <article className="product-card">
-              <div className="product-card-top"><div className="product-logo orange" aria-hidden="true">W</div><span className="product-number">02</span></div>
+              <div className="product-card-top"><div className="product-brand-icons" aria-label="WordPress logo">
+                <img src="https://cdn.simpleicons.org/wordpress" alt="WordPress" />
+              </div><span className="product-number">02</span></div>
               <div className="product-category">WEBSITE DEVELOPMENT</div>
               <h3>WordPress</h3>
               <p>Website development and customization using WordPress.</p>
               <span className="product-status">DEVELOPMENT</span>
             </article>
             <article className="product-card">
-              <div className="product-card-top"><div className="product-logo purple" aria-hidden="true">J</div><span className="product-number">03</span></div>
+              <div className="product-card-top"><div className="product-brand-icons" aria-label="JavaScript and PHP logos">
+                <img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" />
+                <img src="https://cdn.simpleicons.org/php" alt="PHP" />
+              </div><span className="product-number">03</span></div>
               <div className="product-category">WEB DEVELOPMENT</div>
-              <h3>JavaScript Frameworks</h3>
-              <p>Modern web application development with JavaScript frameworks.</p>
+              <h3>JavaScript &amp; PHP</h3>
+              <p>Modern web development with JavaScript frameworks and PHP.</p>
               <span className="product-status">SPECIALIZATION</span>
             </article>
           </div>
