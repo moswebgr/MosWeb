@@ -1,0 +1,87 @@
+.mw-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f8f8f5;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .42s ease, visibility .42s ease;
+}
+.mw-loading-screen.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mw-loader-content {
+  width: min(320px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mw-loader-logo {
+  display: block;
+  width: min(230px, 72vw);
+  height: auto;
+  object-fit: contain;
+  animation: mw-loader-arrive .65s cubic-bezier(.2,.8,.2,1) both;
+}
+.mw-loader-rule {
+  width: 116px;
+  height: 2px;
+  margin: 25px 0 17px;
+  overflow: hidden;
+  background: #e6e5df;
+}
+.mw-loader-rule span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: #f47721;
+  animation: mw-loader-progress 1.15s ease-in-out infinite;
+}
+.mw-loader-content p {
+  margin: 0;
+  color: #55564f;
+  font: 800 9px/1.5 'Manrope', sans-serif;
+  letter-spacing: .19em;
+}
+.mw-loader-spinner {
+  width: 22px;
+  height: 22px;
+  margin-top: 32px;
+  padding: 3px;
+  border: 1px solid #e6e5df;
+  border-top-color: #f47721;
+  border-radius: 50%;
+  animation: mw-loader-spin .8s linear infinite;
+}
+.mw-loader-spinner span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+.mw-loader-caption {
+  margin-top: 10px;
+  color: #999990;
+  font: 8px/1.4 'DM Mono', monospace;
+  letter-spacing: .16em;
+}
+@keyframes mw-loader-spin { to { transform: rotate(360deg); } }
+@keyframes mw-loader-progress {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes mw-loader-arrive {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-loading-screen, .mw-loader-logo { transition: none; animation: none; }
+  .mw-loader-spinner, .mw-loader-rule span { animation-duration: 2.5s; }
+}
