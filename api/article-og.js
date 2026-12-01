@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'title,excerpt,slug,cover_image_url',
+      select: 'title,excerpt,slug,cover_image_url,published_at,updated_at,category,tags',
       slug: 'eq.' + slug,
       status: 'eq.published',
       limit: '1',
@@ -69,7 +69,26 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:card', 'summary_large_image');
     html = setMeta(html, 'name', 'twitter:title', title);
     html = setMeta(html, 'name', 'twitter:description', description);
-    html = setMeta(html, 'name', 'twitter:image', imageUrl);
+    html = setMeta(html, 'name', 'twitter:image', imageUrl);\n    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: article.title,
+      description,
+      image: imageUrl ? [imageUrl] : undefined,
+      datePublished: article.published_at || undefined,
+      dateModified: article.updated_at || article.published_at || undefined,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+      author: { '@type': 'Organization', name: 'MOSWEB' },
+      publisher: {
+        '@type': 'Organization',
+        name: 'MOSWEB',
+        logo: { '@type': 'ImageObject', url: 'https://www.mosweb.gr/mosweb-logo.png' },
+      },
+      articleSection: article.category || undefined,
+      keywords: Array.isArray(article.tags) ? article.tags.join(', ') : undefined,
+    };
+    const structuredDataTag = '<script type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g, '\\u003c') + '</script>';
+    html = html.replace('</head>', '  ' + structuredDataTag + '\n  </head>');
     html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
