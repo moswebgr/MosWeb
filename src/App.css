@@ -2816,3 +2816,68 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 @media (prefers-reduced-motion: reduce) {
   .frontpages-refresh { transition: none; }
 }
+
+
+/* Larger article covers in homepage category sections */
+.category-home-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 24px;
+}
+.category-home-grid .tech-article-card {
+  min-width: 0;
+  padding-bottom: 24px !important;
+}
+.category-home-grid .tech-card-art {
+  width: 100%;
+  height: clamp(220px, 22vw, 300px);
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  margin: 0 0 18px;
+  border-radius: 6px !important;
+  background: #eee !important;
+}
+.category-home-grid .tech-card-image {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+.category-home-grid .tech-article-card:hover .tech-card-image {
+  transform: scale(1.035);
+}
+.category-home-grid .tech-article-card h3 {
+  font-size: clamp(19px, 1.8vw, 25px);
+  line-height: 1.22;
+}
+@media (max-width: 900px) {
+  .category-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 18px;
+  }
+  .category-home-grid .tech-card-art {
+    height: clamp(210px, 30vw, 270px);
+  }
+}
+@media (max-width: 700px) {
+  .category-home-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .category-home-grid .tech-card-art {
+    height: auto;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    margin-bottom: 14px;
+  }
+  .category-home-grid .tech-card-image {
+    position: absolute;
+    inset: 0;
+  }
+  .category-home-grid .tech-article-card h3 {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-home-grid .tech-card-image { transition: none; }
+}
