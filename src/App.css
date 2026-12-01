@@ -1934,3 +1934,21 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
  .site-search button{width:34px;flex-basis:34px;height:36px}
  .search-icon{font-size:23px}
 }
+
+/* Always-visible close control inside the full-screen navigation */
+.fullscreen-menu { position:fixed; }
+.menu-close-button {
+  position:fixed; top:22px; right:clamp(18px,4vw,48px); z-index:1105;
+  display:flex; align-items:center; justify-content:center;
+  width:48px; height:48px; padding:0; border:1px solid #171717;
+  border-radius:50%; background:#fff; color:#171717;
+  font:300 38px/1 Arial,Helvetica,sans-serif; cursor:pointer;
+  box-shadow:0 2px 12px #00000012; transition:background .18s,color .18s,border-color .18s;
+}
+.menu-close-button:hover,.menu-close-button:focus-visible {
+  background:#f47721; color:#fff; border-color:#f47721; outline:2px solid #f47721; outline-offset:3px;
+}
+@media(max-width:700px) {
+  .menu-close-button { top:14px; right:14px; width:46px; height:46px; font-size:36px; }
+  .fullscreen-menu { padding-top:88px; }
+}
