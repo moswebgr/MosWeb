@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-
 const makeBlock = (type = 'paragraph') => ({
   id: crypto.randomUUID(),
   type,
@@ -20,7 +18,6 @@ const blockLabels = {
 }
 
 export default function ArticleBlockEditor({ blocks = [], onChange, onUploadImage }) {
-  const fileInput = useRef(null)
   const update = (id, patch) => onChange(blocks.map((block) => block.id === id ? { ...block, ...patch } : block))
   const add = (type) => onChange([...blocks, makeBlock(type)])
   const remove = (id) => onChange(blocks.filter((block) => block.id !== id))
@@ -54,17 +51,17 @@ export default function ArticleBlockEditor({ blocks = [], onChange, onUploadImag
             </div>
             {block.type === 'separator' ? <div className="mw-block-separator" /> :
               block.type === 'image' ? <div className="mw-block-image">
-                {block.url ? <img src={block.url} alt={block.alt || ''} /> : <button type="button" onClick={() => fileInput.current?.click()}>＋ Επιλογή εικόνας</button>}
+                {block.url ? <img src={block.url} alt={block.alt || ''} /> : <span>＋ Επιλέξτε εικόνα από το πεδίο παρακάτω</span>}
                 <input aria-label="Εναλλακτικό κείμενο εικόνας" value={block.alt || ''} onChange={(e) => update(block.id, { alt: e.target.value })} placeholder="Εναλλακτικό κείμενο (alt)" />
                 <input aria-label="Λεζάντα εικόνας" value={block.caption || ''} onChange={(e) => update(block.id, { caption: e.target.value })} placeholder="Λεζάντα εικόνας (προαιρετικά)" />
-                <input ref={fileInput} type="file" accept="image/*" hidden onChange={async (e) => {
+                <label className="mw-image-picker">Επιλογή εικόνας<input type="file" accept="image/*" onChange={async (e) => {
                   const file = e.target.files?.[0]
                   if (file) {
                     const url = await onUploadImage(file)
                     if (url) update(block.id, { url })
                   }
                   e.target.value = ''
-                }} />
+                }} /></label>
               </div> :
               block.type === 'list' ? <textarea value={block.content || ''} onChange={(e) => update(block.id, { content: e.target.value })} rows={Math.max(3, (block.content || '').split('\n').length)} placeholder="Ένα στοιχείο λίστας ανά γραμμή…" /> :
               block.type === 'quote' ? <textarea value={block.content || ''} onChange={(e) => update(block.id, { content: e.target.value })} rows={3} placeholder="Γράψτε το παράθεμα…" /> :
