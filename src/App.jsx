@@ -88,6 +88,7 @@ function App() {
             <a href="/?page=work" onClick={closeMenu}><span>02</span> Portfolio <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>03</span> About <Arrow /></a>
             <a href="/?page=approach" onClick={closeMenu}><span>04</span> Approach <Arrow /></a>
+            <a href="/?page=blog" onClick={closeMenu}><span>05</span> Blog <Arrow /></a>
           </nav>
           <div className="fullscreen-menu-bottom">
             <a href="mailto:basilismoskofidis@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
@@ -172,6 +173,89 @@ function App() {
               <span className="product-status">SPECIALIZATION</span>
             </article>
           </div>
+        </section>}
+
+
+        {currentPage === 'blog' && <section className="blog-section section-wrap" id="blog">
+          <div className="blog-intro">
+            <div className="section-label"><span>05</span> / MOSWEB BLOG</div>
+            <h1>Notes on <span>Windows PE.</span></h1>
+            <p>Practical guides and technical notes about Windows Preinstallation Environment — from bootable media to customization, deployment, and recovery.</p>
+            <div className="blog-meta-line"><span>WINDOWS PE / WINPE</span><span>TECHNICAL ARTICLES</span></div>
+          </div>
+
+          <div className="blog-articles">
+            <article className="blog-article blog-article-featured">
+              <div className="blog-article-top"><span>01 / FUNDAMENTALS</span><span>6 MIN READ</span></div>
+              <h2>What Is Windows PE (WinPE), and When Should You Use It?</h2>
+              <p className="blog-summary">A lightweight environment for installing, deploying, and repairing Windows — not a replacement for your everyday operating system.</p>
+              <div className="blog-body">
+                <p>Windows Preinstallation Environment (Windows PE, or WinPE) is a small operating system designed to help technicians and IT professionals prepare computers, deploy Windows, and troubleshoot systems that cannot start normally.</p>
+                <p>From WinPE, you can partition and format drives, apply Windows images, run deployment scripts, load storage or network drivers, and access recovery tools. It can start from a USB drive, an ISO image, or a virtual hard disk, and it can run from memory without needing an installed copy of Windows on the target drive.</p>
+                <h3>What WinPE is not</h3>
+                <p>WinPE is not intended to be a general-purpose desktop operating system. It is a temporary technical environment for deployment and recovery. Changes made during a session are normally lost when the computer restarts unless you deliberately save data to another location or customize the image.</p>
+                <p>For most users, the best way to get started is to build WinPE using Microsoft's Windows Assessment and Deployment Kit (ADK) and its separate WinPE add-on.</p>
+              </div>
+              <a className="blog-source" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro?view=windows-11" target="_blank" rel="noreferrer">Microsoft Learn: Windows PE overview <Arrow /></a>
+            </article>
+
+            <article className="blog-article">
+              <div className="blog-article-top"><span>02 / GETTING STARTED</span><span>5 MIN READ</span></div>
+              <h2>How to Create a Bootable WinPE USB Drive</h2>
+              <p className="blog-summary">The basic workflow for preparing WinPE media with Microsoft's official deployment tools.</p>
+              <div className="blog-body">
+                <p>To create official WinPE media, install the Windows ADK with the Deployment Tools feature, then install the matching Windows PE add-on. Use an ADK and WinPE add-on version appropriate for the Windows versions and hardware you plan to support.</p>
+                <p>Open the Deployment and Imaging Tools Environment as an administrator. Create a working set of WinPE files with the architecture you need:</p>
+                <pre><code>copype amd64 C:\\WinPE_amd64</code></pre>
+                <p>Connect a USB drive and identify its drive letter carefully. The following command formats the selected USB drive and creates bootable media, so double-check the drive letter before running it:</p>
+                <pre><code>MakeWinPEMedia /UFD C:\\WinPE_amd64 P:</code></pre>
+                <p>Replace <code>P:</code> with the actual USB drive letter on your computer. You can also create an ISO instead of a USB drive:</p>
+                <pre><code>MakeWinPEMedia /ISO C:\\WinPE_amd64 C:\\WinPE_amd64.iso</code></pre>
+                <p>Boot a test computer or virtual machine from the media to confirm that it starts correctly. If the device uses UEFI, boot the media in the appropriate UEFI mode.</p>
+              </div>
+              <a className="blog-source" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-create-usb-bootable-drive?view=windows-11" target="_blank" rel="noreferrer">Microsoft Learn: Create bootable WinPE media <Arrow /></a>
+            </article>
+
+            <article className="blog-article">
+              <div className="blog-article-top"><span>03 / CUSTOMIZATION</span><span>5 MIN READ</span></div>
+              <h2>Customizing WinPE: Drivers, PowerShell, and Optional Components</h2>
+              <p className="blog-summary">Add only the components your workflow needs, and keep the image as lean as possible.</p>
+              <div className="blog-body">
+                <p>A standard WinPE image is intentionally minimal. You can customize it by mounting its <code>boot.wim</code> image and adding suitable drivers, updates, language resources, or optional components.</p>
+                <p>Drivers are particularly important when WinPE cannot see a computer's storage controller or cannot connect to its network. Add the correct driver package for the hardware and architecture you are supporting, then test the image on the target devices.</p>
+                <p>PowerShell is not included in every basic WinPE image. To use it, add the required optional components from the matching WinPE add-on. These components have dependencies, so follow Microsoft's component reference and add prerequisites in the correct order.</p>
+                <h3>Keep the image focused</h3>
+                <p>More packages are not automatically better. Extra components increase image size and can affect boot time. Start with the smallest set of drivers and features that your deployment or recovery process actually requires, then validate the result before using it broadly.</p>
+              </div>
+              <a className="blog-source" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-mount-and-customize?view=windows-11" target="_blank" rel="noreferrer">Microsoft Learn: Mount and customize WinPE <Arrow /></a>
+            </article>
+
+            <article className="blog-article">
+              <div className="blog-article-top"><span>04 / DEPLOYMENT</span><span>4 MIN READ</span></div>
+              <h2>WinPE and Windows Deployment: A Practical Starting Point</h2>
+              <p className="blog-summary">Understand the role WinPE plays before you build an automated installation workflow.</p>
+              <div className="blog-body">
+                <p>WinPE provides the environment in which deployment tools and scripts can prepare a computer and apply a Windows image. A typical workflow may initialize networking, prepare disk partitions, make a deployment share or file server accessible, and apply a captured image.</p>
+                <p>Startup automation commonly begins with <code>Startnet.cmd</code>. The <code>wpeinit</code> command initializes the WinPE environment and helps configure Plug and Play devices and networking. Additional commands or scripts can then run as part of your process.</p>
+                <p>Before automating deployment, test each stage manually: confirm that the correct disk is selected, verify network access, check that the image matches the target architecture, and make sure the required drivers and optional components are present. A small test workflow is easier to troubleshoot than a large script that performs every step at once.</p>
+              </div>
+              <a className="blog-source" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro?view=windows-11" target="_blank" rel="noreferrer">Microsoft Learn: WinPE capabilities and tools <Arrow /></a>
+            </article>
+
+            <article className="blog-article">
+              <div className="blog-article-top"><span>05 / TROUBLESHOOTING</span><span>4 MIN READ</span></div>
+              <h2>Common WinPE Limitations You Should Know</h2>
+              <p className="blog-summary">Avoid common surprises when using a temporary preinstallation environment.</p>
+              <div className="blog-body">
+                <p>WinPE is designed for deployment and recovery, so it does not behave like a full Windows installation. It has a limited feature set, and some capabilities — such as PowerShell, BitLocker management, or particular network functions — require optional components.</p>
+                <p>By default, changes made inside a WinPE session are not persistent across a reboot. Save logs, scripts, and recovered files to an external drive or network location if you need to keep them.</p>
+                <p>Also remember that the default WinPE media uses FAT32, which has a 4 GB maximum individual file size. This matters when you are planning media that must contain large Windows image files. Microsoft's documentation describes supported approaches for using a USB drive with a separate WIM file or another suitable layout.</p>
+                <p>Finally, use the correct boot mode and architecture for the target device. If a machine cannot see its disk or network adapter, check whether the appropriate driver is included in the image.</p>
+              </div>
+              <a className="blog-source" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro?view=windows-11" target="_blank" rel="noreferrer">Microsoft Learn: WinPE limitations <Arrow /></a>
+            </article>
+          </div>
+          <div className="blog-footer-note"><span>KEEP LEARNING</span><p>For the latest supported procedures, always check the official Microsoft documentation linked in each article.</p></div>
         </section>}
 
         {currentPage === 'approach' && <section className="approach-section" id="process">
