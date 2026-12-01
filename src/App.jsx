@@ -8,6 +8,47 @@ function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
 
+function ArticleShare({ article }) {
+  const [copied, setCopied] = useState(false)
+  const url = window.location.href
+  const shareText = `${article.title} — MOSWEB.gr`
+  const encodedUrl = encodeURIComponent(url)
+  const encodedText = encodeURIComponent(shareText)
+  const links = [
+    { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+    { name: 'X', href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}` },
+    { name: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + url)}` },
+    { name: 'Telegram', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
+    { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+    { name: 'Reddit', href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedText}` },
+    { name: 'Pinterest', href: `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedText}` },
+    { name: 'Threads', href: `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText + ' ' + url)}` },
+    { name: 'Bluesky', href: `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText + ' ' + url)}` },
+    { name: 'E-mail', href: `mailto:?subject=${encodedText}&body=${encodeURIComponent(shareText + '\\n' + url)}` },
+  ]
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2200)
+    } catch {
+      window.prompt('Αντιγράψτε τον σύνδεσμο του άρθρου:', url)
+    }
+  }
+  const nativeShare = () => {
+    if (navigator.share) navigator.share({ title: article.title, text: shareText, url }).catch(() => {})
+    else copyLink()
+  }
+  return <div className="article-share" aria-label="Κοινοποίηση άρθρου">
+    <div className="article-share-heading"><strong>ΜΟΙΡΑΣΤΕΙΤΕ ΤΟ ΑΡΘΡΟ</strong><span>SHARE THIS STORY</span></div>
+    <div className="article-share-actions">
+      <button className="article-share-native" type="button" onClick={nativeShare}>ΚΟΙΝΟΠΟΙΗΣΗ ↗</button>
+      {links.map((link) => <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer">{link.name}</a>)}
+      <button type="button" onClick={copyLink}>{copied ? 'ΑΝΤΙΓΡΑΦΗΚΕ ✓' : 'ΑΝΤΙΓΡΑΦΗ LINK'}</button>
+    </div>
+  </div>
+}
+
 const cryptoSymbols = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'XRPUSDT', 'SOLUSDT', 'ADAUSDT']
 
 function CryptoTicker() {
@@ -468,6 +509,7 @@ function Site() {
           <a className="tech-back-link" href="/?page=blog">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
           <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span></div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
+          <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
           <a className="tech-back-link bottom" href="/?page=blog">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
