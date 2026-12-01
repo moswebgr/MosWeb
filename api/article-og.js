@@ -6,9 +6,9 @@ function escapeHtml(value) {
 
 function setMeta(html, attribute, name, content) {
   const escapedName = name.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-  const matcher = new RegExp(\`<meta\\s+(?=[^>]*\\b\${attribute}=["']\${escapedName}["'])[^>]*>\`, 'i');
-  const tag = \`<meta \${attribute}="\${escapeHtml(name)}" content="\${escapeHtml(content)}" />\`;
-  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', \`  \${tag}\n  </head>\`);
+  const matcher = new RegExp('<meta\\s+(?=[^>]*\\b' + attribute + '=["\\']' + escapedName + '["\\'])[^>]*>', 'i');
+  const tag = '<meta ' + attribute + '="' + escapeHtml(name) + '" content="' + escapeHtml(content) + '" />';
+  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\n  </head>');
 }
 
 export default async function handler(req, res) {
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
       select: 'title,excerpt,slug,cover_image_url',
-      slug: \`eq.\${slug}\`,
+      slug: 'eq.' + slug,
       status: 'eq.published',
       limit: '1',
     }).toString();
@@ -37,15 +37,15 @@ export default async function handler(req, res) {
     });
     if (!articleResponse.ok) throw new Error('Article lookup failed');
     const articles = await articleResponse.json();
-    const article = articles?.[0];
+    const article = articles && articles[0];
     if (!article) return res.status(404).send('Article not found');
 
-    const pageUrl = \`https://www.mosweb.gr/?page=article&slug=\${encodeURIComponent(article.slug)}\`;
+    const pageUrl = 'https://www.mosweb.gr/?page=article&slug=' + encodeURIComponent(article.slug);
     const imageUrl = typeof article.cover_image_url === 'string'
       && /^https:\/\//i.test(article.cover_image_url)
       ? article.cover_image_url
       : 'https://www.mosweb.gr/mosweb-logo.png';
-    const title = \`\${article.title} | MOSWEB\`;
+    const title = article.title + ' | MOSWEB';
     const description = article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.gr.';
     const siteResponse = await fetch('https://www.mosweb.gr/', {
       headers: { 'User-Agent': 'MOSWEB-OpenGraph/1.0' },
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
     if (!siteResponse.ok) throw new Error('Site template unavailable');
     let html = await siteResponse.text();
 
-    html = html.replace(/<title>[^<]*<\/title>/i, \`<title>\${escapeHtml(title)}</title>\`);
+    html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(title) + '</title>');
     html = setMeta(html, 'name', 'description', description);
     html = setMeta(html, 'property', 'og:type', 'article');
     html = setMeta(html, 'property', 'og:title', title);
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:title', title);
     html = setMeta(html, 'name', 'twitter:description', description);
     html = setMeta(html, 'name', 'twitter:image', imageUrl);
-    html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, \`<link rel="canonical" href="\${escapeHtml(pageUrl)}" />\`);
+    html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
