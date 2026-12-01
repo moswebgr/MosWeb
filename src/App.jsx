@@ -379,6 +379,12 @@ function Site() {
   }, [currentPage, currentSlug])
 
   useEffect(() => {
+    if (currentPage !== 'article' || !selectedArticle?.id) return
+    const latestCount = articleViewCounts[selectedArticle.id]
+    if (typeof latestCount === 'number') setArticleViews(latestCount)
+  }, [currentPage, selectedArticle?.id, articleViewCounts])
+
+  useEffect(() => {
     if (!supabase) return
     let active = true
     supabase.from('article_views').select('article_id, view_count')
