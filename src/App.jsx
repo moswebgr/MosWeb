@@ -12,152 +12,152 @@ function Arrow() {
 const articles = [
   {
     slug: 'what-is-windows-pe-winpe',
-    title: 'What Is Windows PE (WinPE), and When Should You Use It?',
-    category: 'Windows & WinPE',
-    type: 'FUNDAMENTALS',
-    read: '6 MIN READ',
-    excerpt: 'A lightweight environment for installing, deploying, and repairing Windows — and why it is different from a full desktop operating system.',
+    title: 'Τι είναι το Windows PE (WinPE) και πότε το χρειάζεστε;',
+    category: 'Windows',
+    type: 'ΒΑΣΙΚΕΣ ΓΝΩΣΕΙΣ',
+    read: '6 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Ένα ελαφρύ περιβάλλον για εγκατάσταση, ανάπτυξη και επιδιόρθωση των Windows — και οι διαφορές του από ένα πλήρες λειτουργικό σύστημα.',
     body: [
-      'Windows Preinstallation Environment (Windows PE, or WinPE) is a small operating system designed to help technicians prepare computers, deploy Windows, and troubleshoot systems that cannot start normally.',
-      'From WinPE, you can partition and format drives, apply Windows images, run deployment scripts, load storage or network drivers, and access recovery tools. It can start from USB media, an ISO image, or a network-based deployment environment.',
-      'WinPE is not intended to be a general-purpose desktop operating system. It is a temporary technical environment for deployment and recovery, with a deliberately limited feature set.',
-      'For most users, the supported way to get started is to build WinPE using Microsoft’s Windows Assessment and Deployment Kit (ADK) and its separate WinPE add-on.'
+      'Το Windows Preinstallation Environment (Windows PE ή WinPE) είναι ένα μικρό λειτουργικό περιβάλλον που βοηθά τεχνικούς να προετοιμάζουν υπολογιστές, να εγκαθιστούν Windows και να επιδιορθώνουν συστήματα που δεν εκκινούν κανονικά.',
+      'Μέσα από το WinPE μπορείτε να δημιουργήσετε και να μορφοποιήσετε διαμερίσματα δίσκου, να εφαρμόσετε images των Windows, να εκτελέσετε scripts εγκατάστασης, να φορτώσετε drivers αποθήκευσης ή δικτύου και να χρησιμοποιήσετε εργαλεία ανάκτησης. Μπορεί να εκκινηθεί από USB, αρχείο ISO ή μέσω δικτύου.',
+      'Το WinPE δεν προορίζεται για καθημερινή χρήση ως λειτουργικό σύστημα. Είναι ένα προσωρινό τεχνικό περιβάλλον για εγκατάσταση και ανάκτηση, με περιορισμένες λειτουργίες.',
+      'Ο επίσημος τρόπος δημιουργίας του είναι μέσω του Windows Assessment and Deployment Kit (ADK) της Microsoft και του ξεχωριστού πρόσθετου WinPE.'
     ],
     source: 'https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro?view=windows-11',
     sourceLabel: 'Microsoft Learn: Windows PE overview'
   },
   {
     slug: 'create-bootable-winpe-usb',
-    title: 'How to Create a Bootable WinPE USB Drive',
-    category: 'Windows & WinPE',
-    type: 'HOW-TO',
-    read: '5 MIN READ',
-    excerpt: 'Prepare bootable Windows PE media with Microsoft’s official deployment tools.',
+    title: 'Πώς να δημιουργήσετε ένα εκκινήσιμο USB με WinPE',
+    category: 'Windows',
+    type: 'ΟΔΗΓΟΣ',
+    read: '5 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Δημιουργήστε εκκινήσιμο μέσο Windows PE με τα επίσημα εργαλεία της Microsoft.',
     body: [
-      'To create official WinPE media, install the Windows ADK with the Deployment Tools feature, then install the matching Windows PE add-on. Use versions appropriate for the Windows releases and hardware you plan to support.',
-      'Open the Deployment and Imaging Tools Environment as an administrator and create a working set of WinPE files for your target architecture.',
-      'Run the command copype amd64 C:\\WinPE_amd64 to create a 64-bit working directory. Connect a USB drive and carefully identify its drive letter before creating bootable media.',
-      'Use MakeWinPEMedia /UFD C:\\WinPE_amd64 P: to prepare the USB drive, replacing P: with the correct drive letter. This process formats the selected drive, so verify it before proceeding.',
-      'You can create an ISO instead with MakeWinPEMedia /ISO C:\\WinPE_amd64 C:\\WinPE_amd64.iso. Test the resulting media in a virtual machine before relying on it on physical hardware.'
+      'Για να δημιουργήσετε επίσημο μέσο WinPE, εγκαταστήστε το Windows ADK με το στοιχείο Deployment Tools και στη συνέχεια το αντίστοιχο πρόσθετο Windows PE. Επιλέξτε εκδόσεις συμβατές με τα Windows και το υλικό που θέλετε να υποστηρίξετε.',
+      'Ανοίξτε το Deployment and Imaging Tools Environment ως διαχειριστής και δημιουργήστε τα αρχεία εργασίας WinPE για την αρχιτεκτονική που χρειάζεστε.',
+      'Εκτελέστε την εντολή copype amd64 C:\\WinPE_amd64 για να δημιουργήσετε έναν φάκελο εργασίας 64-bit. Συνδέστε ένα USB και επιβεβαιώστε προσεκτικά το γράμμα μονάδας πριν δημιουργήσετε το εκκινήσιμο μέσο.',
+      'Χρησιμοποιήστε την εντολή MakeWinPEMedia /UFD C:\\WinPE_amd64 P: για να προετοιμάσετε το USB, αντικαθιστώντας το P: με το σωστό γράμμα μονάδας. Η διαδικασία διαμορφώνει το επιλεγμένο USB, επομένως ελέγξτε το πριν συνεχίσετε.',
+      'Εναλλακτικά, μπορείτε να δημιουργήσετε ISO με την εντολή MakeWinPEMedia /ISO C:\\WinPE_amd64 C:\\WinPE_amd64.iso. Δοκιμάστε το μέσο σε εικονική μηχανή πριν το χρησιμοποιήσετε σε πραγματικό υπολογιστή.'
     ],
     source: 'https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-create-usb-bootable-drive?view=windows-11',
     sourceLabel: 'Microsoft Learn: Create bootable WinPE media'
   },
   {
     slug: 'customize-winpe-drivers-powershell',
-    title: 'Customizing WinPE: Drivers, PowerShell, and Optional Components',
-    category: 'Windows & WinPE',
-    type: 'DEEP DIVE',
-    read: '5 MIN READ',
-    excerpt: 'Add the drivers and optional components your workflow needs while keeping your image lean.',
+    title: 'Παραμετροποίηση WinPE: Drivers, PowerShell και πρόσθετα στοιχεία',
+    category: 'Windows',
+    type: 'ΑΝΑΛΥΣΗ',
+    read: '5 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Προσθέστε τα απαραίτητα προγράμματα οδήγησης και στοιχεία, χωρίς να επιβαρύνετε άσκοπα το image.',
     body: [
-      'A standard WinPE image is intentionally minimal. You can customize it by mounting its boot.wim image and adding suitable drivers, updates, language resources, or optional components.',
-      'Drivers matter when WinPE cannot see a storage controller or connect to a network adapter. Add the correct driver package for the hardware and architecture you support, then test on representative devices.',
-      'PowerShell is not included in every basic WinPE image. To use it, add the required optional components from the matching WinPE add-on and follow Microsoft’s documented dependency order.',
-      'More packages are not automatically better. Extra components increase image size and can affect boot time. Start with the smallest set of features your deployment or recovery process actually requires.'
+      'Ένα τυπικό image WinPE είναι σκόπιμα λιτό. Μπορείτε να το προσαρμόσετε προσαρτώντας το boot.wim και προσθέτοντας κατάλληλους drivers, ενημερώσεις, γλωσσικούς πόρους ή προαιρετικά στοιχεία.',
+      'Οι drivers είναι απαραίτητοι όταν το WinPE δεν αναγνωρίζει τον ελεγκτή αποθήκευσης ή την κάρτα δικτύου. Προσθέστε το σωστό πακέτο για το υλικό και την αρχιτεκτονική που υποστηρίζετε και δοκιμάστε το σε αντιπροσωπευτικές συσκευές.',
+      'Το PowerShell δεν περιλαμβάνεται σε κάθε βασικό image WinPE. Για να το χρησιμοποιήσετε, προσθέστε τα απαραίτητα προαιρετικά στοιχεία από το αντίστοιχο πρόσθετο WinPE, ακολουθώντας τη σειρά εξαρτήσεων της Microsoft.',
+      'Τα περισσότερα πακέτα δεν σημαίνουν απαραίτητα καλύτερο αποτέλεσμα. Τα πρόσθετα στοιχεία αυξάνουν το μέγεθος του image και μπορεί να επηρεάσουν τον χρόνο εκκίνησης. Ξεκινήστε με τις απολύτως απαραίτητες λειτουργίες.'
     ],
     source: 'https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-mount-and-customize?view=windows-11',
     sourceLabel: 'Microsoft Learn: Mount and customize WinPE'
   },
   {
     slug: 'winpe-deployment-troubleshooting',
-    title: 'WinPE Troubleshooting: Storage, Network, and Boot Issues',
-    category: 'Windows & WinPE',
-    type: 'TROUBLESHOOTING',
-    read: '4 MIN READ',
-    excerpt: 'A practical checklist for diagnosing common problems when a WinPE environment starts.',
+    title: 'Επίλυση προβλημάτων WinPE: δίσκοι, δίκτυο και εκκίνηση',
+    category: 'Windows',
+    type: 'ΕΠΙΛΥΣΗ ΠΡΟΒΛΗΜΑΤΩΝ',
+    read: '4 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Πρακτικός οδηγός για τη διάγνωση συνηθισμένων προβλημάτων κατά την εκκίνηση του WinPE.',
     body: [
-      'If WinPE starts but cannot see the internal drive, check whether the required storage controller driver is present. The driver must match the target hardware and the architecture of the boot image.',
-      'If network access is unavailable, confirm that the network adapter is supported and that its driver has loaded. You can then check whether the environment has received the expected network configuration.',
-      'When a device will not boot from your media, verify the firmware boot mode, the media architecture, and the way the USB or ISO was created. Testing in a virtual machine can help separate media problems from hardware-specific issues.',
-      'Keep troubleshooting logs somewhere persistent. Files stored only in the temporary WinPE session may not survive a reboot.'
+      'Αν το WinPE εκκινεί αλλά δεν εμφανίζει τον εσωτερικό δίσκο, ελέγξτε αν υπάρχει ο απαραίτητος driver του ελεγκτή αποθήκευσης. Πρέπει να είναι συμβατός με το υλικό και την αρχιτεκτονική του image.',
+      'Αν δεν υπάρχει πρόσβαση στο δίκτυο, επιβεβαιώστε ότι υποστηρίζεται η κάρτα δικτύου και ότι έχει φορτωθεί ο driver της. Στη συνέχεια ελέγξτε αν το περιβάλλον έλαβε τις σωστές ρυθμίσεις δικτύου.',
+      'Αν ο υπολογιστής δεν εκκινεί από το μέσο, ελέγξτε τη λειτουργία εκκίνησης του firmware, την αρχιτεκτονική και τον τρόπο δημιουργίας του USB ή ISO. Μια δοκιμή σε εικονική μηχανή βοηθά να ξεχωρίσετε τα προβλήματα του μέσου από εκείνα του υλικού.',
+      'Αποθηκεύετε τα αρχεία καταγραφής σε μόνιμο αποθηκευτικό χώρο. Τα αρχεία που βρίσκονται μόνο στην προσωρινή συνεδρία WinPE μπορεί να χαθούν μετά από επανεκκίνηση.'
     ],
     source: 'https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro?view=windows-11',
     sourceLabel: 'Microsoft Learn: Windows PE overview'
   },
   {
     slug: 'linux-live-usb-guide',
-    title: 'Linux Live USBs: A Safe Way to Explore a Distribution',
+    title: 'Linux Live USB: Δοκιμάστε μια διανομή χωρίς εγκατάσταση',
     category: 'Linux',
-    type: 'GUIDE',
-    read: '5 MIN READ',
-    excerpt: 'Try a Linux distribution, check hardware compatibility, or access recovery tools without installing it first.',
+    type: 'ΟΔΗΓΟΣ',
+    read: '5 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Δοκιμάστε μια διανομή Linux, ελέγξτε τη συμβατότητα του υπολογιστή σας ή χρησιμοποιήστε εργαλεία ανάκτησης χωρίς εγκατάσταση.',
     body: [
-      'A Linux live USB lets you boot a computer into a temporary Linux environment without replacing the operating system already installed on its internal drive.',
-      'Choose a distribution and download its ISO from the project’s official website. When available, verify the download checksum before writing it to a USB drive.',
-      'Use a trusted USB imaging utility to write the ISO to your flash drive. The process normally erases the selected USB device, so double-check the target drive before starting.',
-      'Boot from the USB using your computer’s boot menu. You can explore the desktop, test Wi-Fi and other hardware, and decide whether the distribution suits your needs before installing anything.'
+      'Ένα Linux Live USB επιτρέπει την εκκίνηση του υπολογιστή σε προσωρινό περιβάλλον Linux, χωρίς να αντικατασταθεί το λειτουργικό σύστημα που είναι ήδη εγκατεστημένο στον δίσκο.',
+      'Επιλέξτε μια διανομή και κατεβάστε το ISO από την επίσημη ιστοσελίδα της. Αν παρέχεται checksum, επαληθεύστε το αρχείο πριν το αντιγράψετε σε USB.',
+      'Χρησιμοποιήστε ένα αξιόπιστο εργαλείο εγγραφής image για να περάσετε το ISO στο USB. Η διαδικασία συνήθως διαγράφει τα δεδομένα της μονάδας, γι’ αυτό ελέγξτε ξανά ότι επιλέξατε το σωστό USB.',
+      'Εκκινήστε από το USB μέσω του μενού εκκίνησης του υπολογιστή. Μπορείτε να δοκιμάσετε το περιβάλλον εργασίας, το Wi-Fi και το υπόλοιπο υλικό, πριν αποφασίσετε αν θέλετε να εγκαταστήσετε τη διανομή.'
     ],
     source: 'https://ubuntu.com/tutorials/try-ubuntu-before-you-install',
     sourceLabel: 'Ubuntu: Try Ubuntu before you install'
   },
   {
     slug: 'choosing-linux-distribution',
-    title: 'How to Choose a Linux Distribution',
+    title: 'Πώς να επιλέξετε διανομή Linux',
     category: 'Linux',
-    type: 'EXPLAINER',
-    read: '4 MIN READ',
-    excerpt: 'Understand desktop environments, release models, hardware needs, and support before choosing a distro.',
+    type: 'ΕΠΕΞΗΓΗΣΗ',
+    read: '4 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Μάθετε τι να προσέξετε σε περιβάλλον εργασίας, εκδόσεις, απαιτήσεις συστήματος και υποστήριξη.',
     body: [
-      'There is no single best Linux distribution for everyone. A good choice depends on your hardware, experience, preferred desktop, software needs, and how much maintenance you want to handle.',
-      'For a first installation, look for a distribution with clear documentation, a friendly installer, and a predictable update process. Try its live environment first if one is available.',
-      'Consider whether you prefer long-term support releases or a faster-moving release model. Also check that the applications and hardware drivers you rely on are available.',
-      'The best test is practical: use the live session, connect your devices, try the desktop, and read the project’s installation and support documentation.'
+      'Δεν υπάρχει μία ιδανική διανομή Linux για όλους. Η επιλογή εξαρτάται από το υλικό, την εμπειρία σας, το περιβάλλον εργασίας που προτιμάτε, τις εφαρμογές που χρειάζεστε και τη συντήρηση που θέλετε να αναλαμβάνετε.',
+      'Για την πρώτη εγκατάσταση, προτιμήστε μια διανομή με σαφή τεκμηρίωση, εύχρηστο πρόγραμμα εγκατάστασης και προβλέψιμες ενημερώσεις. Αν υπάρχει Live περιβάλλον, δοκιμάστε το πρώτα.',
+      'Σκεφτείτε αν προτιμάτε εκδόσεις μακροχρόνιας υποστήριξης ή ένα μοντέλο με συχνότερες αναβαθμίσεις. Ελέγξτε επίσης αν υπάρχουν οι εφαρμογές και οι drivers που χρειάζεστε.',
+      'Η καλύτερη δοκιμή είναι πρακτική: ξεκινήστε το Live περιβάλλον, συνδέστε τις συσκευές σας, δοκιμάστε το desktop και διαβάστε τις οδηγίες εγκατάστασης και υποστήριξης.'
     ],
     source: 'https://www.kernel.org/',
     sourceLabel: 'The Linux Kernel Archives'
   },
   {
     slug: 'javascript-frameworks-explained',
-    title: 'JavaScript Frameworks: What They Do and When to Use Them',
-    category: 'Web Development',
-    type: 'EXPLAINER',
-    read: '6 MIN READ',
-    excerpt: 'A clear introduction to component-based interfaces, routing, state, and the wider JavaScript ecosystem.',
+    title: 'JavaScript frameworks: τι είναι και πότε τα χρειάζεστε',
+    category: 'Λογισμικό',
+    type: 'ΕΠΕΞΗΓΗΣΗ',
+    read: '6 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Μια απλή εισαγωγή στα components, το routing, τη διαχείριση κατάστασης και το οικοσύστημα της JavaScript.',
     body: [
-      'JavaScript frameworks and libraries help developers structure interactive web applications. They provide conventions and reusable tools for building interfaces that would otherwise become difficult to maintain as they grow.',
-      'Component-based development divides an interface into smaller pieces that can be reused and tested. Routing maps URLs to views, while state management helps an application keep track of changing data.',
-      'The right tool depends on the project. Consider the size of the application, performance requirements, team familiarity, ecosystem, accessibility needs, and long-term maintenance.',
-      'A framework does not replace good fundamentals. Understanding JavaScript, HTML, CSS, browser behavior, and HTTP remains essential.'
+      'Τα frameworks και οι βιβλιοθήκες JavaScript βοηθούν τους προγραμματιστές να οργανώνουν διαδραστικές εφαρμογές web. Προσφέρουν κοινές πρακτικές και επαναχρησιμοποιήσιμα εργαλεία για τη δημιουργία interfaces που διαφορετικά θα ήταν δύσκολο να συντηρηθούν.',
+      'Η ανάπτυξη με components χωρίζει το interface σε μικρότερα τμήματα που μπορούν να επαναχρησιμοποιηθούν και να δοκιμαστούν. Το routing αντιστοιχίζει διευθύνσεις URL σε σελίδες, ενώ η διαχείριση κατάστασης παρακολουθεί τα δεδομένα που αλλάζουν.',
+      'Το κατάλληλο εργαλείο εξαρτάται από το project. Λάβετε υπόψη το μέγεθος της εφαρμογής, τις απαιτήσεις απόδοσης, την εμπειρία της ομάδας, το οικοσύστημα, την προσβασιμότητα και τη μακροχρόνια συντήρηση.',
+      'Ένα framework δεν αντικαθιστά τις βασικές γνώσεις. Η κατανόηση JavaScript, HTML, CSS, της λειτουργίας των browsers και του HTTP παραμένει απαραίτητη.'
     ],
     source: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript',
     sourceLabel: 'MDN: JavaScript'
   },
   {
     slug: 'wordpress-security-basics',
-    title: 'WordPress Security Basics Every Site Owner Should Know',
-    category: 'WordPress',
-    type: 'CHECKLIST',
-    read: '5 MIN READ',
-    excerpt: 'Simple maintenance habits that help reduce risk and keep a WordPress website healthy.',
+    title: 'Ασφάλεια WordPress: βασικά μέτρα για κάθε ιδιοκτήτη site',
+    category: 'Λογισμικό',
+    type: 'ΛΙΣΤΑ ΕΛΕΓΧΟΥ',
+    read: '5 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Απλές πρακτικές συντήρησης που μειώνουν τους κινδύνους και διατηρούν ασφαλή μια ιστοσελίδα WordPress.',
     body: [
-      'Keeping WordPress secure is an ongoing maintenance task. Start by keeping the WordPress core, themes, and plugins updated, and remove extensions that are no longer needed.',
-      'Use unique passwords and enable multi-factor authentication where available. Give each account only the permissions it needs, and avoid using an administrator account for everyday publishing.',
-      'Maintain regular backups and make sure you know how to restore them. A backup that has never been tested may not help when you need it.',
-      'Use reputable hosting, HTTPS, and a careful plugin selection process. Security is strongest when updates, access control, backups, and monitoring work together.'
+      'Η ασφάλεια του WordPress απαιτεί συνεχή συντήρηση. Διατηρείτε ενημερωμένα τον πυρήνα, τα themes και τα plugins και αφαιρείτε όσα πρόσθετα δεν χρησιμοποιείτε.',
+      'Χρησιμοποιείτε μοναδικούς κωδικούς και ενεργοποιήστε τον έλεγχο ταυτότητας πολλαπλών παραγόντων όπου είναι διαθέσιμος. Δώστε σε κάθε λογαριασμό μόνο τα απαραίτητα δικαιώματα και αποφύγετε τη χρήση λογαριασμού διαχειριστή για καθημερινές εργασίες.',
+      'Δημιουργείτε τακτικά αντίγραφα ασφαλείας και βεβαιωθείτε ότι γνωρίζετε πώς να τα επαναφέρετε. Ένα backup που δεν έχει δοκιμαστεί μπορεί να αποδειχθεί άχρηστο όταν το χρειαστείτε.',
+      'Επιλέγετε αξιόπιστο hosting, χρησιμοποιείτε HTTPS και ελέγχετε προσεκτικά τα plugins. Η ασφάλεια είναι αποτελεσματικότερη όταν συνδυάζονται ενημερώσεις, έλεγχος πρόσβασης, αντίγραφα ασφαλείας και παρακολούθηση.'
     ],
     source: 'https://wordpress.org/documentation/article/hardening-wordpress/',
     sourceLabel: 'WordPress Documentation: Hardening WordPress'
   },
   {
     slug: 'android-ios-app-testing',
-    title: 'Testing Mobile Apps Across Android and iOS',
-    category: 'Mobile',
-    type: 'DEVELOPMENT',
-    read: '4 MIN READ',
-    excerpt: 'A practical look at device coverage, screen sizes, permissions, and release checks.',
+    title: 'Έλεγχος εφαρμογών σε Android και iOS',
+    category: 'Android & iPhone',
+    type: 'ΑΝΑΠΤΥΞΗ',
+    read: '4 ΛΕΠΤΑ ΑΝΑΓΝΩΣΗ',
+    excerpt: 'Τι πρέπει να ελέγχετε σε συσκευές, μεγέθη οθόνης, δικαιώματα εφαρμογών και πριν από κάθε κυκλοφορία.',
     body: [
-      'Testing a mobile application means more than confirming that it opens. Devices differ in screen size, operating system version, performance, permissions, and manufacturer-specific behavior.',
-      'Start with the main user journeys and test them on representative devices or simulators. Include small and large screens, slow network conditions, and interrupted sessions.',
-      'Check permission prompts, notifications, deep links, accessibility, and how the app behaves when it moves between foreground and background.',
-      'Before release, verify signing and build configuration, review crash reports, and test the exact production build rather than relying only on a development version.'
+      'Ο έλεγχος μιας εφαρμογής κινητού δεν περιορίζεται στο αν ανοίγει. Οι συσκευές διαφέρουν στο μέγεθος οθόνης, την έκδοση λειτουργικού, τις επιδόσεις, τα δικαιώματα και τις ιδιαιτερότητες κάθε κατασκευαστή.',
+      'Ξεκινήστε από τις βασικές λειτουργίες που εκτελεί ο χρήστης και δοκιμάστε τις σε αντιπροσωπευτικές συσκευές ή simulators. Συμπεριλάβετε μικρές και μεγάλες οθόνες, αργό δίκτυο και διακοπές λειτουργίας.',
+      'Ελέγξτε τα αιτήματα δικαιωμάτων, τις ειδοποιήσεις, τα deep links, την προσβασιμότητα και τη συμπεριφορά της εφαρμογής όταν περνά από το προσκήνιο στο παρασκήνιο.',
+      'Πριν από τη δημοσίευση, ελέγξτε την υπογραφή και τις ρυθμίσεις build, εξετάστε τις αναφορές σφαλμάτων και δοκιμάστε την τελική έκδοση παραγωγής — όχι μόνο την έκδοση ανάπτυξης.'
     ],
     source: 'https://developer.android.com/docs',
     sourceLabel: 'Android Developers'
   }
 ]
 
-const topics = ['Windows & WinPE', 'Linux', 'Web Development', 'WordPress', 'Mobile']
+const topics = ['Windows', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Ασφάλεια & Απόρρητο', 'AI & Τεχνητή Νοημοσύνη', 'Οδηγοί Αγοράς', 'Gaming', 'Linux']
 
 function App() {
   return window.location.pathname === '/admin' ? <Admin /> : <Site />
@@ -166,7 +166,7 @@ function App() {
 function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [publishedArticles, setPublishedArticles] = useState([])
-  const siteArticles = [...publishedArticles, ...siteArticles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
+  const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
   const currentPage = params.get('page') || 'home'
@@ -279,7 +279,7 @@ function Site() {
 
         {currentPage === 'blog' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / THE ARCHIVE</div>
-          <div className="tech-page-heading"><h1>{selectedCategory || 'All articles'}<span>.</span></h1><p>Guides, tutorials, and technical explainers from MosWeb.</p></div>
+          <div className="tech-page-heading"><h1>{selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Guides, tutorials, and technical explainers from MosWeb.</p></div>
           <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">All topics</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
             {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
