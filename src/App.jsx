@@ -206,11 +206,11 @@ function App() {
               <div className="blog-body">
                 <p>To create official WinPE media, install the Windows ADK with the Deployment Tools feature, then install the matching Windows PE add-on. Use an ADK and WinPE add-on version appropriate for the Windows versions and hardware you plan to support.</p>
                 <p>Open the Deployment and Imaging Tools Environment as an administrator. Create a working set of WinPE files with the architecture you need:</p>
-                <pre><code>copype amd64 C:\\WinPE_amd64</code></pre>
+                <pre><code>copype amd64 C:\WinPE_amd64</code></pre>
                 <p>Connect a USB drive and identify its drive letter carefully. The following command formats the selected USB drive and creates bootable media, so double-check the drive letter before running it:</p>
-                <pre><code>MakeWinPEMedia /UFD C:\\WinPE_amd64 P:</code></pre>
+                <pre><code>MakeWinPEMedia /UFD C:\WinPE_amd64 P:</code></pre>
                 <p>Replace <code>P:</code> with the actual USB drive letter on your computer. You can also create an ISO instead of a USB drive:</p>
-                <pre><code>MakeWinPEMedia /ISO C:\\WinPE_amd64 C:\\WinPE_amd64.iso</code></pre>
+                <pre><code>MakeWinPEMedia /ISO C:\WinPE_amd64 C:\WinPE_amd64.iso</code></pre>
                 <p>Boot a test computer or virtual machine from the media to confirm that it starts correctly. If the device uses UEFI, boot the media in the appropriate UEFI mode.</p>
               </div>
               <a className="blog-source" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-create-usb-bootable-drive?view=windows-11" target="_blank" rel="noreferrer">Microsoft Learn: Create bootable WinPE media <Arrow /></a>
