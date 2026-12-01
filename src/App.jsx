@@ -220,7 +220,7 @@ function Site() {
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
           </nav>
           <div className="fullscreen-menu-bottom">
-            <a href="mailto:basilismoskofidis@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
+            <a href="mailto:moswebgr@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
           </div>
         </div>
       </div>
@@ -277,7 +277,7 @@ function Site() {
           <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
           <p>Το MosWeb είναι ένα ανεξάρτητο ελληνικό τεχνολογικό blog του Βασίλη Μοσκοφίδη, με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις για υπολογιστές και λογισμικό.</p>
           <p>Η θεματολογία καλύπτει Windows, hardware, software, Android και iPhone, Internet, δίκτυα, ασφάλεια, τεχνητή νοημοσύνη και gaming. Στόχος μας είναι να εξηγούμε την τεχνολογία απλά και πρακτικά.</p>
-          <a className="text-link" href="mailto:basilismoskofidis@gmail.com">Επικοινωνήστε μαζί μας <Arrow /></a>
+          <a className="text-link" href="mailto:moswebgr@gmail.com">Επικοινωνήστε μαζί μας <Arrow /></a>
         </section>}
 
       </main>
@@ -285,7 +285,7 @@ function Site() {
       <footer className="site-footer">
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src={mosweb} alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:basilismoskofidis@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:moswebgr@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
       </footer>
     </div>
   )
