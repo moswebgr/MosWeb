@@ -242,6 +242,7 @@ function Site() {
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
+  const [articleViews, setArticleViews] = useState(null)
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const categorySections = [...new Set([...topics, ...siteArticles.map((article) => article.category).filter(Boolean)])]
     .map((category) => ({ category, articles: siteArticles.filter((article) => article.category === category) }))
@@ -259,6 +260,31 @@ function Site() {
     const searchable = [article.title, article.excerpt, article.category, ...(article.tags || [])].join(' ').toLocaleLowerCase('el')
     return matchesCategory && (!normalizedSearch || searchable.includes(normalizedSearch))
   })
+
+  useEffect(() => {
+    if (currentPage !== 'article' || !currentSlug || !supabase) {
+      setArticleViews(null)
+      return
+    }
+
+    let active = true
+    setArticleViews(null)
+    // Defer one tick so React StrictMode's development-only effect replay
+    // cancels the first timer instead of counting the same page twice.
+    const timer = window.setTimeout(async () => {
+      const { data, error } = await supabase.rpc('record_article_view', {
+        p_article_slug: currentSlug,
+      })
+      if (!active || error || data === null || data === undefined) return
+      const count = Number(data)
+      if (Number.isFinite(count)) setArticleViews(count)
+    }, 0)
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [currentPage, currentSlug])
 
   useEffect(() => {
     if (!supabase) return
@@ -508,7 +534,7 @@ function Site() {
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
           <a className="tech-back-link" href="/?page=blog">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
-          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span></div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
+          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span>{articleViews !== null && <span className="article-view-count"><span aria-hidden="true">◉</span> {articleViews.toLocaleString('el-GR')} προβολές</span>}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>

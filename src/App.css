@@ -2441,3 +2441,20 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   .article-share-actions { gap:6px; }
   .article-share-actions a,.article-share-actions button { min-height:34px; padding:7px 9px; font-size:10px; }
 }
+
+
+/* Article view counter */
+.article-view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.article-view-count > span {
+  color: #f47721;
+  font-size: 13px;
+}
