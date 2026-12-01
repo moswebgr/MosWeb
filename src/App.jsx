@@ -175,6 +175,21 @@ function FootballLive() {
 
 const articles = []
 
+
+function ArticleBody({ blocks = [] }) {
+  return blocks.map((block, index) => {
+    if (typeof block === 'string') return <p key={index}>{block}</p>
+    if (!block) return null
+    if (block.type === 'heading') return <h2 key={block.id || index}>{block.content}</h2>
+    if (block.type === 'subheading') return <h3 key={block.id || index}>{block.content}</h3>
+    if (block.type === 'quote') return <blockquote key={block.id || index}>{block.content}</blockquote>
+    if (block.type === 'list') return <ul key={block.id || index}>{(block.content || '').split('\\n').filter(Boolean).map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul>
+    if (block.type === 'image') return block.url ? <figure key={block.id || index}><img src={block.url} alt={block.alt || ''} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null
+    if (block.type === 'separator') return <hr key={block.id || index} />
+    return block.content ? <p key={block.id || index}>{block.content}</p> : null
+  })
+}
+
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming']
 
 function App() {
@@ -428,7 +443,7 @@ function Site() {
           <a className="tech-back-link" href="/?page=blog">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
           <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span></div><h1>{selectedArticle.title}</h1><p>{selectedArticle.excerpt}</p></div>
-          <div className="tech-article-content">{selectedArticle.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+          <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
           <a className="tech-back-link bottom" href="/?page=blog">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
