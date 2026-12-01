@@ -57,6 +57,13 @@ function CryptoTicker() {
       <div className="crypto-ticker-window">
         {items.length > 0 ? <div className="crypto-ticker-track">
           {items.map((coin, index) => <div className="crypto-ticker-item" key={coin.symbol + '-' + index}>
+            <img
+              className="crypto-coin-icon"
+              src={'https://assets.coincap.io/assets/icons/' + coin.symbol.toLowerCase() + '@2x.png'}
+              alt=""
+              loading="lazy"
+              onError={(event) => { event.currentTarget.style.display = 'none' }}
+            />
             <strong>{coin.symbol}</strong>
             <span>{formatPrice(coin.price)}</span>
             <span className={coin.change >= 0 ? 'crypto-change positive' : 'crypto-change negative'}>{coin.change >= 0 ? '+' : ''}{coin.change.toFixed(2)}%</span>
