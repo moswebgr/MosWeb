@@ -2,13 +2,6 @@ import { useEffect, useState } from 'react'
 import mosweb from './assets/mosweb.jpg'
 import './App.css'
 
-const projects = [
-  { name: 'GridForge', filter: 'planning', category: 'CALENDAR & PLANNING', description: 'A clearer way to organize events, schedules, and the moving parts of your week.', logo: null, tone: 'blue' },
-  { name: 'SlideSpark', filter: 'creative', category: 'PRESENTATIONS', description: 'Shape ideas into presentations, organize slides, and share your message with confidence.', logo: null, tone: 'orange' },
-  { name: 'DataNest', filter: 'data', category: 'DATA & ORGANIZATION', description: 'Keep structured information organized with flexible records, tables, and CSV tools.', logo: null, tone: 'purple' },
-  { name: 'MailNest', filter: 'email', category: 'EMAIL WORKSPACE', description: 'A focused mail workspace with folders, message composition, and local drafts.', logo: null, tone: 'pink' },
-]
-
 function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
@@ -92,7 +85,7 @@ function App() {
           <div className="menu-eyebrow">MOSWEB / NAVIGATION</div>
           <nav className="fullscreen-menu-links" aria-label="Main navigation">
             <a href="/?page=home" onClick={closeMenu}><span>01</span> Home <Arrow /></a>
-            <a href="/?page=work" onClick={closeMenu}><span>02</span> Work <Arrow /></a>
+            <a href="/?page=work" onClick={closeMenu}><span>02</span> Portfolio <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>03</span> About <Arrow /></a>
             <a href="/?page=approach" onClick={closeMenu}><span>04</span> Approach <Arrow /></a>
           </nav>
@@ -112,7 +105,7 @@ function App() {
             <h1>I build digital<br /><span>things that matter.</span></h1>
             <p className="hero-lede">I’m a developer building Android and iOS applications, as well as WordPress websites, with a specialization in JavaScript frameworks.</p>
             <div className="hero-actions">
-              <a className="button button-dark" href="/?page=work">Explore my projects <Arrow /></a>
+              <a className="button button-dark" href="/?page=work">Explore my portfolio <Arrow /></a>
               <a className="text-link" href="mailto:basilismoskofidis@gmail.com">Start a conversation <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -141,43 +134,35 @@ function App() {
         {currentPage === 'work' && <section className="work-section section-wrap" id="work">
           <div className="section-topline">
             <div>
-              <div className="section-label"><span>02</span> / SELECTED WORK</div>
-              <h2>Ideas, made <span>real.</span></h2>
+              <div className="section-label"><span>02</span> / PORTFOLIO</div>
+              <h2>My work, <span>in focus.</span></h2>
             </div>
-            <p>A selection of my projects and digital work.</p>
+            <p>A selection of my development work across Android, iOS, WordPress, and JavaScript.</p>
           </div>
 
-          <article className="featured-project">
-            <div className="featured-visual">
-              <div className="suite-window">
-                <div className="window-top"><div className="window-dots"><i /><i /><i /></div><span>mossuite / workspace</span><span className="window-menu">•••</span></div>
-                <div className="suite-preview">
-                  <aside className="preview-sidebar"><div className="preview-logo"><b>m</b><span>mos<span>suite</span></span></div><div className="preview-nav active">◫ <span>Overview</span></div><div className="preview-nav">▦ <span>Calendar</span></div><div className="preview-nav">✓ <span>Tasks</span></div><div className="preview-nav">▤ <span>Presentations</span></div><div className="preview-nav">✉ <span>Mail</span></div><div className="preview-sidebar-bottom">YOUR WORKSPACE</div></aside>
-                  <div className="preview-main"><div className="preview-greeting">YOUR WORKSPACE <span>↗</span></div><h4>Make room for<br />great work.</h4><div className="preview-cards"><div className="mini-card mini-blue"><span>GridForge</span><small>Calendar</small></div><div className="mini-card mini-yellow"><span>SlideSpark</span><small>Presentations</small></div><div className="mini-card mini-purple"><span>DataNest</span><small>Data</small></div><div className="mini-card mini-pink"><span>MailNest</span><small>Email</small></div></div></div>
-                </div>
-              </div>
-              <div className="visual-caption">ONE WORKSPACE. MANY POSSIBILITIES.</div>
-            </div>
-            <div className="featured-info">
-              <div className="project-kicker"><span className="project-dot" /> OPEN-SOURCE PRODUCT</div>
-              <h3>MosSuite</h3>
-              <p>A collection of free, open-source productivity apps brought together in one browser-based workspace. Built around a simple idea: useful tools should be accessible, connected, and easy to use.</p>
-              <div className="tag-row"><span>Product design</span><span>Web applications</span><span>Open source</span></div>
-              
-            </div>
-          </article>
-
-          <div className="project-grid-heading"><span>SELECTED PROJECTS</span><span>04 PROJECTS / DIGITAL WORK</span></div>
+          <div className="project-grid-heading"><span>DEVELOPMENT FOCUS</span><span>PORTFOLIO</span></div>
           <div className="project-grid">
-            {projects.map((project, index) => (
-              <article className="product-card" key={project.name}>
-                <div className="product-card-top"><div className={`product-logo ${project.tone}`} aria-hidden="true">{project.name.slice(0, 1)}</div><span className="product-number">0{index + 1}</span></div>
-                <div className="product-category">{project.category}</div>
-                <h3>{project.name}</h3>
-                <p>{project.description}</p>
-                <span className="product-status">PROJECT SHOWCASE</span>
-              </article>
-            ))}
+            <article className="product-card">
+              <div className="product-card-top"><div className="product-logo blue" aria-hidden="true">A</div><span className="product-number">01</span></div>
+              <div className="product-category">MOBILE DEVELOPMENT</div>
+              <h3>Android &amp; iOS</h3>
+              <p>Mobile application development for Android and iOS platforms.</p>
+              <span className="product-status">DEVELOPMENT</span>
+            </article>
+            <article className="product-card">
+              <div className="product-card-top"><div className="product-logo orange" aria-hidden="true">W</div><span className="product-number">02</span></div>
+              <div className="product-category">WEBSITE DEVELOPMENT</div>
+              <h3>WordPress</h3>
+              <p>Website development and customization using WordPress.</p>
+              <span className="product-status">DEVELOPMENT</span>
+            </article>
+            <article className="product-card">
+              <div className="product-card-top"><div className="product-logo purple" aria-hidden="true">J</div><span className="product-number">03</span></div>
+              <div className="product-category">WEB DEVELOPMENT</div>
+              <h3>JavaScript Frameworks</h3>
+              <p>Modern web application development with JavaScript frameworks.</p>
+              <span className="product-status">SPECIALIZATION</span>
+            </article>
           </div>
         </section>}
 
