@@ -110,7 +110,7 @@ function App() {
           <div className="hero-copy">
             <div className="availability"><span className="availability-dot" /> MosWeb</div>
             <h1>I build digital<br /><span>things that matter.</span></h1>
-            <p className="hero-lede">I’m a developer building Android applications and WordPress websites, with a specialization in JavaScript frameworks.</p>
+            <p className="hero-lede">I’m a developer building Android and iOS applications, as well as WordPress websites, with a specialization in JavaScript frameworks.</p>
             <div className="hero-actions">
               <a className="button button-dark" href="/?page=work">Explore my projects <Arrow /></a>
               <a className="text-link" href="mailto:basilismoskofidis@gmail.com">Start a conversation <span aria-hidden="true">↗</span></a>
@@ -133,8 +133,8 @@ function App() {
         {currentPage === 'about' && <section className="intro section-wrap" id="about">
           <div className="section-label"><span>01</span> / ABOUT ME</div>
           <div className="intro-content">
-            <h2>Android apps and WordPress websites, built <span>with a focus on JavaScript frameworks.</span></h2>
-            <p>I’m Vasilis Moskofidis, a developer who builds Android applications and WordPress websites. My main area of specialization is JavaScript frameworks, which I use to build modern, interactive web applications. I enjoy creating practical software and digital experiences with clear, user-friendly interfaces.</p>
+            <h2>Android and iOS apps and WordPress websites, built <span>with a focus on JavaScript frameworks.</span></h2>
+            <p>I’m Vasilis Moskofidis, a developer who builds Android and iOS applications, as well as WordPress websites. My main area of specialization is JavaScript frameworks, which I use to build modern, interactive web applications. I enjoy creating practical software and digital experiences with clear, user-friendly interfaces.</p>
           </div>
         </section>}
 
