@@ -414,13 +414,23 @@ function Site() {
             <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
           </div>
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
-          <div className="tech-article-grid">
-            {siteArticles.length > 0 ? siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
-              <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
-              <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
-              <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
-            </a>) : <p className="tech-empty">Το πρώτο άρθρο του MosWeb θα δημοσιευτεί σύντομα.</p>}
-          </div>
+          {siteArticles.length > 0 ? <>
+            <div className="tech-home-lead">
+              <a className="tech-home-feature" href={`/?page=article&slug=${siteArticles[0].slug}`}>
+                <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
+                <div className="tech-home-feature-copy">
+                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><span>{siteArticles[0].read}</span></div>
+                  <h2>{siteArticles[0].title}</h2><p>{siteArticles[0].excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
+                </div>
+              </a>
+            </div>
+            {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
+              {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+                <div className="tech-home-rail-image">{article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span>{String(index + 2).padStart(2, '0')}</span>}</div>
+                <div className="tech-card-meta"><span>{article.category}</span></div><h3>{article.title}</h3>
+              </a>)}
+            </div>}
+          </> : <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}
           <div className="tech-topics-strip"><div className="section-label"><span>02</span> / ΑΝΑ ΚΑΤΗΓΟΡΙΑ</div><div className="tech-topic-links">{topics.map((topic) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic} <Arrow /></a>)}</div></div>
         </section>}
         {currentPage === 'home' && <FootballLive />}
