@@ -1938,7 +1938,7 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 /* Always-visible close control inside the full-screen navigation */
 .fullscreen-menu { position:fixed; }
 .menu-close-button {
-  position:fixed; top:22px; right:clamp(18px,4vw,48px); z-index:1105;
+  position:fixed; top:22px; left:clamp(18px,4vw,48px); right:auto; z-index:1105;
   display:flex; align-items:center; justify-content:center;
   width:48px; height:48px; padding:0; border:1px solid #171717;
   border-radius:50%; background:#fff; color:#171717;
@@ -1949,6 +1949,6 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   background:#f47721; color:#fff; border-color:#f47721; outline:2px solid #f47721; outline-offset:3px;
 }
 @media(max-width:700px) {
-  .menu-close-button { top:14px; right:14px; width:46px; height:46px; font-size:36px; }
+  .menu-close-button { top:14px; left:14px; right:auto; width:46px; height:46px; font-size:36px; }
   .fullscreen-menu { padding-top:88px; }
 }
