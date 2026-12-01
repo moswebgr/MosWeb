@@ -1952,3 +1952,10 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   .menu-close-button { top:14px; left:14px; right:auto; width:46px; height:46px; font-size:36px; }
   .fullscreen-menu { padding-top:88px; }
 }
+
+
+/* Footer wordmark: keep MOSWEB entirely black */
+.site-footer .footer-brand,
+.site-footer .footer-brand .brand-accent {
+  color: #000000 !important;
+}
