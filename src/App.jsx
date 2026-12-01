@@ -401,7 +401,7 @@ function Site() {
             <p>Ειδήσεις, εξελίξεις, αναλύσεις και οδηγοί για την τεχνολογία, την επιστήμη, το διαδίκτυο και τον ψηφιακό κόσμο.</p>
             <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
           </div>
-          <FootballLive />\n          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
+          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           <div className="tech-article-grid">
             {siteArticles.length > 0 ? siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
@@ -411,6 +411,7 @@ function Site() {
           </div>
           <div className="tech-topics-strip"><div className="section-label"><span>02</span> / ΑΝΑ ΚΑΤΗΓΟΡΙΑ</div><div className="tech-topic-links">{topics.map((topic) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic} <Arrow /></a>)}</div></div>
         </section>}
+        {currentPage === 'home' && <FootballLive />}
 
         {currentPage === 'blog' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / ΑΡΘΡΟΓΡΑΦΙΑ</div>
