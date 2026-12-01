@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
+import ArticleBlockEditor from './ArticleBlockEditor'
 import './Admin.css'
 
 const emptyArticle = {
   title: '', slug: '', excerpt: '', category: 'Λειτουργικά Συστήματα',
-  article_type: 'GUIDE', reading_time: '5 MIN READ', body: '',
+  article_type: 'GUIDE', reading_time: '5 MIN READ', body: [],
   source: '', source_label: '', tags: '', cover_image_url: '', status: 'draft',
 }
 
@@ -81,7 +82,7 @@ export default function Admin() {
   const startNew = () => { setEditing(null); setForm(emptyArticle); setNotice('') }
   const startEdit = (article) => {
     setEditing(article.id)
-    setForm({ ...article, body: Array.isArray(article.body) ? article.body.join('\n\n') : article.body || '', tags: (article.tags || []).join(', ') })
+    setForm({ ...article, body: Array.isArray(article.body) ? article.body.map((block) => typeof block === 'string' ? { id: crypto.randomUUID(), type: 'paragraph', content: block } : { id: crypto.randomUUID(), ...block }) : article.body ? [{ id: crypto.randomUUID(), type: 'paragraph', content: String(article.body) }] : [], tags: (article.tags || []).join(', ') })
     setNotice('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -103,10 +104,25 @@ export default function Admin() {
     setBusy(false)
   }
 
+  const uploadInlineImage = async (file) => {
+    if (!file || !supabase) return null
+    if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return null }
+    if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return null }
+    setBusy(true)
+    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
+    const path = `${crypto.randomUUID()}-${safeName}`
+    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '3600', upsert: false })
+    if (error) { setNotice(error.message); setBusy(false); return null }
+    const { data } = supabase.storage.from('article-images').getPublicUrl(path)
+    setBusy(false)
+    setNotice('Η εικόνα προστέθηκε στο άρθρο.')
+    return data.publicUrl
+  }
+
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
     if (!supabase) return
-    if (!form.title.trim() || !form.excerpt.trim() || !form.body.trim()) { setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.'); return }
+    if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => (block.content || block.url || '').trim())) { setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.'); return }
     const payload = {
       title: form.title.trim(),
       slug: (form.slug.trim() || slugify(form.title)).toLowerCase(),
@@ -114,7 +130,7 @@ export default function Admin() {
       category: form.category.trim() || 'General',
       article_type: form.article_type,
       reading_time: form.reading_time.trim() || '5 MIN READ',
-      body: form.body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean),
+      body: form.body, 
       source: form.source.trim() || null,
       source_label: form.source_label.trim() || null,
       tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
@@ -130,7 +146,7 @@ export default function Admin() {
     else {
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
-      setForm({ ...result.data, body: result.data.body.join('\n\n'), tags: (result.data.tags || []).join(', ') })
+      setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', ') })
       setNotice(status === 'published' ? 'Το άρθρο δημοσιεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
     }
     setBusy(false)
@@ -175,7 +191,7 @@ export default function Admin() {
           <label>Τύπος άρθρου<select value={form.article_type} onChange={(e) => setForm({ ...form, article_type: e.target.value })}>{[['GUIDE','Οδηγός'],['HOW-TO','Βήμα προς βήμα'],['EXPLAINER','Επεξήγηση'],['DEEP DIVE','Αναλυτικό άρθρο'],['CHECKLIST','Λίστα ελέγχου'],['NEWS','Ειδήσεις'],['REVIEW','Παρουσίαση'],['TROUBLESHOOTING','Επίλυση προβλημάτων']].map(([v,label]) => <option key={v} value={v}>{label}</option>)}</select></label>
           <label>Χρόνος ανάγνωσης<input value={form.reading_time} onChange={(e) => setForm({ ...form, reading_time: e.target.value })} /></label>
           <label>Ετικέτες<input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="windows, deployment, tips" /></label>
-          <label className="wide">Περιεχόμενο άρθρου<textarea className="admin-body-input" rows="12" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} placeholder="Write your article here. Separate paragraphs with a blank line." required /></label>
+          <div className="wide"><label>Περιεχόμενο άρθρου</label><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
