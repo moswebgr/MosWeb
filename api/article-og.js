@@ -7,6 +7,9 @@ function escapeHtml(value) {
 function setMeta(html, attribute, name, content) {
   const escapedName = name.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
   const matcher = new RegExp('<meta\\s+(?=[^>]*\\b' + attribute + '="' + escapedName + '")[^>]*>', 'i');
+  if (content == null || content === '') {
+    return html.replace(matcher, '');
+  }
   const tag = '<meta ' + attribute + '="' + escapeHtml(name) + '" content="' + escapeHtml(content) + '" />';
   return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\n  </head>');
 }
@@ -44,8 +47,8 @@ export default async function handler(req, res) {
     const imageUrl = typeof article.cover_image_url === 'string'
       && /^https:\/\//i.test(article.cover_image_url)
       ? article.cover_image_url
-      : 'https://www.mosweb.gr/mosweb-logo.png';
-    const title = article.title + ' | MOSWEB';
+      : '';
+    const title = article.title;
     const description = article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.gr.';
     const siteResponse = await fetch('https://www.mosweb.gr/', {
       headers: { 'User-Agent': 'MOSWEB-OpenGraph/1.0' },
