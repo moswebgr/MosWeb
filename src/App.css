@@ -2153,3 +2153,125 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   background-color: #ffffff !important;
   background-image: none !important;
 }
+
+
+/* MOSWEB live crypto market ticker */
+.crypto-ticker {
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  padding: 0 clamp(18px, 5.5vw, 80px);
+  color: #f7f7f5;
+  background: #171816;
+  border-bottom: 1px solid #30312d;
+  overflow: hidden;
+}
+.crypto-ticker-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .12em;
+}
+.crypto-live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #78c98b;
+  box-shadow: 0 0 0 4px #78c98b20;
+  animation: crypto-pulse 1.8s ease-in-out infinite;
+}
+.crypto-ticker-currency {
+  color: #85877f;
+  border-left: 1px solid #454640;
+  padding-left: 9px;
+}
+.crypto-ticker-window {
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+.crypto-ticker-track {
+  width: max-content;
+  display: flex;
+  align-items: center;
+  animation: crypto-marquee 38s linear infinite;
+}
+.crypto-ticker-window:hover .crypto-ticker-track {
+  animation-play-state: paused;
+}
+.crypto-ticker-item {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 23px;
+  border-right: 1px solid #34352f;
+  white-space: nowrap;
+  font: 11px 'DM Mono', monospace;
+}
+.crypto-ticker-item strong {
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+.crypto-ticker-item>span:nth-child(2) {
+  color: #e9e9e5;
+  font-variant-numeric: tabular-nums;
+}
+.crypto-change {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.crypto-change.positive { color: #78c98b; }
+.crypto-change.negative { color: #f17e78; }
+.crypto-ticker-meta {
+  color: #85877f;
+  white-space: nowrap;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .06em;
+}
+.crypto-ticker-message {
+  display: block;
+  padding: 0 18px;
+  color: #b7b8b2;
+  font: 10px 'DM Mono', monospace;
+}
+@keyframes crypto-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes crypto-pulse {
+  50% { opacity: .45; box-shadow: 0 0 0 7px #78c98b10; }
+}
+@media (max-width: 700px) {
+  .crypto-ticker {
+    min-height: 54px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .crypto-ticker-heading {
+    gap: 7px;
+    font-size: 9px;
+  }
+  .crypto-ticker-meta { display: none; }
+  .crypto-ticker-item {
+    min-height: 54px;
+    gap: 7px;
+    padding: 0 15px;
+    font-size: 10px;
+  }
+  .crypto-ticker-item strong { font-size: 10px; }
+  .crypto-ticker-item>span:nth-child(2) { font-size: 10px; }
+  .crypto-change { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crypto-live-dot { animation: none; }
+  .crypto-ticker-track { animation: none; }
+}
