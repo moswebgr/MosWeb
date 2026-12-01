@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/news-sitemap.xml",
+      "destination": "/api/news-sitemap"
+    },
+    {
       "source": "/share/:slug",
       "destination": "/api/article-og?slug=:slug"
     },
@@ -25,4 +33,4 @@
       "destination": "/index.html"
     }
   ]
-}
+}\n
