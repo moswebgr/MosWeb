@@ -110,7 +110,7 @@ function App() {
           <div className="hero-copy">
             <div className="availability"><span className="availability-dot" /> MosWeb</div>
             <h1>I build digital<br /><span>things that matter.</span></h1>
-            <p className="hero-lede">I specialize in building modern web applications and open-source software, creating practical digital tools with clear interfaces and real functionality.</p>
+            <p className="hero-lede">I’m a developer building Android applications and WordPress websites, with a specialization in JavaScript frameworks.</p>
             <div className="hero-actions">
               <a className="button button-dark" href="/?page=work">Explore my projects <Arrow /></a>
               <a className="text-link" href="mailto:basilismoskofidis@gmail.com">Start a conversation <span aria-hidden="true">↗</span></a>
@@ -133,8 +133,8 @@ function App() {
         {currentPage === 'about' && <section className="intro section-wrap" id="about">
           <div className="section-label"><span>01</span> / ABOUT ME</div>
           <div className="intro-content">
-            <h2>Open-source software and web apps, built <span>to be useful, accessible, and easy to use.</span></h2>
-            <p>I’m Vasilis Moskofidis, an independent developer focused on web applications and open-source projects. I specialize in building practical software, user-friendly interfaces, and connected digital tools. My goal is to make useful technology more accessible by creating projects people can explore, use, and contribute to.</p>
+            <h2>Android apps and WordPress websites, built <span>with a focus on JavaScript frameworks.</span></h2>
+            <p>I’m Vasilis Moskofidis, a developer who builds Android applications and WordPress websites. My main area of specialization is JavaScript frameworks, which I use to build modern, interactive web applications. I enjoy creating practical software and digital experiences with clear, user-friendly interfaces.</p>
           </div>
         </section>}
 
@@ -144,7 +144,7 @@ function App() {
               <div className="section-label"><span>02</span> / SELECTED WORK</div>
               <h2>Ideas, made <span>real.</span></h2>
             </div>
-            <p>A growing collection of open-source projects and useful digital tools.</p>
+            <p>A selection of my projects and digital work.</p>
           </div>
 
           <article className="featured-project">
@@ -213,7 +213,7 @@ function App() {
 
       <footer className="site-footer">
         <a className="brand footer-brand" href="/?page=home"><img src={mosweb} alt="" /><span>MOS<span className="brand-accent">WEB</span></span></a>
-        <p>Open-source projects. Useful digital products.</p>
+        <p>Android applications, WordPress websites, and JavaScript development.</p>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. All rights reserved.</span><span className="footer-credit">Made by <strong>Vasilis Moskofidis</strong></span><a href="/?page=home">BACK TO TOP ↑</a><a href="mailto:basilismoskofidis@gmail.com">CONTACT</a></div>
       </footer>
     </div>
