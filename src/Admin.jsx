@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './Admin.css'
 
 const emptyArticle = {
-  title: '', slug: '', excerpt: '', category: 'Windows & WinPE',
+  title: '', slug: '', excerpt: '', category: 'Windows',
   article_type: 'GUIDE', reading_time: '5 MIN READ', body: '',
   source: '', source_label: '', tags: '', cover_image_url: '', status: 'draft',
 }
@@ -88,8 +88,8 @@ export default function Admin() {
 
   const uploadCover = async (file) => {
     if (!file || !supabase) return
-    if (!file.type.startsWith('image/')) { setNotice('Please choose an image file.'); return }
-    if (file.size > 5 * 1024 * 1024) { setNotice('Images must be smaller than 5 MB.'); return }
+    if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return }
+    if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return }
     setBusy(true)
     const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
     const path = `${crypto.randomUUID()}-${safeName}`
@@ -98,7 +98,7 @@ export default function Admin() {
     else {
       const { data } = supabase.storage.from('article-images').getPublicUrl(path)
       setForm((current) => ({ ...current, cover_image_url: data.publicUrl }))
-      setNotice('Cover image uploaded.')
+      setNotice('Η εικόνα ανέβηκε επιτυχώς.')
     }
     setBusy(false)
   }
@@ -106,7 +106,7 @@ export default function Admin() {
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
     if (!supabase) return
-    if (!form.title.trim() || !form.excerpt.trim() || !form.body.trim()) { setNotice('Title, summary and article content are required.'); return }
+    if (!form.title.trim() || !form.excerpt.trim() || !form.body.trim()) { setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.'); return }
     const payload = {
       title: form.title.trim(),
       slug: (form.slug.trim() || slugify(form.title)).toLowerCase(),
@@ -131,7 +131,7 @@ export default function Admin() {
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
       setForm({ ...result.data, body: result.data.body.join('\n\n'), tags: (result.data.tags || []).join(', ') })
-      setNotice(status === 'published' ? 'Article published successfully.' : 'Draft saved successfully.')
+      setNotice(status === 'published' ? 'Το άρθρο δημοσιεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
     }
     setBusy(false)
   }
@@ -140,11 +140,11 @@ export default function Admin() {
     if (!window.confirm(`Delete “${article.title}”? This cannot be undone.`)) return
     const { error } = await supabase.from('articles').delete().eq('id', article.id)
     if (error) setNotice(error.message)
-    else { setArticles((current) => current.filter((a) => a.id !== article.id)); if (editing === article.id) startNew(); setNotice('Article deleted.') }
+    else { setArticles((current) => current.filter((a) => a.id !== article.id)); if (editing === article.id) startNew(); setNotice('Το άρθρο διαγράφηκε.') }
   }
 
   const saveCategory = async () => {
-    const name = window.prompt('New category name')
+    const name = window.prompt('Όνομα νέας κατηγορίας')
     if (!name?.trim()) return
     const { data, error } = await supabase.from('categories').insert({ name: name.trim(), slug: slugify(name) }).select().single()
     if (error) setNotice(error.message)
@@ -155,7 +155,7 @@ export default function Admin() {
 
   if (checking) return <div className="admin-setup"><p>Checking secure session…</p></div>
 
-  if (!session) return <div className="admin-setup"><form className="admin-login-card" onSubmit={signIn}><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">CONTENT MANAGEMENT SYSTEM</p><h1>Welcome back.</h1><p>Sign in with your MosWeb administrator account.</p><label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{notice && <p className="admin-notice error">{notice}</p>}<button className="admin-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} <span>↗</span></button><a className="admin-back" href="/">← Back to MosWeb</a></form></div>
+  if (!session) return <div className="admin-setup"><form className="admin-login-card" onSubmit={signIn}><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">CONTENT MANAGEMENT SYSTEM</p><h1>Welcome back.</h1><p>Sign in with your MosWeb administrator account.</p><label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{notice && <p className="admin-notice error">{notice}</p>}<button className="admin-primary" disabled={busy}>{busy ? 'Σύνδεση…' : 'Σύνδεση'} <span>↗</span></button><a className="admin-back" href="/">← Back to MosWeb</a></form></div>
 
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/">MOS<span>WEB</span></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
@@ -166,7 +166,7 @@ export default function Admin() {
       {notice && <p className="admin-notice">{notice}</p>}
       <section className="admin-stats"><div><span>Total articles</span><strong>{counts.all}</strong></div><div><span>Published</span><strong>{counts.published}</strong></div><div><span>Drafts</span><strong>{counts.draft}</strong></div><div><span>Categories</span><strong>{categories.length}</strong></div></section>
       <section className="admin-editor">
-        <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'EDIT ARTICLE' : 'NEW ARTICLE'}</p><h2>{editing ? 'Update your story.' : 'Create a story.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
+        <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
         <form onSubmit={(e) => saveArticle(e, 'draft')} className="admin-form">
           <label>Article title<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
           <label>URL slug<input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="article-url-slug" required /></label>
@@ -179,10 +179,10 @@ export default function Admin() {
           <label>Reference URL<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Reference title<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Cover image<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
-          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Save draft</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Publish article'} <span>↗</span></button></div>
+          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Save draft</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>
-      <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">YOUR CONTENT</p><h2>All articles.</h2></div><div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'All' : v}</button>)}</div></div>
+      <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">YOUR CONTENT</p><h2>All articles.</h2></div><div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'Όλα' : v}</button>)}</div></div>
         {visibleArticles.length === 0 ? <p className="admin-empty">No articles here yet. Create your first story above.</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Article</th><th>Category</th><th>Status</th><th>Updated</th><th /></tr></thead><tbody>{visibleArticles.map((article) => <tr key={article.id}><td><strong>{article.title}</strong><small>/{article.slug}</small></td><td>{article.category}</td><td><span className={`admin-status ${article.status}`}>{article.status}</span></td><td>{new Date(article.updated_at).toLocaleDateString()}</td><td className="admin-row-actions"><button onClick={() => startEdit(article)}>Edit</button><button onClick={() => deleteArticle(article)}>Delete</button></td></tr>)}</tbody></table></div>}
       </section>
     </main>
