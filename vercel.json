@@ -5,6 +5,22 @@
       "destination": "/api/article-og?slug=:slug"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "article"
+        },
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<slug>[^&]+)"
+        }
+      ],
+      "destination": "/api/article-og?slug=:slug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
