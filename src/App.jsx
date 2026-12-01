@@ -8,6 +8,66 @@ function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
 
+const cryptoSymbols = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'XRPUSDT', 'SOLUSDT', 'ADAUSDT']
+
+function CryptoTicker() {
+  const [prices, setPrices] = useState([])
+  const [updatedAt, setUpdatedAt] = useState(null)
+  const [unavailable, setUnavailable] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    const loadPrices = async () => {
+      try {
+        const response = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(cryptoSymbols)))
+        if (!response.ok) throw new Error('Market data unavailable')
+        const data = await response.json()
+        if (!active || !Array.isArray(data)) return
+        setPrices(data.map((coin) => ({
+          symbol: coin.symbol.replace('USDT', ''),
+          price: Number(coin.lastPrice),
+          change: Number(coin.priceChangePercent),
+        })).filter((coin) => Number.isFinite(coin.price)))
+        setUpdatedAt(new Date())
+        setUnavailable(false)
+      } catch {
+        if (active) setUnavailable(true)
+      }
+    }
+    loadPrices()
+    const timer = window.setInterval(loadPrices, 30000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [])
+
+  const formatPrice = (value) => value >= 1000
+    ? value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+    : value >= 1
+      ? value.toLocaleString('en-US', { maximumFractionDigits: 4 })
+      : value.toLocaleString('en-US', { maximumFractionDigits: 6 })
+
+  const items = prices.length ? [...prices, ...prices] : []
+
+  return (
+    <section className="crypto-ticker" aria-label="Ζωντανές τιμές κρυπτονομισμάτων">
+      <div className="crypto-ticker-heading">
+        <span className="crypto-live-dot" />
+        <strong>CRYPTO LIVE</strong>
+        <span className="crypto-ticker-currency">USDT</span>
+      </div>
+      <div className="crypto-ticker-window">
+        {items.length > 0 ? <div className="crypto-ticker-track">
+          {items.map((coin, index) => <div className="crypto-ticker-item" key={coin.symbol + '-' + index}>
+            <strong>{coin.symbol}</strong>
+            <span>{formatPrice(coin.price)}</span>
+            <span className={coin.change >= 0 ? 'crypto-change positive' : 'crypto-change negative'}>{coin.change >= 0 ? '+' : ''}{coin.change.toFixed(2)}%</span>
+          </div>)}
+        </div> : <span className="crypto-ticker-message">{unavailable ? 'Οι τιμές δεν είναι προσωρινά διαθέσιμες' : 'Φόρτωση ζωντανών τιμών…'}</span>}
+      </div>
+      <div className="crypto-ticker-meta">{updatedAt ? 'Ενημέρωση ' + updatedAt.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) : 'BINANCE MARKET DATA'}</div>
+    </section>
+  )
+}
+
 
 const articles = []
 
@@ -204,6 +264,7 @@ function Site() {
           <button className="search-close" type="button" aria-label="Κλείσιμο αναζήτησης" onClick={() => setSearchOpen(false)}>×</button>
         </form>}
       </header>
+      <CryptoTicker />
       <div
         id="fullscreen-menu"
         className={`fullscreen-menu ${menuOpen ? 'is-open' : ''}`}
