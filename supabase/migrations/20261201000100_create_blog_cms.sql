@@ -117,3 +117,17 @@ with check (bucket_id = 'article-images' and public.is_mosweb_admin());
 drop policy if exists "MosWeb admins can delete article images" on storage.objects;
 create policy "MosWeb admins can delete article images" on storage.objects
 for delete to authenticated using (bucket_id = 'article-images' and public.is_mosweb_admin());
+
+
+-- MosWeb Greek technology categories
+insert into public.categories (name, slug) values
+  ('Windows', 'windows'),
+  ('Υλικό Υπολογιστών', 'yliko-ypologiston'),
+  ('Λογισμικό', 'logismiko'),
+  ('Android & iPhone', 'android-iphone'),
+  ('Internet & Δίκτυα', 'internet-diktya'),
+  ('Ασφάλεια & Απόρρητο', 'asfaleia-aporrito'),
+  ('AI & Τεχνητή Νοημοσύνη', 'ai-techniti-noimosyni'),
+  ('Οδηγοί Αγοράς', 'odigoi-agoras'),
+  ('Gaming', 'gaming')
+on conflict (slug) do nothing;
