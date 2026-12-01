@@ -311,7 +311,7 @@ function ArticleBody({ blocks = [] }) {
   })
 }
 
-const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming']
+const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις']
 
 function App() {
   return window.location.pathname === '/admin' ? <Admin /> : <Site />
@@ -447,7 +447,7 @@ function Site() {
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
       blog: 'Διαβάστε άρθρα, πρακτικούς οδηγούς και αναλύσεις τεχνολογίας για υπολογιστές, λειτουργικά συστήματα, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
-      topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI και gaming.',
+      topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.',
       about: 'Γνωρίστε το MOSWEB, ένα ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις.',
     }
     const title = selectedArticle
