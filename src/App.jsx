@@ -127,7 +127,6 @@ function Site() {
       <main id="top">
 
         {currentPage === 'home' && <section className="tech-home section-wrap">
-          <div className="tech-home-kicker"><span className="availability-dot" /> ΑΝΕΞΑΡΤΗΤΟ ΤΕΧΝΟΛΟΓΙΚΟ BLOG <span>EST. MOSWEB</span></div>
           <div className="tech-home-heading">
             <h1>Τεχνολογία, <span>χωρίς περιττά λόγια.</span></h1>
             <p>Πρακτικοί οδηγοί, συμβουλές και λύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και τεχνητή νοημοσύνη.</p>
