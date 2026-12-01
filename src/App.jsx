@@ -3,6 +3,77 @@ import Admin from './Admin.jsx'
 import { supabase } from './lib/supabase.js'
 import './App.css'
 
+
+function CookieConsent() {
+  const [consent, setConsent] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('mosweb-cookie-consent') || 'null')
+      return saved && saved.necessary === true ? saved : null
+    } catch { return null }
+  })
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [analytics, setAnalytics] = useState(false)
+  const [advertising, setAdvertising] = useState(false)
+
+  useEffect(() => {
+    const openSettings = () => {
+      setAnalytics(Boolean(consent?.analytics))
+      setAdvertising(Boolean(consent?.advertising))
+      setSettingsOpen(true)
+    }
+    window.addEventListener('mosweb:open-cookie-settings', openSettings)
+    return () => window.removeEventListener('mosweb:open-cookie-settings', openSettings)
+  }, [consent])
+
+  const saveConsent = (choices) => {
+    const value = { necessary: true, analytics: Boolean(choices.analytics), advertising: Boolean(choices.advertising), updatedAt: new Date().toISOString() }
+    try { window.localStorage.setItem('mosweb-cookie-consent', JSON.stringify(value)) } catch {}
+    setConsent(value)
+    setSettingsOpen(false)
+  }
+
+  return <>
+    {!consent && !settingsOpen && <section className="cookie-banner" aria-label="Ρυθμίσεις cookies">
+      <div className="cookie-banner-copy">
+        <strong>Η ιδιωτικότητά σας έχει σημασία</strong>
+        <p>Χρησιμοποιούμε τα απολύτως απαραίτητα cookies για τη λειτουργία του MOSWEB. Με τη συγκατάθεσή σας μπορούν να ενεργοποιηθούν και προαιρετικά cookies στατιστικών και διαφήμισης.</p>
+        <a href="/?page=privacy">Πολιτική απορρήτου</a>
+      </div>
+      <div className="cookie-banner-actions">
+        <button type="button" className="cookie-button cookie-secondary" onClick={() => saveConsent({ analytics: false, advertising: false })}>Απόρριψη</button>
+        <button type="button" className="cookie-button cookie-secondary" onClick={() => setSettingsOpen(true)}>Ρυθμίσεις</button>
+        <button type="button" className="cookie-button cookie-primary" onClick={() => saveConsent({ analytics: true, advertising: true })}>Αποδοχή όλων</button>
+      </div>
+    </section>}
+    {settingsOpen && <div className="cookie-backdrop">
+      <section className="cookie-dialog" role="dialog" aria-modal="true" aria-labelledby="cookie-dialog-title">
+        <div className="cookie-dialog-heading">
+          <div><span className="section-label">MOSWEB / PRIVACY</span><h2 id="cookie-dialog-title">Προτιμήσεις cookies</h2></div>
+          <button type="button" className="cookie-close" aria-label="Κλείσιμο" onClick={() => setSettingsOpen(false)}>×</button>
+        </div>
+        <p className="cookie-dialog-intro">Επιλέξτε ποιες προαιρετικές κατηγορίες cookies επιτρέπετε. Μπορείτε να αλλάξετε τις επιλογές σας οποιαδήποτε στιγμή από το υποσέλιδο.</p>
+        <div className="cookie-choice">
+          <div><strong>Απολύτως απαραίτητα</strong><p>Απαιτούνται για βασικές λειτουργίες και δεν μπορούν να απενεργοποιηθούν.</p></div>
+          <span className="cookie-always-on">Πάντα ενεργά</span>
+        </div>
+        <label className="cookie-choice" htmlFor="cookie-analytics">
+          <div><strong>Στατιστικά</strong><p>Μας βοηθούν να κατανοούμε τη χρήση της ιστοσελίδας και να τη βελτιώνουμε.</p></div>
+          <input id="cookie-analytics" type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
+        </label>
+        <label className="cookie-choice" htmlFor="cookie-advertising">
+          <div><strong>Διαφήμιση</strong><p>Επιτρέπουν τη χρήση τεχνολογιών διαφήμισης και, όπου εφαρμόζεται, εξατομίκευσης.</p></div>
+          <input id="cookie-advertising" type="checkbox" checked={advertising} onChange={(event) => setAdvertising(event.target.checked)} />
+        </label>
+        <div className="cookie-dialog-actions">
+          <button type="button" className="cookie-button cookie-secondary" onClick={() => saveConsent({ analytics: false, advertising: false })}>Απόρριψη προαιρετικών</button>
+          <button type="button" className="cookie-button cookie-primary" onClick={() => saveConsent({ analytics, advertising })}>Αποθήκευση επιλογών</button>
+        </div>
+        <a className="cookie-policy-link" href="/?page=privacy">Διαβάστε την πολιτική απορρήτου</a>
+      </section>
+    </div>}
+  </>
+}
+
 function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
@@ -541,6 +612,17 @@ function Site() {
           <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{siteArticles.filter((article) => article.category === topic).length} ΑΡΘΡΑ</small><Arrow /></a>)}</div>
         </section>}
 
+
+        {currentPage === 'privacy' && <section className="tech-about section-wrap">
+          <div className="section-label"><span>05</span> / ΑΠΟΡΡΗΤΟ & COOKIES</div>
+          <h1>Πολιτική απορρήτου <span>και cookies.</span></h1>
+          <p>Το MOSWEB σέβεται την ιδιωτικότητά σας. Τα απολύτως απαραίτητα cookies ή παρόμοιες τεχνολογίες χρησιμοποιούνται για βασικές λειτουργίες. Τα προαιρετικά cookies στατιστικών και διαφήμισης ενεργοποιούνται μόνο εφόσον επιλέξετε να τα αποδεχτείτε.</p>
+          <p>Μπορείτε να απορρίψετε όλα τα προαιρετικά cookies ή να επιλέξετε ξεχωριστά τις κατηγορίες «Στατιστικά» και «Διαφήμιση». Η επιλογή σας αποθηκεύεται στη συσκευή σας και μπορείτε να την αλλάξετε από τον σύνδεσμο «Ρυθμίσεις cookies» στο κάτω μέρος της ιστοσελίδας.</p>
+          <p>Η ιστοσελίδα μπορεί να επικοινωνεί με εξωτερικές υπηρεσίες για την παροχή λειτουργιών, όπως δεδομένα αγοράς κρυπτονομισμάτων και αθλητικά αποτελέσματα. Η χρήση τέτοιων υπηρεσιών ενδέχεται να συνεπάγεται επεξεργασία τεχνικών δεδομένων από τους αντίστοιχους παρόχους.</p>
+          <p>Για ερωτήσεις σχετικά με την ιδιωτικότητα και τα δεδομένα, επικοινωνήστε στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>.</p>
+          <p><strong>Σημείωση:</strong> Αυτό είναι αρχικό ενημερωτικό κείμενο. Πριν από την ενεργοποίηση διαφημίσεων πρέπει να συμπληρωθεί με τα πραγματικά στοιχεία υπευθύνου επεξεργασίας, τους παρόχους, τους χρόνους διατήρησης και τις υπηρεσίες analytics/διαφήμισης που θα χρησιμοποιούνται.</p>
+        </section>}
+
         {currentPage === 'about' && <section className="tech-about section-wrap">
           <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
           <p>Το MOSWEB είναι ένα ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις για υπολογιστές και λογισμικό.</p>
@@ -550,6 +632,7 @@ function Site() {
 
       </main>
 
+      <CookieConsent />
       <footer className="site-footer">
         <section className="footer-home-promo" aria-label="MOSWEB τεχνολογία και άρθρα">
           <h2>Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.</h2>
@@ -558,7 +641,7 @@ function Site() {
         </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:moswebgr@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:moswebgr@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a><button type="button" className="cookie-footer-link" onClick={() => window.dispatchEvent(new Event("mosweb:open-cookie-settings"))}>ΡΥΘΜΙΣΕΙΣ COOKIES</button><a href="/?page=privacy">ΑΠΟΡΡΗΤΟ</a></div>
       </footer>
     </div>
   )
