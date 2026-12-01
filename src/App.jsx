@@ -78,23 +78,42 @@ function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
 
+function ShareIcon({ name }) {
+  const common = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' }
+  const marks = {
+    Facebook: <path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2H7.3V13h2.8v8z" />,
+    X: <path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8zm-1.1 18h1.7L7.4 3.9H5.6z" />,
+    WhatsApp: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2"/><path d="m7.8 18 1-3M9 8.5c.8 3.3 2.2 4.7 5.5 5.5l1.2-1.5 2 .9c-.2 2-1.5 2.8-3.2 2.4-4.4-1.1-7.1-3.8-8.2-8.2-.4-1.7.4-3 2.4-3.2l.9 2z" fill="currentColor"/></>,
+    Telegram: <path fill="currentColor" d="m22 3-3.3 18c-.2 1.3-1 1.6-2 .9l-5.5-4.1-2.7 2.6c-.3.3-.5.5-1 .5l.4-5.6L18.1 6c.4-.4-.1-.6-.6-.2L5.1 13.7l-5.4-1.7c-1.2-.4-1.2-1.2.3-1.8L20.9 2c1-.4 1.9.2 1.1 1" />,
+    LinkedIn: <><rect x="2" y="2" width="20" height="20" rx="2" fill="currentColor"/><text x="12" y="17" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#fff">in</text></>,
+    Reddit: <><circle cx="12" cy="13" r="8" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="#fff"/><circle cx="15" cy="12" r="1" fill="#fff"/><path d="M9 16q3 2 6 0" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round"/><path d="m12 5 1-3 3 1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="17" cy="3" r="1.5" fill="currentColor"/></>,
+    Pinterest: <><circle cx="12" cy="12" r="10" fill="currentColor"/><text x="12" y="18" textAnchor="middle" fontSize="17" fontWeight="bold" fill="#fff">P</text></>,
+    Threads: <path d="M18.2 8.4c-.7-3-2.8-4.7-6.1-4.7-4.4 0-7.1 3.1-7.1 8.3 0 5.1 2.6 8.3 7 8.3 3.6 0 6-2 6-5.1 0-2.7-1.8-4.3-4.7-4.3-2.2 0-3.6 1.1-3.6 2.8 0 1.5 1.2 2.5 2.8 2.5 2.5 0 4-2 4-5.2 0-1.1-.1-2-.3-2.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>,
+    Bluesky: <path fill="currentColor" d="M5.1 3.2C7.8 5.2 10.7 9.3 12 11.5c1.3-2.2 4.2-6.3 6.9-8.3 2-1.5 5.1-2.7 5.1 1 0 .7-.4 5.8-.7 6.7-.9 3.1-4.1 3.9-7 3.4 5.1.9 6.4 3.8 3.6 6.7-5.3 5.4-7.1-1.3-7.7-3.4-.1-.4-.2-.6-.2-.4-.1-.2-.2 0-.2.4-.6 2.1-2.4 8.8-7.7 3.4-2.8-2.9-1.5-5.8 3.6-6.7-2.9.5-6.1-.3-7-3.4C.4 10 .1 4.9 0 4.2c0-3.7 3.1-2.5 5.1-1" />,
+    'E-mail': <><rect x="3" y="5" width="18" height="14" rx="1" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" strokeWidth="1.8"/></>,
+    SHARE: <><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4" fill="none" stroke="currentColor" strokeWidth="1.8"/></>,
+    COPY: <><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" strokeWidth="1.8"/></>
+  }
+  return <svg {...common}>{marks[name] || marks.COPY}</svg>
+}
+
 function ArticleShare({ article }) {
   const [copied, setCopied] = useState(false)
   const url = window.location.href
-  const shareText = `${article.title} — MOSWEB.gr`
+  const shareText = article.title + ' — MOSWEB.gr'
   const encodedUrl = encodeURIComponent(url)
   const encodedText = encodeURIComponent(shareText)
   const links = [
-    { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
-    { name: 'X', href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}` },
-    { name: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(shareText + ' ' + url)}` },
-    { name: 'Telegram', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
-    { name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
-    { name: 'Reddit', href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedText}` },
-    { name: 'Pinterest', href: `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodedText}` },
-    { name: 'Threads', href: `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText + ' ' + url)}` },
-    { name: 'Bluesky', href: `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText + ' ' + url)}` },
-    { name: 'E-mail', href: `mailto:?subject=${encodedText}&body=${encodeURIComponent(shareText + '\\n' + url)}` },
+    { name: 'Facebook', href: 'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl },
+    { name: 'X', href: 'https://twitter.com/intent/tweet?url=' + encodedUrl + '&text=' + encodedText },
+    { name: 'WhatsApp', href: 'https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + url) },
+    { name: 'Telegram', href: 'https://t.me/share/url?url=' + encodedUrl + '&text=' + encodedText },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodedUrl },
+    { name: 'Reddit', href: 'https://www.reddit.com/submit?url=' + encodedUrl + '&title=' + encodedText },
+    { name: 'Pinterest', href: 'https://pinterest.com/pin/create/button/?url=' + encodedUrl + '&description=' + encodedText },
+    { name: 'Threads', href: 'https://www.threads.net/intent/post?text=' + encodeURIComponent(shareText + ' ' + url) },
+    { name: 'Bluesky', href: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(shareText + ' ' + url) },
+    { name: 'E-mail', href: 'mailto:?subject=' + encodedText + '&body=' + encodeURIComponent(shareText + '\n' + url) },
   ]
   const copyLink = async () => {
     try {
@@ -112,13 +131,12 @@ function ArticleShare({ article }) {
   return <div className="article-share" aria-label="Κοινοποίηση άρθρου">
     <div className="article-share-heading"><strong>ΜΟΙΡΑΣΤΕΙΤΕ ΤΟ ΑΡΘΡΟ</strong><span>SHARE THIS STORY</span></div>
     <div className="article-share-actions">
-      <button className="article-share-native" type="button" onClick={nativeShare}>ΚΟΙΝΟΠΟΙΗΣΗ ↗</button>
-      {links.map((link) => <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer">{link.name}</a>)}
-      <button type="button" onClick={copyLink}>{copied ? 'ΑΝΤΙΓΡΑΦΗΚΕ ✓' : 'ΑΝΤΙΓΡΑΦΗ LINK'}</button>
+      <button className="article-share-native" type="button" onClick={nativeShare}><ShareIcon name="SHARE" /><span>ΚΟΙΝΟΠΟΙΗΣΗ</span></button>
+      {links.map((link) => <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer"><ShareIcon name={link.name} /><span>{link.name}</span></a>)}
+      <button type="button" onClick={copyLink}><ShareIcon name="COPY" /><span>{copied ? 'ΑΝΤΙΓΡΑΦΗΚΕ' : 'ΑΝΤΙΓΡΑΦΗ LINK'}</span></button>
     </div>
   </div>
 }
-
 const cryptoSymbols = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'XRPUSDT', 'SOLUSDT', 'ADAUSDT']
 
 function CryptoTicker() {
