@@ -11,7 +11,7 @@ function Arrow() {
 
 const articles = []
 
-const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Οδηγοί Αγοράς', 'Gaming']
+const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Gaming']
 
 function App() {
   return window.location.pathname === '/admin' ? <Admin /> : <Site />
@@ -192,7 +192,7 @@ function Site() {
         {currentPage === 'about' && <section className="tech-about section-wrap">
           <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
           <p>Το MosWeb είναι ένα ανεξάρτητο ελληνικό τεχνολογικό blog του Βασίλη Μοσκοφίδη, με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις για υπολογιστές και λογισμικό.</p>
-          <p>Η θεματολογία καλύπτει Windows, hardware, software, Android και iPhone, Internet, δίκτυα, ασφάλεια, τεχνητή νοημοσύνη, gaming και οδηγούς αγοράς. Στόχος μας είναι να εξηγούμε την τεχνολογία απλά και πρακτικά.</p>
+          <p>Η θεματολογία καλύπτει Windows, hardware, software, Android και iPhone, Internet, δίκτυα, ασφάλεια, τεχνητή νοημοσύνη και gaming. Στόχος μας είναι να εξηγούμε την τεχνολογία απλά και πρακτικά.</p>
           <a className="text-link" href="mailto:basilismoskofidis@gmail.com">Επικοινωνήστε μαζί μας <Arrow /></a>
         </section>}
 
