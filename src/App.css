@@ -2275,3 +2275,20 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   .crypto-live-dot { animation: none; }
   .crypto-ticker-track { animation: none; }
 }
+
+.crypto-coin-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+}
+@media (max-width: 700px) {
+  .crypto-coin-icon {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+}
