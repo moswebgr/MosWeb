@@ -122,11 +122,11 @@ function Site() {
           </div>
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           <div className="tech-article-grid">
-            {siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+            {siteArticles.length > 0 ? siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art"><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index]}</span></div>
               <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
-            </a>)}
+            </a>) : <p className="tech-empty">Το πρώτο άρθρο του MosWeb θα δημοσιευτεί σύντομα.</p>}
           </div>
           <div className="tech-topics-strip"><div className="section-label"><span>02</span> / ΑΝΑ ΚΑΤΗΓΟΡΙΑ</div><div className="tech-topic-links">{topics.map((topic) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic} <Arrow /></a>)}</div></div>
         </section>}
