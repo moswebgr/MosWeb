@@ -3,7 +3,7 @@ import { supabase } from './lib/supabase'
 import './Admin.css'
 
 const emptyArticle = {
-  title: '', slug: '', excerpt: '', category: 'Windows',
+  title: '', slug: '', excerpt: '', category: 'Λειτουργικά Συστήματα',
   article_type: 'GUIDE', reading_time: '5 MIN READ', body: '',
   source: '', source_label: '', tags: '', cover_image_url: '', status: 'draft',
 }
