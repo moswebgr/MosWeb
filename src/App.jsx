@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import mosweb from './assets/mosweb.jpg'
+import mosweb from './assets/mosweb-logo.svg'
 import Admin from './Admin.jsx'
 import { supabase } from './lib/supabase.js'
 import './App.css'
@@ -84,8 +84,7 @@ function Site() {
       <div className="reading-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
       <header className="site-header">
         <a className="brand" href="/?page=home" aria-label="Αρχική σελίδα MosWeb" onClick={closeMenu}>
-          <img src={mosweb} alt="" />
-          <span>MOS<span className="brand-accent">WEB</span></span>
+          <img className="brand-logo" src={mosweb} alt="MOSWEB" />
         </a>
         <button
           className={`menu-toggle ${menuOpen ? 'is-open' : ''}`}
@@ -183,7 +182,7 @@ function Site() {
       </main>
 
       <footer className="site-footer">
-        <a className="brand footer-brand" href="/?page=home"><img src={mosweb} alt="" /><span>MOS<span className="brand-accent">WEB</span></span></a>
+        <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src={mosweb} alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>Vasilis Moskofidis</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:basilismoskofidis@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
       </footer>
