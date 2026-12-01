@@ -76,7 +76,106 @@ function CryptoTicker() {
 }
 
 
-const articles = []
+
+const footballLeagues = [
+  { id: 'gre.1', name: 'Super League Ελλάδας' },
+  { id: 'uefa.champions', name: 'Champions League' },
+  { id: 'uefa.europa', name: 'Europa League' },
+  { id: 'uefa.europa.conf', name: 'Conference League' },
+]
+
+function FootballLive() {
+  const [matches, setMatches] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [unavailable, setUnavailable] = useState(false)
+  const [updatedAt, setUpdatedAt] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    const loadMatches = async () => {
+      try {
+        const results = await Promise.all(footballLeagues.map(async (league) => {
+          const response = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + league.id + '/scoreboard')
+          if (!response.ok) throw new Error('Scoreboard unavailable')
+          const data = await response.json()
+          return (data.events || []).map((event) => ({ ...event, leagueName: league.name }))
+        }))
+        if (!active) return
+        setMatches(results.flat().sort((a, b) => {
+          const aLive = a.status?.type?.state === 'in'
+          const bLive = b.status?.type?.state === 'in'
+          return Number(bLive) - Number(aLive) || new Date(a.date) - new Date(b.date)
+        }))
+        setUnavailable(false)
+        setUpdatedAt(new Date())
+      } catch {
+        if (active) setUnavailable(true)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadMatches()
+    const timer = window.setInterval(loadMatches, 60000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [])
+
+  const formatKickoff = (date) => new Date(date).toLocaleString('el-GR', {
+    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+  })
+
+  return (
+    <section className="football-live" aria-label="Ζωντανοί αγώνες ποδοσφαίρου">
+      <div className="football-live-top">
+        <div>
+          <div className="section-label"><span>LIVE</span> / ΠΟΔΟΣΦΑΙΡΟ</div>
+          <h2>Αγώνες <span>σε εξέλιξη.</span></h2>
+          <p>Ελληνικό πρωτάθλημα και ευρωπαϊκές διοργανώσεις.</p>
+        </div>
+        <div className="football-live-status"><span className="football-live-dot" /> LIVE SCORES</div>
+      </div>
+      {loading ? <p className="football-live-empty">Φόρτωση αγώνων…</p> : unavailable ? (
+        <p className="football-live-empty">Τα αποτελέσματα δεν είναι προσωρινά διαθέσιμα. Δοκιμάστε ξανά σε λίγο.</p>
+      ) : matches.length ? (
+        <div className="football-match-list">
+          {matches.map((match) => {
+            const competition = match.competitions?.[0]
+            const competitors = competition?.competitors || []
+            const home = competitors.find((team) => team.homeAway === 'home') || competitors[0]
+            const away = competitors.find((team) => team.homeAway === 'away') || competitors[1]
+            const state = match.status?.type?.state
+            const isLive = state === 'in'
+            const isComplete = state === 'post'
+            return (
+              <article className="football-match" key={match.id}>
+                <div className="football-match-league">{match.leagueName}</div>
+                <div className="football-match-teams">
+                  <div className="football-team">
+                    {home?.team?.logo && <img src={home.team.logo} alt="" loading="lazy" />}
+                    <strong>{home?.team?.shortDisplayName || home?.team?.displayName || 'Γηπεδούχος'}</strong>
+                  </div>
+                  <div className="football-match-score">
+                    <strong>{home?.score ?? '–'} : {away?.score ?? '–'}</strong>
+                    <span className={isLive ? 'is-live' : ''}>{isLive ? (match.status?.displayClock || match.status?.type?.shortDetail || 'LIVE') : isComplete ? 'ΤΕΛΟΣ' : formatKickoff(match.date)}</span>
+                  </div>
+                  <div className="football-team away">
+                    <strong>{away?.team?.shortDisplayName || away?.team?.displayName || 'Φιλοξενούμενος'}</strong>
+                    {away?.team?.logo && <img src={away.team.logo} alt="" loading="lazy" />}
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      ) : <p className="football-live-empty">Δεν υπάρχουν προγραμματισμένοι ή ζωντανοί αγώνες αυτή τη στιγμή.</p>}
+      <div className="football-live-footer">
+        <span>{updatedAt ? 'Τελευταία ενημέρωση ' + updatedAt.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) : 'ESPN SCOREBOARD'}</span>
+        <span>Αυτόματη ανανέωση ανά 60″</span>
+      </div>
+    </section>
+  )
+}
+
+\nconst articles = []
 
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming']
 
@@ -301,7 +400,7 @@ function Site() {
             <p>Ειδήσεις, εξελίξεις, αναλύσεις και οδηγοί για την τεχνολογία, την επιστήμη, το διαδίκτυο και τον ψηφιακό κόσμο.</p>
             <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
           </div>
-          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
+          <FootballLive />\n          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           <div className="tech-article-grid">
             {siteArticles.length > 0 ? siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
