@@ -2029,3 +2029,85 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     margin-bottom: 20px !important;
   }
 }
+
+
+/* Header search: icon-only until the user opens it */
+.site-header { position: relative; }
+.search-toggle {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #171717;
+  cursor: pointer;
+}
+.search-toggle svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.search-toggle:hover { color: var(--mw-accent, #f47721); }
+.site-header .site-search.is-open {
+  position: absolute;
+  z-index: 40;
+  right: clamp(16px, 4vw, 58px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  width: min(360px, calc(100vw - 110px));
+  height: 46px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  border: 1px solid #d5d5d5;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 8px 28px #00000014;
+}
+.site-header .site-search.is-open input[type="search"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  opacity: 1;
+  font-size: 14px;
+}
+.site-header .site-search.is-open button {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 42px;
+}
+.site-header .site-search.is-open .search-close {
+  color: #555;
+  font: 28px/1 Arial, sans-serif;
+}
+.site-header .site-search.is-open button:hover { color: var(--mw-accent, #f47721); }
+.site-footer .footer-brand {
+  width: min(500px, 90vw) !important;
+  margin: 0 auto 28px !important;
+}
+.site-footer .footer-brand .brand-logo {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+}
+@media (max-width: 700px) {
+  .search-toggle { width: 38px; height: 40px; }
+  .search-toggle svg { width: 23px; height: 23px; }
+  .site-header .site-search.is-open {
+    right: 10px;
+    width: min(330px, calc(100vw - 20px));
+  }
+  .site-footer .footer-brand {
+    width: min(370px, 90vw) !important;
+    margin-bottom: 22px !important;
+  }
+}
