@@ -110,6 +110,7 @@ function Site() {
         aria-hidden={!menuOpen}
         inert={!menuOpen}
       >
+        <button className="menu-close-button" type="button" aria-label="Κλείσιμο μενού" onClick={closeMenu}>×</button>
         <div className="fullscreen-menu-inner">
           <div className="menu-eyebrow">MOSWEB / NAVIGATION</div>
           <nav className="fullscreen-menu-links" aria-label="Main navigation">
