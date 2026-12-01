@@ -2319,3 +2319,24 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 @keyframes football-pulse{50%{opacity:.45;box-shadow:0 0 0 7px #e44b4310}}
 @media(max-width:700px){.football-live{margin-bottom:42px;padding-top:21px}.football-live-top{gap:10px}.football-live-top p{font-size:12px}.football-live-status{padding:7px;font-size:8px}.football-match-list{grid-template-columns:1fr}.football-match{padding:12px}.football-live-footer{font-size:8px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.football-live-dot{animation:none}}
+
+
+/* Compact football live module */
+.football-live{margin:0 0 30px;padding:16px 0 12px;border-top-width:2px}
+.football-live-top{gap:12px;margin-bottom:12px}
+.football-live-top h2{margin:5px 0 3px;font-size:clamp(20px,2.6vw,27px)}
+.football-live-top p{font-size:12px}
+.football-live-status{gap:6px;padding:5px 8px;font-size:9px}
+.football-live-dot{width:6px;height:6px}
+.football-match-list{gap:7px}
+.football-match{padding:9px 11px}
+.football-match-league{margin-bottom:7px;font-size:9px}
+.football-match-teams{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:5px}
+.football-team{gap:6px;font-size:10px}
+.football-team img{width:19px;height:19px;flex-basis:19px}
+.football-match-score{gap:2px}
+.football-match-score strong{font-size:16px}
+.football-match-score span{font-size:8px}
+.football-live-empty{padding:10px 0;font-size:11px}
+.football-live-footer{margin-top:9px;font-size:8px}
+@media(max-width:700px){.football-live{margin-bottom:24px;padding-top:13px}.football-live-top{margin-bottom:9px}.football-live-top h2{font-size:21px}.football-match{padding:9px}.football-match-list{gap:6px}}
