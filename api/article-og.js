@@ -6,7 +6,7 @@ function escapeHtml(value) {
 
 function setMeta(html, attribute, name, content) {
   const escapedName = name.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-  const matcher = new RegExp('<meta\\s+(?=[^>]*\\b' + attribute + '=["\\']' + escapedName + '["\\'])[^>]*>', 'i');
+  const matcher = new RegExp('<meta\\s+(?=[^>]*\\b' + attribute + '="' + escapedName + '")[^>]*>', 'i');
   const tag = '<meta ' + attribute + '="' + escapeHtml(name) + '" content="' + escapeHtml(content) + '" />';
   return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\n  </head>');
 }
