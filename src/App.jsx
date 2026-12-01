@@ -183,7 +183,7 @@ function ArticleBody({ blocks = [] }) {
     if (block.type === 'heading') return <h2 key={block.id || index}>{block.content}</h2>
     if (block.type === 'subheading') return <h3 key={block.id || index}>{block.content}</h3>
     if (block.type === 'quote') return <blockquote key={block.id || index}>{block.content}</blockquote>
-    if (block.type === 'list') return <ul key={block.id || index}>{(block.content || '').split('\\n').filter(Boolean).map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul>
+    if (block.type === 'list') return <ul key={block.id || index}>{(block.content || '').split('\n').filter(Boolean).map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}</ul>
     if (block.type === 'image') return block.url ? <figure key={block.id || index}><img src={block.url} alt={block.alt || ''} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null
     if (block.type === 'separator') return <hr key={block.id || index} />
     return block.content ? <p key={block.id || index}>{block.content}</p> : null
