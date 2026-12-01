@@ -1806,3 +1806,101 @@ body, #root, .site-shell {
   .tech-topic-directory small { display: none; }
   .tech-topic-directory strong { font-size: 17px; }
 }
+
+
+/* MOSWEB editorial redesign: bright newspaper-inspired technology publication */
+:root { color: #171717 !important; background: #fff !important; color-scheme: light !important; }
+html, body, #root, .site-shell { background: #fff !important; color: #171717 !important; }
+.site-shell { overflow: clip; }
+.site-header {
+  position: relative; z-index: 20; width: 100%; max-width: none; height: 94px;
+  padding: 0 clamp(18px, 4vw, 58px); background: #fff !important;
+  border-bottom: 1px solid #dedede !important;
+}
+.site-header .brand { position: absolute; left: 50%; transform: translateX(-50%); gap: 9px; font-size: 30px; letter-spacing: -1.8px; color: #080808; }
+.site-header .brand img { width: 36px; height: 36px; }
+.brand-accent { color: #f47721 !important; }
+.menu-toggle { width: 46px; height: 46px; border: 0; background: transparent; display: grid; align-content: center; gap: 7px; cursor: pointer; }
+.menu-toggle span { display:block; width:30px; height:3px; border-radius:0; background:#111; }
+.fullscreen-menu { background:#fff !important; color:#111 !important; }
+.fullscreen-menu-links a { color:#111 !important; border-bottom-color:#ddd !important; }
+.fullscreen-menu-links a span,.menu-eyebrow { color:#f47721 !important; }
+.tech-home.section-wrap,.tech-listing.section-wrap,.tech-article-page.section-wrap,.tech-about.section-wrap {
+  width:min(1200px,calc(100% - 64px)); margin:0 auto 60px; padding:34px 0 70px;
+}
+.tech-home-kicker,.section-label { color:#777 !important; font-family:Arial,sans-serif; font-weight:700; letter-spacing:.09em; }
+.availability-dot { background:#f47721 !important; box-shadow:none !important; }
+.tech-home-heading { max-width:900px; padding:48px 0 58px; }
+.tech-home-heading h1,.tech-page-heading h1,.tech-article-header h1,.tech-about h1 {
+  color:#111 !important; font-family:Arial,Helvetica,sans-serif; font-weight:800;
+  letter-spacing:-.055em; line-height:1.04;
+}
+.tech-home-heading h1 span,.tech-page-heading h1 span,.tech-about h1 span { color:#f47721 !important; }
+.tech-home-heading p,.tech-page-heading p,.tech-article-header>p,.tech-about>p {
+  color:#555 !important; font-size:17px; line-height:1.75;
+}
+.button-dark { background:#f47721 !important; color:#fff !important; border-radius:2px !important; }
+.tech-section-heading { border-top:3px solid #111 !important; border-bottom:1px solid #ddd; padding:20px 0 17px; }
+.tech-section-heading h2 { color:#111 !important; font-weight:800; letter-spacing:-.045em; }
+.tech-section-heading h2 span { color:#f47721 !important; }
+.tech-section-heading>a,.tech-card-link { color:#222 !important; font-weight:700; }
+.tech-article-grid { gap:22px; }
+.tech-article-card {
+  padding:0 0 22px !important; border:0 !important; border-bottom:1px solid #ddd !important;
+  border-radius:0 !important; background:#fff !important; color:#111 !important;
+  box-shadow:none !important;
+}
+.tech-article-card:hover { transform:translateY(-2px); background:#fff !important; border-color:#f47721 !important; }
+.tech-article-card.featured { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); column-gap:26px; align-items:start; }
+.tech-article-card.featured .tech-card-art { grid-row:span 4; min-height:300px; margin:0; }
+.tech-card-art {
+  position:relative; overflow:hidden; min-height:190px; margin:0 0 16px; padding:0;
+  border:0 !important; border-radius:0 !important; background:#f1f1f1 !important; color:#777 !important;
+}
+.tech-card-art>span:first-child { position:absolute; z-index:2; top:12px; left:14px; color:#fff; text-shadow:0 1px 5px #000; }
+.tech-card-symbol { color:#f47721 !important; }
+.tech-card-image { display:block; width:100%; height:100%; min-height:inherit; object-fit:cover; position:absolute; inset:0; }
+.tech-card-meta { color:#777 !important; font-family:Arial,sans-serif; font-weight:700; letter-spacing:.04em; }
+.tech-article-card h3 { color:#111 !important; font-family:Arial,Helvetica,sans-serif; font-weight:800; letter-spacing:-.035em; line-height:1.18; }
+.tech-article-card p { color:#555 !important; font-size:14px; line-height:1.7; }
+.tech-card-link { border-top:1px solid #ddd !important; color:#f47721 !important; }
+.tech-topics-strip { border-top:3px solid #111 !important; }
+.tech-topic-links a,.tech-filter-row a {
+  border:1px solid #ddd !important; border-radius:2px !important; color:#222 !important; background:#fff !important;
+}
+.tech-topic-links a:hover,.tech-filter-row a:hover,.tech-filter-row a.active { background:#f47721 !important; border-color:#f47721 !important; color:#fff !important; }
+.tech-page-heading { padding:30px 0; }
+.tech-filter-row { border-bottom:1px solid #ddd; padding-bottom:18px; }
+.tech-back-link { color:#f47721 !important; }
+.tech-article-header { border-bottom:2px solid #111 !important; }
+.tech-article-content { color:#333 !important; font-size:18px; line-height:1.9; }
+.tech-article-reference { border-color:#ddd !important; }
+.tech-article-reference span { color:#777 !important; }
+.tech-article-reference a { color:#f47721 !important; }
+.tech-topic-directory { border-top:2px solid #111 !important; }
+.tech-topic-directory a { color:#111 !important; border-color:#ddd !important; }
+.tech-topic-directory a>span,.tech-topic-directory small { color:#777 !important; }
+.tech-topic-directory a:hover strong { color:#f47721 !important; }
+.tech-empty { color:#555 !important; padding:34px 0; }
+.site-footer { background:#f5f5f5 !important; color:#222 !important; padding:34px max(24px,calc((100% - 1200px)/2)) 18px !important; border-top:1px solid #ddd; }
+.site-footer>p,.footer-bottom,.footer-bottom a { color:#555 !important; }
+.footer-bottom { border-top:1px solid #ddd; }
+@media(max-width:700px) {
+  .site-header { height:76px; min-height:76px; padding:0 16px; }
+  .site-header .brand { font-size:25px; }
+  .site-header .brand img { width:30px; height:30px; }
+  .tech-home.section-wrap,.tech-listing.section-wrap,.tech-article-page.section-wrap,.tech-about.section-wrap {
+    width:calc(100% - 32px); margin:0 auto 38px; padding:25px 0 44px;
+  }
+  .tech-home-heading { padding:42px 0 45px; }
+  .tech-home-heading h1 { font-size:clamp(39px,11vw,58px); }
+  .tech-home-heading p,.tech-page-heading p,.tech-article-header>p,.tech-about>p { font-size:15px; }
+  .tech-article-card.featured { display:flex; }
+  .tech-article-card.featured .tech-card-art { min-height:210px; }
+  .tech-card-art { min-height:185px; }
+  .tech-article-card h3 { font-size:24px; }
+  .tech-article-grid { grid-template-columns:1fr; gap:18px; }
+  .tech-section-heading { align-items:flex-start; }
+  .tech-topic-directory a { grid-template-columns:32px 1fr 18px; }
+  .site-footer { padding:26px 16px 14px !important; }
+}
