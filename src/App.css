@@ -2558,3 +2558,34 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     grid-column: 1 / -1;
   }
 }
+
+
+/* Public article view counts */
+.article-view-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #777;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.article-view-count svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tech-card-meta .article-view-count { margin-left: auto; }
+.tech-article-header .article-view-count { color: #777; }
+@media (max-width: 600px) {
+  .article-view-count { font-size: 9px; gap: 4px; }
+  .article-view-count svg { width: 13px; height: 13px; flex-basis: 13px; }
+}
