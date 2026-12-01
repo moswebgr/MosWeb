@@ -139,6 +139,119 @@ function CryptoTicker() {
 
 
 
+
+const weatherDescriptions = {
+  0: ['Αίθριος καιρός', '☀️'], 1: ['Κυρίως αίθριος', '🌤️'], 2: ['Μερική συννεφιά', '⛅'], 3: ['Συννεφιά', '☁️'],
+  45: ['Ομίχλη', '🌫️'], 48: ['Παγωμένη ομίχλη', '🌫️'],
+  51: ['Ασθενές ψιλόβροχο', '🌦️'], 53: ['Ψιλόβροχο', '🌦️'], 55: ['Έντονο ψιλόβροχο', '🌧️'],
+  56: ['Παγωμένο ψιλόβροχο', '🌧️'], 57: ['Έντονο παγωμένο ψιλόβροχο', '🌧️'],
+  61: ['Ασθενής βροχή', '🌧️'], 63: ['Βροχή', '🌧️'], 65: ['Ισχυρή βροχή', '🌧️'],
+  66: ['Παγωμένη βροχή', '🌧️'], 67: ['Ισχυρή παγωμένη βροχή', '🌧️'],
+  71: ['Ασθενής χιονόπτωση', '🌨️'], 73: ['Χιονόπτωση', '🌨️'], 75: ['Ισχυρή χιονόπτωση', '❄️'], 77: ['Κόκκοι χιονιού', '🌨️'],
+  80: ['Ασθενείς μπόρες', '🌦️'], 81: ['Μπόρες', '🌧️'], 82: ['Ισχυρές μπόρες', '⛈️'],
+  85: ['Ασθενείς χιονομπόρες', '🌨️'], 86: ['Ισχυρές χιονομπόρες', '❄️'],
+  95: ['Καταιγίδα', '⛈️'], 96: ['Καταιγίδα με χαλάζι', '⛈️'], 99: ['Ισχυρή καταιγίδα με χαλάζι', '⛈️'],
+}
+const weatherCities = [
+  { id: 'athens', name: 'Αθήνα', latitude: 37.9838, longitude: 23.7275 },
+  { id: 'thessaloniki', name: 'Θεσσαλονίκη', latitude: 40.6401, longitude: 22.9444 },
+]
+
+function WeatherLive() {
+  const [weather, setWeather] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [updatedAt, setUpdatedAt] = useState(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    const loadWeather = async () => {
+      setLoading(true)
+      const results = await Promise.all(weatherCities.map(async (city) => {
+        try {
+          const query = new URLSearchParams({
+            latitude: String(city.latitude),
+            longitude: String(city.longitude),
+            current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m',
+            daily: 'temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+            timezone: 'Europe/Athens',
+            forecast_days: '1',
+          })
+          const response = await fetch('https://api.open-meteo.com/v1/forecast?' + query.toString())
+          if (!response.ok) throw new Error('Weather service unavailable')
+          const data = await response.json()
+          return { id: city.id, data }
+        } catch {
+          return { id: city.id, error: true }
+        }
+      }))
+      if (!active) return
+      setWeather(Object.fromEntries(results.map((result) => [result.id, result])))
+      setUpdatedAt(new Date())
+      setLoading(false)
+    }
+
+    loadWeather()
+    const timer = window.setInterval(loadWeather, 10 * 60 * 1000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [refreshKey])
+
+  const windDirection = (degrees) => {
+    if (!Number.isFinite(Number(degrees))) return '—'
+    return ['Β', 'ΒΑ', 'Α', 'ΝΑ', 'Ν', 'ΝΔ', 'Δ', 'ΒΔ'][Math.round(Number(degrees) / 45) % 8]
+  }
+
+  return (
+    <section className="weather-live section-wrap" aria-label="Ζωντανός καιρός σε Αθήνα και Θεσσαλονίκη">
+      <div className="weather-live-heading">
+        <div>
+          <div className="section-label"><span>LIVE</span> / ΚΑΙΡΟΣ ΣΤΗΝ ΕΛΛΑΔΑ</div>
+          <h2>Ο καιρός <span>τώρα.</span></h2>
+          <p>Τρέχουσες συνθήκες σε Αθήνα και Θεσσαλονίκη, με αυτόματη ανανέωση.</p>
+        </div>
+        <button className="weather-refresh" type="button" onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>
+          <span aria-hidden="true">↻</span> {loading ? 'ΕΝΗΜΕΡΩΣΗ…' : 'ΑΝΑΝΕΩΣΗ'}
+        </button>
+      </div>
+      <div className="weather-city-grid">
+        {weatherCities.map((city) => {
+          const result = weather[city.id]
+          const current = result?.data?.current
+          const daily = result?.data?.daily
+          const description = current ? (weatherDescriptions[current.weather_code] || ['Μεταβλητός καιρός', '🌤️']) : null
+          return (
+            <article className="weather-city-card" key={city.id}>
+              <div className="weather-city-top">
+                <div><span className="weather-city-kicker">ΕΛΛΑΔΑ</span><h3>{city.name}</h3></div>
+                {current && <span className="weather-condition-icon" role="img" aria-label={description[0]}>{current.is_day ? description[1] : (current.weather_code === 0 ? '🌙' : description[1])}</span>}
+              </div>
+              {current ? <>
+                <div className="weather-current">
+                  <strong>{Math.round(current.temperature_2m)}°</strong>
+                  <div><span>{description[0]}</span><small>Αίσθηση {Math.round(current.apparent_temperature)}°</small></div>
+                </div>
+                <div className="weather-high-low">
+                  <span>Μέγιστη <strong>{Math.round(daily?.temperature_2m_max?.[0] ?? current.temperature_2m)}°</strong></span>
+                  <span>Ελάχιστη <strong>{Math.round(daily?.temperature_2m_min?.[0] ?? current.temperature_2m)}°</strong></span>
+                </div>
+                <div className="weather-city-details">
+                  <div><span>ΥΓΡΑΣΙΑ</span><strong>{Math.round(current.relative_humidity_2m)}%</strong></div>
+                  <div><span>ΑΝΕΜΟΣ</span><strong>{Math.round(current.wind_speed_10m)} km/h {windDirection(current.wind_direction_10m)}</strong></div>
+                  <div><span>ΠΙΘΑΝΟΤΗΤΑ ΒΡΟΧΗΣ</span><strong>{Math.round(daily?.precipitation_probability_max?.[0] ?? 0)}%</strong></div>
+                </div>
+              </> : <p className="weather-city-message">{loading ? 'Φόρτωση καιρικών δεδομένων…' : result?.error ? 'Τα δεδομένα δεν είναι προσωρινά διαθέσιμα.' : 'Αναμονή δεδομένων…'}</p>}
+            </article>
+          )
+        })}
+      </div>
+      <div className="weather-live-footer">
+        <span>{updatedAt ? 'Τελευταία ενημέρωση ' + updatedAt.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) : 'LIVE WEATHER DATA'}</span>
+        <span>Αυτόματη ανανέωση ανά 10 λεπτά · Πηγή: Open-Meteo</span>
+      </div>
+    </section>
+  )
+}
+
 const footballLeagues = [
   { id: 'gre.1', name: 'Super League Ελλάδας' },
 ]
@@ -643,6 +756,7 @@ function Site() {
             </div>
           </section>)}
         </section>}
+        {currentPage === 'home' && <WeatherLive />}
         {currentPage === 'home' && <FrontPages />}
         {currentPage === 'home' && <FootballLive />}
 
