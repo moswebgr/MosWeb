@@ -287,6 +287,10 @@ function FootballLive() {
 const articles = []
 
 
+function ArticleViewCount({ count = 0 }) {
+  return <span className="article-view-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>{Number(count || 0).toLocaleString('el-GR')} προβολές</span>
+}
+
 function ArticleBody({ blocks = [] }) {
   return blocks.map((block, index) => {
     if (typeof block === 'string') return <p key={index}>{block}</p>
@@ -313,6 +317,7 @@ function Site() {
   const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
   const [articleViews, setArticleViews] = useState(null)
+  const [articleViewCounts, setArticleViewCounts] = useState({})
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const categorySections = [...new Set([...topics, ...siteArticles.map((article) => article.category).filter(Boolean)])]
     .map((category) => ({ category, articles: siteArticles.filter((article) => article.category === category) }))
@@ -363,6 +368,7 @@ function Site() {
       const count = Number(data)
       if (!Number.isFinite(count)) return
       setArticleViews(count)
+      if (selectedArticle?.id) setArticleViewCounts((previous) => ({ ...previous, [selectedArticle.id]: count }))
       try { window.sessionStorage.setItem(sessionKey, String(count)) } catch {}
     }, 0)
 
@@ -371,6 +377,17 @@ function Site() {
       window.clearTimeout(timer)
     }
   }, [currentPage, currentSlug])
+
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+    supabase.from('article_views').select('article_id, view_count')
+      .then(({ data, error }) => {
+        if (!active || error || !data) return
+        setArticleViewCounts(Object.fromEntries(data.map((row) => [row.article_id, Number(row.view_count) || 0])))
+      })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     if (!supabase) return
@@ -570,7 +587,7 @@ function Site() {
               <a className="tech-home-feature" href={`/?page=article&slug=${siteArticles[0].slug}`}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
-                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><span>{siteArticles[0].read}</span></div>
+                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><span>{siteArticles[0].read}</span><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
                   <h2>{siteArticles[0].title}</h2><p>{siteArticles[0].excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
                 </div>
               </a>
@@ -578,7 +595,7 @@ function Site() {
             {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
               {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
                 <div className="tech-home-rail-image">{article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span>{String(index + 2).padStart(2, '0')}</span>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span></div><h3>{article.title}</h3>
+                <div className="tech-card-meta"><span>{article.category}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
               </a>)}
             </div>}
           </> : <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}
@@ -590,7 +607,7 @@ function Site() {
             <div className="tech-article-grid category-home-grid">
               {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
                 <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
+                <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
                 <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
               </a>)}
             </div>
@@ -605,7 +622,7 @@ function Site() {
           <div className="tech-article-grid archive-grid">
             {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
-              <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
+              <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
@@ -615,7 +632,7 @@ function Site() {
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
           <a className="tech-back-link" href="/?page=blog">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
-          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span>{articleViews !== null && <span className="article-view-count"><span aria-hidden="true">◉</span> {articleViews.toLocaleString('el-GR')} προβολές</span>}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
+          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span>{articleViews !== null && <ArticleViewCount count={articleViews} />}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
