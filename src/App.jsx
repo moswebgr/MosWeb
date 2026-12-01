@@ -79,9 +79,6 @@ function CryptoTicker() {
 
 const footballLeagues = [
   { id: 'gre.1', name: 'Super League Ελλάδας' },
-  { id: 'uefa.champions', name: 'Champions League' },
-  { id: 'uefa.europa', name: 'Europa League' },
-  { id: 'uefa.europa.conf', name: 'Conference League' },
 ]
 
 function FootballLive() {
@@ -129,7 +126,7 @@ function FootballLive() {
         <div>
           <div className="section-label"><span>LIVE</span> / ΠΟΔΟΣΦΑΙΡΟ</div>
           <h2>Αγώνες <span>σε εξέλιξη.</span></h2>
-          <p>Ελληνικό πρωτάθλημα και ευρωπαϊκές διοργανώσεις.</p>
+          <p>Μόνο αγώνες ελληνικών ομάδων από τη Super League Ελλάδας.</p>
         </div>
         <div className="football-live-status"><span className="football-live-dot" /> LIVE SCORES</div>
       </div>
