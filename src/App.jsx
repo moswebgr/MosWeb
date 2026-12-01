@@ -339,6 +339,20 @@ function Site() {
 
     let active = true
     setArticleViews(null)
+
+    // Count one view per article per browser tab session, not on every refresh.
+    const sessionKey = `mosweb:article-view:${currentSlug}`
+    try {
+      const previousCount = window.sessionStorage.getItem(sessionKey)
+      if (previousCount !== null) {
+        const count = Number(previousCount)
+        if (Number.isFinite(count)) setArticleViews(count)
+        return () => { active = false }
+      }
+    } catch {
+      // Continue with server-side counting if session storage is unavailable.
+    }
+
     // Defer one tick so React StrictMode's development-only effect replay
     // cancels the first timer instead of counting the same page twice.
     const timer = window.setTimeout(async () => {
@@ -347,7 +361,9 @@ function Site() {
       })
       if (!active || error || data === null || data === undefined) return
       const count = Number(data)
-      if (Number.isFinite(count)) setArticleViews(count)
+      if (!Number.isFinite(count)) return
+      setArticleViews(count)
+      try { window.sessionStorage.setItem(sessionKey, String(count)) } catch {}
     }, 0)
 
     return () => {
