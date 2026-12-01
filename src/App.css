@@ -2359,3 +2359,42 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 
 .tech-article-cover{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:cover;margin:28px 0 30px;border-radius:4px;background:#eee}
 @media(max-width:700px){.tech-article-cover{max-height:280px;margin:22px 0 24px}}
+
+/* MOSWEB homepage editorial lead layout */
+.tech-home-lead{margin:0 0 12px}
+.tech-home-feature{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.82fr);min-height:390px;position:relative;overflow:hidden;background:#f1f1ef;color:#171717;text-decoration:none}
+.tech-home-feature-image{position:relative;min-width:0;min-height:390px;overflow:hidden;background:#e6e6e3}
+.tech-home-feature-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
+.tech-home-feature:hover .tech-home-feature-image img{transform:scale(1.035)}
+.tech-home-feature-placeholder{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#242522,#55564f);color:#fff;font-size:clamp(28px,5vw,62px);font-weight:900;letter-spacing:-.06em}
+.tech-home-feature-copy{align-self:center;position:relative;margin-left:-34px;z-index:1;padding:34px 32px;background:#f4f4f1;box-shadow:0 12px 35px #00000012}
+.tech-home-feature-copy .tech-card-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;text-transform:uppercase}
+.tech-home-feature-copy h2{margin:18px 0 12px;color:#171717;font-size:clamp(27px,3.15vw,43px);line-height:1.08;letter-spacing:-.045em;font-weight:850}
+.tech-home-feature-copy p{margin:0 0 20px;color:#555;font-size:14px;line-height:1.7}
+.tech-home-feature-copy .tech-card-link{display:inline-block;padding-top:13px;border-top:1px solid #d6d6d1;font-size:10px;letter-spacing:.08em}
+.tech-home-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-bottom:1px solid var(--mw-line);background:#fff}
+.tech-home-rail-card{display:block;min-width:0;padding:14px;border-right:1px solid var(--mw-line);color:#171717;text-decoration:none;transition:background .2s}
+.tech-home-rail-card:last-child{border-right:0}
+.tech-home-rail-card:hover{background:#f6f6f3}
+.tech-home-rail-image{position:relative;aspect-ratio:16/9;margin-bottom:11px;overflow:hidden;background:#e8e8e5}
+.tech-home-rail-image img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+.tech-home-rail-card:hover .tech-home-rail-image img{transform:scale(1.04)}
+.tech-home-rail-image>span{display:grid;width:100%;height:100%;place-items:center;color:#777;font:700 23px 'DM Mono',monospace}
+.tech-home-rail-card .tech-card-meta{margin-bottom:7px;font-size:9px}
+.tech-home-rail-card h3{margin:0;color:#171717;font-size:clamp(13px,1.2vw,16px);font-weight:800;line-height:1.25;letter-spacing:-.02em}
+@media(max-width:900px){.tech-home-feature{grid-template-columns:minmax(0,1.2fr) minmax(260px,.9fr);min-height:330px}.tech-home-feature-image{min-height:330px}.tech-home-feature-copy{padding:24px 22px;margin-left:-24px}.tech-home-rail{grid-template-columns:repeat(3,minmax(0,1fr))}.tech-home-rail-card:nth-child(n+4){display:none}}
+@media(max-width:700px){
+ .tech-home-lead{margin-bottom:10px}
+ .tech-home-feature{display:flex;flex-direction:column;min-height:0;overflow:visible;background:#fff}
+ .tech-home-feature-image{width:100%;min-height:0;aspect-ratio:16/9}
+ .tech-home-feature-copy{margin:-22px 10px 0;padding:20px 17px 18px;box-shadow:0 5px 20px #0000000d}
+ .tech-home-feature-copy h2{margin:11px 0 8px;font-size:clamp(24px,7vw,32px);line-height:1.12}
+ .tech-home-feature-copy p{font-size:13px;line-height:1.55;margin-bottom:13px}
+ .tech-home-feature-copy .tech-card-link{padding-top:10px}
+ .tech-home-rail{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;border-bottom:1px solid var(--mw-line)}
+ .tech-home-rail-card{flex:0 0 min(72vw,250px);padding:10px;border:1px solid var(--mw-line);scroll-snap-align:start}
+ .tech-home-rail-card:nth-child(n+4){display:block}
+ .tech-home-rail-card h3{font-size:14px;line-height:1.3}
+ .tech-home-rail-image{aspect-ratio:16/9}
+}
+@media(prefers-reduced-motion:reduce){.tech-home-feature-image img,.tech-home-rail-image img{transition:none}}
