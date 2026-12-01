@@ -144,8 +144,8 @@ function App() {
           <div className="project-grid">
             <article className="product-card">
               <div className="product-card-top"><div className="product-brand-icons" aria-label="Android and Apple logos">
-                <img src="https://cdn.simpleicons.org/android" alt="Android" />
-                <img src="https://cdn.simpleicons.org/apple" alt="Apple" />
+                <img src="https://cdn.simpleicons.org/android/3DDC84" alt="Android" />
+                <img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="Apple" />
               </div><span className="product-number">01</span></div>
               <div className="product-category">MOBILE DEVELOPMENT</div>
               <h3>Android &amp; iOS</h3>
@@ -154,7 +154,7 @@ function App() {
             </article>
             <article className="product-card">
               <div className="product-card-top"><div className="product-brand-icons" aria-label="WordPress logo">
-                <img src="https://cdn.simpleicons.org/wordpress" alt="WordPress" />
+                <img src="https://cdn.simpleicons.org/wordpress/21759B" alt="WordPress" />
               </div><span className="product-number">02</span></div>
               <div className="product-category">WEBSITE DEVELOPMENT</div>
               <h3>WordPress</h3>
@@ -163,8 +163,8 @@ function App() {
             </article>
             <article className="product-card">
               <div className="product-card-top"><div className="product-brand-icons" aria-label="JavaScript and PHP logos">
-                <img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" />
-                <img src="https://cdn.simpleicons.org/php" alt="PHP" />
+                <img src="https://cdn.simpleicons.org/javascript/F7DF1E" alt="JavaScript" />
+                <img src="https://cdn.simpleicons.org/php/777BB4" alt="PHP" />
               </div><span className="product-number">03</span></div>
               <div className="product-category">WEB DEVELOPMENT</div>
               <h3>JavaScript &amp; PHP</h3>
