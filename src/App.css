@@ -2455,3 +2455,106 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .cookie-dialog-actions{justify-content:flex-end;margin-top:18px}.cookie-policy-link{display:inline-block;margin-top:17px}
 .cookie-footer-link{border:0;background:none;padding:0;color:inherit;font:inherit;font-size:inherit;letter-spacing:inherit;cursor:pointer}.cookie-footer-link:hover{text-decoration:underline}
 @media(max-width:700px){.cookie-banner{left:10px;right:10px;bottom:10px;padding:18px;display:block;max-height:80vh;overflow:auto}.cookie-banner-copy strong{font-size:14px}.cookie-banner-copy p{font-size:11px}.cookie-banner-actions{margin-top:15px;display:grid;grid-template-columns:1fr 1fr}.cookie-banner-actions .cookie-primary{grid-column:1/-1;grid-row:1}.cookie-button{width:100%;padding:0 10px}.cookie-dialog{padding:21px}.cookie-dialog-heading h2{font-size:23px}.cookie-dialog-actions{display:grid;grid-template-columns:1fr}.footer-bottom{row-gap:12px}}
+
+
+/* MOSWEB article sharing — clean, compact and responsive */
+.article-share {
+  width: 100%;
+  margin: 30px 0 34px;
+  padding: 18px 20px;
+  border: 1px solid #e3e3df;
+  border-left: 3px solid var(--mw-accent, #f47721);
+  background: #fff;
+}
+.article-share-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.article-share-heading strong {
+  color: #171717;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .07em;
+}
+.article-share-heading span {
+  color: #888;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .08em;
+}
+.article-share-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.article-share-actions a,
+.article-share-actions button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  border: 1px solid #deded9;
+  border-radius: 3px;
+  background: #fff;
+  color: #292929;
+  font: 700 10px 'Manrope', sans-serif;
+  letter-spacing: .015em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.article-share-actions a:hover,
+.article-share-actions button:hover {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.article-share-actions .article-share-native {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+.article-share-actions .article-share-native:hover {
+  border-color: var(--mw-accent, #f47721);
+  background: var(--mw-accent, #f47721);
+  color: #fff;
+}
+.article-share-actions a:focus-visible,
+.article-share-actions button:focus-visible {
+  outline: 2px solid var(--mw-accent, #f47721);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .article-share {
+    margin: 24px 0 28px;
+    padding: 15px 13px;
+  }
+  .article-share-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .article-share-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .article-share-actions a,
+  .article-share-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 7px;
+    font-size: 9px;
+  }
+  .article-share-actions .article-share-native {
+    grid-column: 1 / -1;
+  }
+}
