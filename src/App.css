@@ -2144,3 +2144,12 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     max-width: 94vw !important;
   }
 }
+
+
+/* Footer must match the pure white page background */
+.site-footer,
+.site-footer::before,
+.site-footer::after {
+  background-color: #ffffff !important;
+  background-image: none !important;
+}
