@@ -477,7 +477,9 @@ function Site() {
   useEffect(() => {
     if (!supabase) return
     let active = true
-    supabase.from('article_views').select('article_id, view_count')
+    // Read aggregate counters through a narrowly scoped RPC. The article_views
+    // table is intentionally not directly readable by anonymous visitors.
+    supabase.rpc('get_article_view_counts')
       .then(({ data, error }) => {
         if (!active || error || !data) return
         setArticleViewCounts(Object.fromEntries(data.map((row) => [row.article_id, Number(row.view_count) || 0])))
