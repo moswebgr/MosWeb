@@ -42,3 +42,22 @@ npm run build
 Vasilis Moskofidis
 
 Website: https://mosweb.gr
+
+
+## Content management system
+
+The admin panel is available at `/admin`. It uses Supabase Auth, Postgres and Storage.
+
+### Required setup
+
+1. Create a Supabase project and copy its Project URL and publishable API key.
+2. Run `supabase/migrations/20261201000100_create_blog_cms.sql` in the Supabase SQL Editor.
+3. Create the first administrator in Supabase Authentication. In that user's **app_metadata**, set `role` to `admin`. Do not put this role in user metadata.
+4. Add these environment variables to Vercel for Production, Preview and Development:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+5. Redeploy the Vercel project.
+
+For local development, copy `.env.example` to `.env.local` and fill in the same values.
+
+The public blog continues to show its built-in starter articles and automatically adds published CMS articles. Drafts are visible only inside the authenticated admin panel. Never add a Supabase service-role key to frontend environment variables.
