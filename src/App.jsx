@@ -11,7 +11,7 @@ function Arrow() {
 
 const articles = []
 
-const topics = ['Windows', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Οδηγοί Αγοράς', 'Gaming', 'Linux']
+const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Οδηγοί Αγοράς', 'Gaming']
 
 function App() {
   return window.location.pathname === '/admin' ? <Admin /> : <Site />
@@ -146,7 +146,7 @@ function Site() {
         {currentPage === 'home' && <section className="tech-home section-wrap">
           <div className="tech-home-heading">
             <h1>Τεχνολογία, <span>χωρίς περιττά λόγια.</span></h1>
-            <p>Πρακτικοί οδηγοί, συμβουλές και λύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και τεχνητή νοημοσύνη.</p>
+            <p>Πρακτικοί οδηγοί, συμβουλές και λύσεις για υπολογιστές, λειτουργικά συστήματα, hardware, software, κινητά, Internet και τεχνητή νοημοσύνη.</p>
             <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
           </div>
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
