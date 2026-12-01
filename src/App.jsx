@@ -54,6 +54,90 @@ function Site() {
   }, [])
 
   useEffect(() => {
+    const siteName = 'MOSWEB'
+    const baseUrl = 'https://www.mosweb.gr/'
+    const pageTitles = {
+      home: 'Τεχνολογία, οδηγοί και πρακτικές λύσεις',
+      blog: 'Άρθρα τεχνολογίας και πρακτικοί οδηγοί',
+      topics: 'Κατηγορίες τεχνολογίας',
+      about: 'Σχετικά με το MOSWEB',
+    }
+    const pageDescriptions = {
+      home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
+      blog: 'Διαβάστε άρθρα, πρακτικούς οδηγούς και αναλύσεις τεχνολογίας για υπολογιστές, λειτουργικά συστήματα, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
+      topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI και gaming.',
+      about: 'Γνωρίστε το MOSWEB, ένα ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις.',
+    }
+    const title = selectedArticle
+      ? `${selectedArticle.title} | MOSWEB`
+      : currentPage === 'blog' && selectedCategory
+        ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
+        : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
+    const description = selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
+    const canonicalUrl = selectedArticle
+      ? `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`
+      : currentPage === 'blog' && selectedCategory
+        ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
+        : currentPage === 'blog' || currentPage === 'topics' || currentPage === 'about'
+          ? `${baseUrl}?page=${currentPage}`
+          : baseUrl
+    const setMeta = (selector, attribute, value) => {
+      let element = document.head.querySelector(selector)
+      if (!element) {
+        element = document.createElement('meta')
+        const match = selector.match(/\[(name|property)="([^"]+)"\]/)
+        if (match) element.setAttribute(match[1], match[2])
+        document.head.appendChild(element)
+      }
+      element.setAttribute(attribute, value)
+    }
+    document.title = title
+    setMeta('meta[name="description"]', 'content', description)
+    setMeta('meta[property="og:title"]', 'content', title)
+    setMeta('meta[property="og:description"]', 'content', description)
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl)
+    setMeta('meta[name="twitter:title"]', 'content', title)
+    setMeta('meta[name="twitter:description"]', 'content', description)
+    setMeta('meta[name="robots"]', 'content', currentSearch ? 'noindex,follow' : 'index,follow,max-image-preview:large')
+    let canonical = document.head.querySelector('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.rel = 'canonical'
+      document.head.appendChild(canonical)
+    }
+    canonical.href = currentSearch ? `${baseUrl}?page=blog` : canonicalUrl
+    const structuredData = selectedArticle ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: selectedArticle.title,
+      description: selectedArticle.excerpt,
+      articleSection: selectedArticle.category,
+      author: { '@type': 'Person', name: 'Vasilis Moskofidis' },
+      publisher: { '@type': 'Organization', name: siteName, url: baseUrl },
+      mainEntityOfPage: canonicalUrl,
+      ...(selectedArticle.cover_image_url ? { image: selectedArticle.cover_image_url } : {}),
+      ...(selectedArticle.published_at ? { datePublished: selectedArticle.published_at } : {}),
+      ...(selectedArticle.updated_at ? { dateModified: selectedArticle.updated_at } : {}),
+    } : {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: siteName,
+      url: baseUrl,
+      inLanguage: 'el-GR',
+      description: pageDescriptions.home,
+      publisher: { '@type': 'Organization', name: siteName, url: baseUrl },
+    }
+    let schema = document.getElementById('mosweb-page-schema')
+    if (!schema) {
+      schema = document.createElement('script')
+      schema.id = 'mosweb-page-schema'
+      schema.type = 'application/ld+json'
+      document.head.appendChild(schema)
+    }
+    schema.textContent = JSON.stringify(structuredData)
+  }, [currentPage, currentSlug, selectedArticle, selectedCategory, currentSearch])
+
+  useEffect(() => {
     const updateProgress = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
       setScrollProgress(scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0)
