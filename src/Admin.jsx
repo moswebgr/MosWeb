@@ -1,0 +1,190 @@
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from './lib/supabase'
+import './Admin.css'
+
+const emptyArticle = {
+  title: '', slug: '', excerpt: '', category: 'Windows & WinPE',
+  article_type: 'GUIDE', reading_time: '5 MIN READ', body: '',
+  source: '', source_label: '', tags: '', cover_image_url: '', status: 'draft',
+}
+
+const slugify = (value) => value.toLowerCase().trim()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+export default function Admin() {
+  const [session, setSession] = useState(null)
+  const [checking, setChecking] = useState(true)
+  const [authorized, setAuthorized] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [articles, setArticles] = useState([])
+  const [categories, setCategories] = useState([])
+  const [editing, setEditing] = useState(null)
+  const [form, setForm] = useState(emptyArticle)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [filter, setFilter] = useState('all')
+
+  useEffect(() => {
+    if (!supabase) { setChecking(false); return }
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    async function verifyAndLoad() {
+      if (!session || !supabase) { setAuthorized(false); setChecking(false); return }
+      const { data: { user }, error } = await supabase.auth.getUser()
+      const isAdmin = !error && user?.app_metadata?.role === 'admin'
+      if (!alive) return
+      setAuthorized(isAdmin)
+      if (isAdmin) {
+        const [articleResult, categoryResult] = await Promise.all([
+          supabase.from('articles').select('*').order('updated_at', { ascending: false }),
+          supabase.from('categories').select('*').order('name'),
+        ])
+        if (!alive) return
+        if (articleResult.error) setNotice(articleResult.error.message)
+        else setArticles(articleResult.data || [])
+        if (categoryResult.error) setNotice(categoryResult.error.message)
+        else setCategories(categoryResult.data || [])
+      }
+      setChecking(false)
+    }
+    setChecking(true)
+    verifyAndLoad()
+    return () => { alive = false }
+  }, [session])
+
+  const counts = useMemo(() => ({
+    all: articles.length,
+    published: articles.filter((a) => a.status === 'published').length,
+    draft: articles.filter((a) => a.status === 'draft').length,
+  }), [articles])
+
+  const visibleArticles = filter === 'all' ? articles : articles.filter((a) => a.status === filter)
+
+  const signIn = async (event) => {
+    event.preventDefault()
+    if (!supabase) return
+    setBusy(true); setNotice('')
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) setNotice(error.message)
+    setBusy(false)
+  }
+
+  const signOut = async () => { await supabase.auth.signOut(); setArticles([]); setAuthorized(false) }
+
+  const startNew = () => { setEditing(null); setForm(emptyArticle); setNotice('') }
+  const startEdit = (article) => {
+    setEditing(article.id)
+    setForm({ ...article, body: Array.isArray(article.body) ? article.body.join('\n\n') : article.body || '', tags: (article.tags || []).join(', ') })
+    setNotice('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const uploadCover = async (file) => {
+    if (!file || !supabase) return
+    if (!file.type.startsWith('image/')) { setNotice('Please choose an image file.'); return }
+    if (file.size > 5 * 1024 * 1024) { setNotice('Images must be smaller than 5 MB.'); return }
+    setBusy(true)
+    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
+    const path = `${crypto.randomUUID()}-${safeName}`
+    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '3600', upsert: false })
+    if (error) setNotice(error.message)
+    else {
+      const { data } = supabase.storage.from('article-images').getPublicUrl(path)
+      setForm((current) => ({ ...current, cover_image_url: data.publicUrl }))
+      setNotice('Cover image uploaded.')
+    }
+    setBusy(false)
+  }
+
+  const saveArticle = async (event, status = form.status) => {
+    event?.preventDefault()
+    if (!supabase) return
+    if (!form.title.trim() || !form.excerpt.trim() || !form.body.trim()) { setNotice('Title, summary and article content are required.'); return }
+    const payload = {
+      title: form.title.trim(),
+      slug: (form.slug.trim() || slugify(form.title)).toLowerCase(),
+      excerpt: form.excerpt.trim(),
+      category: form.category.trim() || 'General',
+      article_type: form.article_type,
+      reading_time: form.reading_time.trim() || '5 MIN READ',
+      body: form.body.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean),
+      source: form.source.trim() || null,
+      source_label: form.source_label.trim() || null,
+      tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+      cover_image_url: form.cover_image_url || null,
+      status,
+      published_at: status === 'published' ? (editing ? (articles.find((a) => a.id === editing)?.published_at || new Date().toISOString()) : new Date().toISOString()) : null,
+    }
+    setBusy(true); setNotice('')
+    const result = editing
+      ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
+      : await supabase.from('articles').insert(payload).select().single()
+    if (result.error) setNotice(result.error.message)
+    else {
+      setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
+      setEditing(result.data.id)
+      setForm({ ...result.data, body: result.data.body.join('\n\n'), tags: (result.data.tags || []).join(', ') })
+      setNotice(status === 'published' ? 'Article published successfully.' : 'Draft saved successfully.')
+    }
+    setBusy(false)
+  }
+
+  const deleteArticle = async (article) => {
+    if (!window.confirm(`Delete “${article.title}”? This cannot be undone.`)) return
+    const { error } = await supabase.from('articles').delete().eq('id', article.id)
+    if (error) setNotice(error.message)
+    else { setArticles((current) => current.filter((a) => a.id !== article.id)); if (editing === article.id) startNew(); setNotice('Article deleted.') }
+  }
+
+  const saveCategory = async () => {
+    const name = window.prompt('New category name')
+    if (!name?.trim()) return
+    const { data, error } = await supabase.from('categories').insert({ name: name.trim(), slug: slugify(name) }).select().single()
+    if (error) setNotice(error.message)
+    else setCategories((current) => [...current, data].sort((a, b) => a.name.localeCompare(b.name)))
+  }
+
+  if (!supabase) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">CONTENT MANAGEMENT SYSTEM</p><h1>Admin setup required.</h1><p>The CMS is ready in the codebase, but this site has not been connected to a Supabase project yet. Add the two Vercel environment variables after the database is provisioned.</p><a className="admin-back" href="/">← Back to MosWeb</a></div></div>
+
+  if (checking) return <div className="admin-setup"><p>Checking secure session…</p></div>
+
+  if (!session) return <div className="admin-setup"><form className="admin-login-card" onSubmit={signIn}><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">CONTENT MANAGEMENT SYSTEM</p><h1>Welcome back.</h1><p>Sign in with your MosWeb administrator account.</p><label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{notice && <p className="admin-notice error">{notice}</p>}<button className="admin-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} <span>↗</span></button><a className="admin-back" href="/">← Back to MosWeb</a></form></div>
+
+  if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/">MOS<span>WEB</span></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
+
+  return <div className="admin-shell">
+    <aside className="admin-sidebar"><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">PUBLICATION</p><a className="admin-nav active" href="/admin">▤ &nbsp; Articles</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <main className="admin-main">
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>Content studio</h1></div><button className="admin-primary compact" onClick={startNew}>＋ New article</button></header>
+      {notice && <p className="admin-notice">{notice}</p>}
+      <section className="admin-stats"><div><span>Total articles</span><strong>{counts.all}</strong></div><div><span>Published</span><strong>{counts.published}</strong></div><div><span>Drafts</span><strong>{counts.draft}</strong></div><div><span>Categories</span><strong>{categories.length}</strong></div></section>
+      <section className="admin-editor">
+        <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'EDIT ARTICLE' : 'NEW ARTICLE'}</p><h2>{editing ? 'Update your story.' : 'Create a story.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
+        <form onSubmit={(e) => saveArticle(e, 'draft')} className="admin-form">
+          <label>Article title<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
+          <label>URL slug<input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="article-url-slug" required /></label>
+          <label className="wide">Short description<textarea rows="2" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="A short introduction shown on article cards…" required /></label>
+          <label>Category<input list="admin-category-options" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /><datalist id="admin-category-options">{categories.map((c) => <option key={c.id} value={c.name} />)}</datalist></label>
+          <label>Article format<select value={form.article_type} onChange={(e) => setForm({ ...form, article_type: e.target.value })}>{['GUIDE','HOW-TO','EXPLAINER','DEEP DIVE','CHECKLIST','NEWS','REVIEW','TROUBLESHOOTING'].map((v) => <option key={v}>{v}</option>)}</select></label>
+          <label>Reading time<input value={form.reading_time} onChange={(e) => setForm({ ...form, reading_time: e.target.value })} /></label>
+          <label>Tags<input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="windows, deployment, tips" /></label>
+          <label className="wide">Article content<textarea className="admin-body-input" rows="12" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} placeholder="Write your article here. Separate paragraphs with a blank line." required /></label>
+          <label>Reference URL<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
+          <label>Reference title<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
+          <label className="wide">Cover image<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
+          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Save draft</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Publish article'} <span>↗</span></button></div>
+        </form>
+      </section>
+      <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">YOUR CONTENT</p><h2>All articles.</h2></div><div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'All' : v}</button>)}</div></div>
+        {visibleArticles.length === 0 ? <p className="admin-empty">No articles here yet. Create your first story above.</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Article</th><th>Category</th><th>Status</th><th>Updated</th><th /></tr></thead><tbody>{visibleArticles.map((article) => <tr key={article.id}><td><strong>{article.title}</strong><small>/{article.slug}</small></td><td>{article.category}</td><td><span className={`admin-status ${article.status}`}>{article.status}</span></td><td>{new Date(article.updated_at).toLocaleDateString()}</td><td className="admin-row-actions"><button onClick={() => startEdit(article)}>Edit</button><button onClick={() => deleteArticle(article)}>Delete</button></td></tr>)}</tbody></table></div>}
+      </section>
+    </main>
+  </div>
+}
