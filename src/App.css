@@ -1998,3 +1998,34 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     max-height: 48px;
   }
 }
+
+
+/* Larger MOSWEB wordmark in the header and centered footer */
+.site-header .brand {
+  width: clamp(250px, 27vw, 320px) !important;
+}
+.site-header .brand .brand-logo {
+  width: 100% !important;
+  max-height: none !important;
+  height: auto !important;
+}
+.site-footer .footer-brand {
+  display: flex !important;
+  width: min(420px, 82vw) !important;
+  margin: 0 auto 24px !important;
+  justify-content: center !important;
+}
+.site-footer .footer-brand .brand-logo {
+  width: 100% !important;
+  max-height: none !important;
+  height: auto !important;
+}
+@media (max-width: 700px) {
+  .site-header .brand {
+    width: min(215px, calc(100vw - 120px)) !important;
+  }
+  .site-footer .footer-brand {
+    width: min(330px, 86vw) !important;
+    margin-bottom: 20px !important;
+  }
+}
