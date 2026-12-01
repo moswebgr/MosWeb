@@ -222,7 +222,7 @@ function Site() {
     <div className="site-shell">
       <div className="reading-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
       <header className="site-header">
-        <a className="brand" href="/?page=home" aria-label="MosWeb home" onClick={closeMenu}>
+        <a className="brand" href="/?page=home" aria-label="Αρχική σελίδα MosWeb" onClick={closeMenu}>
           <img src={mosweb} alt="" />
           <span>MOS<span className="brand-accent">WEB</span></span>
         </a>
@@ -246,10 +246,10 @@ function Site() {
         <div className="fullscreen-menu-inner">
           <div className="menu-eyebrow">MOSWEB / NAVIGATION</div>
           <nav className="fullscreen-menu-links" aria-label="Main navigation">
-            <a href="/" onClick={closeMenu}><span>01</span> Home <Arrow /></a>
-            <a href="/?page=blog" onClick={closeMenu}><span>02</span> Articles <Arrow /></a>
-            <a href="/?page=topics" onClick={closeMenu}><span>03</span> Topics <Arrow /></a>
-            <a href="/?page=about" onClick={closeMenu}><span>04</span> About <Arrow /></a>
+            <a href="/" onClick={closeMenu}><span>01</span> Αρχική <Arrow /></a>
+            <a href="/?page=blog" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
+            <a href="/?page=topics" onClick={closeMenu}><span>03</span> Κατηγορίες <Arrow /></a>
+            <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
           </nav>
           <div className="fullscreen-menu-bottom">
             <a href="mailto:basilismoskofidis@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
@@ -260,56 +260,56 @@ function Site() {
       <main id="top">
 
         {currentPage === 'home' && <section className="tech-home section-wrap">
-          <div className="tech-home-kicker"><span className="availability-dot" /> INDEPENDENT TECHNOLOGY PUBLICATION <span>EST. MOSWEB</span></div>
+          <div className="tech-home-kicker"><span className="availability-dot" /> ΑΝΕΞΑΡΤΗΤΟ ΤΕΧΝΟΛΟΓΙΚΟ BLOG <span>EST. MOSWEB</span></div>
           <div className="tech-home-heading">
-            <h1>Technology, <span>without the noise.</span></h1>
-            <p>Practical guides, explainers, and notes on Windows, WinPE, Linux, software, and the web.</p>
-            <a className="button button-dark" href="/?page=blog">Explore all articles <Arrow /></a>
+            <h1>Τεχνολογία, <span>χωρίς περιττά λόγια.</span></h1>
+            <p>Πρακτικοί οδηγοί, συμβουλές και λύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και τεχνητή νοημοσύνη.</p>
+            <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
           </div>
-          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / THE LATEST</div><h2>Featured <span>articles.</span></h2></div><a href="/?page=blog">VIEW ALL ARTICLES <Arrow /></a></div>
+          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           <div className="tech-article-grid">
             {siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art"><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index]}</span></div>
               <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
-              <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">READ ARTICLE <Arrow /></span>
+              <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
-          <div className="tech-topics-strip"><div className="section-label"><span>02</span> / EXPLORE BY TOPIC</div><div className="tech-topic-links">{topics.map((topic) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic} <Arrow /></a>)}</div></div>
+          <div className="tech-topics-strip"><div className="section-label"><span>02</span> / ΑΝΑ ΚΑΤΗΓΟΡΙΑ</div><div className="tech-topic-links">{topics.map((topic) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic} <Arrow /></a>)}</div></div>
         </section>}
 
         {currentPage === 'blog' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / THE ARCHIVE</div>
           <div className="tech-page-heading"><h1>{selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Guides, tutorials, and technical explainers from MosWeb.</p></div>
-          <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">All topics</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
+          <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">Όλες οι κατηγορίες</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
             {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art"><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></div>
               <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
-              <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">READ ARTICLE <Arrow /></span>
+              <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
-          {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).length === 0 && <p className="tech-empty">No articles in this topic yet.</p>}
+          {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).length === 0 && <p className="tech-empty">Δεν υπάρχουν ακόμη άρθρα σε αυτή την κατηγορία.</p>}
         </section>}
 
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
-          <a className="tech-back-link" href="/?page=blog">← BACK TO ARTICLES</a>
+          <a className="tech-back-link" href="/?page=blog">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
           <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span><span>{selectedArticle.read}</span></div><h1>{selectedArticle.title}</h1><p>{selectedArticle.excerpt}</p></div>
           <div className="tech-article-content">{selectedArticle.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
-          <a className="tech-back-link bottom" href="/?page=blog">← MORE ARTICLES</a>
+          <a className="tech-back-link bottom" href="/?page=blog">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
-        {currentPage === 'article' && !selectedArticle && <section className="tech-listing section-wrap"><h1>Article not found.</h1><a href="/?page=blog">Browse all articles <Arrow /></a></section>}
+        {currentPage === 'article' && !selectedArticle && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a></section>}
 
         {currentPage === 'topics' && <section className="tech-listing section-wrap">
-          <div className="section-label"><span>03</span> / TOPIC INDEX</div><div className="tech-page-heading"><h1>Explore <span>topics.</span></h1><p>Browse the subjects covered on the MosWeb technology blog.</p></div>
-          <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{siteArticles.filter((article) => article.category === topic).length} ARTICLES</small><Arrow /></a>)}</div>
+          <div className="section-label"><span>03</span> / ΚΑΤΗΓΟΡΙΕΣ</div><div className="tech-page-heading"><h1>Εξερευνήστε <span>κατηγορίες.</span></h1><p>Ανακαλύψτε τις θεματικές ενότητες του τεχνολογικού blog MosWeb.</p></div>
+          <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{siteArticles.filter((article) => article.category === topic).length} ΑΡΘΡΑ</small><Arrow /></a>)}</div>
         </section>}
 
         {currentPage === 'about' && <section className="tech-about section-wrap">
-          <div className="section-label"><span>04</span> / ABOUT MOSWEB</div><h1>A place for <span>curious minds.</span></h1>
-          <p>MosWeb is an independent technology blog by Vasilis Moskofidis, sharing practical knowledge, tutorials, and clear explanations about computers and software.</p>
-          <p>The blog focuses on Windows and WinPE, Linux, web development, WordPress, and mobile technology. The goal is simple: make technical topics easier to understand and useful in real situations.</p>
+          <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
+          <p>Το MosWeb είναι ένα ανεξάρτητο ελληνικό τεχνολογικό blog του Βασίλη Μοσκοφίδη, με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις για υπολογιστές και λογισμικό.</p>
+          <p>Η θεματολογία καλύπτει Windows, hardware, software, Android και iPhone, Internet, δίκτυα, ασφάλεια, τεχνητή νοημοσύνη, gaming και οδηγούς αγοράς. Στόχος μας είναι να εξηγούμε την τεχνολογία απλά και πρακτικά.</p>
           <a className="text-link" href="mailto:basilismoskofidis@gmail.com">Get in touch <Arrow /></a>
         </section>}
 
@@ -317,8 +317,8 @@ function Site() {
 
       <footer className="site-footer">
         <a className="brand footer-brand" href="/?page=home"><img src={mosweb} alt="" /><span>MOS<span className="brand-accent">WEB</span></span></a>
-        <p>An independent technology blog covering Windows, WinPE, Linux, software, and web development.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. All rights reserved.</span><span className="footer-credit">Made by <strong>Vasilis Moskofidis</strong></span><a href="/?page=blog">ARTICLES</a><a href="/?page=topics">TOPICS</a><a href="mailto:basilismoskofidis@gmail.com">CONTACT</a></div>
+        <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. All rights reserved.</span><span className="footer-credit">Made by <strong>Vasilis Moskofidis</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:basilismoskofidis@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
       </footer>
     </div>
   )
