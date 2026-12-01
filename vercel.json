@@ -14,7 +14,7 @@
           "value": "(?<slug>[^&]+)"
         }
       ],
-      "destination": "/api/article-og?slug=$slug"
+      "destination": "/api/article-og?slug=:slug"
     },
     {
       "source": "/(.*)",
