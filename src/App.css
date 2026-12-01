@@ -2340,3 +2340,19 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .football-live-empty{padding:10px 0;font-size:11px}
 .football-live-footer{margin-top:9px;font-size:8px}
 @media(max-width:700px){.football-live{margin-bottom:24px;padding-top:13px}.football-live-top{margin-bottom:9px}.football-live-top h2{font-size:21px}.football-match{padding:9px}.football-match-list{gap:6px}}
+
+
+/* Keep the live football module compact instead of full-bleed */
+.football-live{
+  width:min(100% - 32px, 860px);
+  box-sizing:border-box;
+  margin:0 auto 30px;
+  padding:14px 0 10px;
+}
+.football-match-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){
+  .football-live{width:calc(100% - 28px);margin:0 auto 24px;padding-top:12px}
+  .football-match-list{grid-template-columns:1fr}
+  .football-live-top h2{font-size:19px}
+  .football-match{padding:8px 9px}
+}
