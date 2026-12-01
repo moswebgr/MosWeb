@@ -21,12 +21,12 @@ function DonationWallet() {
   return (
     <section className="footer-donate" aria-label="Υποστήριξε το MOSWEB">
       <h3>Υποστήριξε το MOSWEB</h3>
-      <p>Αν θέλεις να στηρίξεις τη δουλειά μας, μπορείς να κάνεις μια δωρεά στο παρακάτω crypto wallet.</p>
+      <p>Αν θέλεις να στηρίξεις τη δουλειά μας, μπορείς να κάνεις μια δωρεά σε Bitcoin (BTC) στο παρακάτω wallet.</p>
       <div className="donation-wallet">
         <code>{wallet}</code>
         <button type="button" onClick={copyWallet}>{copied ? 'ΑΝΤΙΓΡΑΦΗ ΕΓΙΝΕ' : 'ΑΝΤΙΓΡΑΦΗ'}</button>
       </div>
-      <small>Έλεγξε ότι χρησιμοποιείς το σωστό δίκτυο πριν στείλεις οποιοδήποτε ποσό.</small>
+      <small>Δίκτυο: Bitcoin (BTC) αποκλειστικά. Μην στείλεις άλλα κρυπτονομίσματα ή μέσω άλλου δικτύου.</small>
     </section>
   )
 }
