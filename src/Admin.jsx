@@ -26,6 +26,7 @@ export default function Admin() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
+  const [activeView, setActiveView] = useState(() => new URLSearchParams(window.location.search).get('view') === 'published' ? 'published' : 'articles')
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return }
@@ -66,7 +67,7 @@ export default function Admin() {
     draft: articles.filter((a) => a.status === 'draft').length,
   }), [articles])
 
-  const visibleArticles = filter === 'all' ? articles : articles.filter((a) => a.status === filter)
+  const visibleArticles = activeView === 'published' ? articles.filter((a) => a.status === 'published') : filter === 'all' ? articles : articles.filter((a) => a.status === filter)
   const articleWordCount = useMemo(() => form.body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length, [form.body])
   const estimatedReadingMinutes = Math.max(1, Math.ceil(articleWordCount / 200))
 
@@ -81,8 +82,10 @@ export default function Admin() {
 
   const signOut = async () => { await supabase.auth.signOut(); setArticles([]); setAuthorized(false) }
 
-  const startNew = () => { setEditing(null); setForm(emptyArticle); setNotice('') }
+  const startNew = () => { setActiveView('articles'); window.history.replaceState({}, '', '/admin'); setEditing(null); setForm(emptyArticle); setNotice('') }
   const startEdit = (article) => {
+    setActiveView('articles')
+    window.history.replaceState({}, '', '/admin')
     setEditing(article.id)
     setForm({ ...article, body: Array.isArray(article.body) ? article.body.map((block) => typeof block === 'string' ? { id: crypto.randomUUID(), type: 'paragraph', content: block } : { id: crypto.randomUUID(), ...block }) : article.body ? [{ id: crypto.randomUUID(), type: 'paragraph', content: String(article.body) }] : [], tags: (article.tags || []).join(', ') })
     setNotice('')
@@ -178,12 +181,12 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/">MOS<span>WEB</span></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">PUBLICATION</p><a className="admin-nav active" href="/admin">▤ &nbsp; Articles</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/">MOS<span>WEB</span></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>Κέντρο περιεχομένου</h1></div><button className="admin-primary compact" onClick={startNew}>＋ New article</button></header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div><button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button></header>
       {notice && <p className="admin-notice">{notice}</p>}
       <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>
-      <section className="admin-editor">
+      {activeView === 'articles' && <section className="admin-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
         <form onSubmit={(e) => saveArticle(e, 'draft')} className="admin-form">
           <label>Τίτλος άρθρου<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
@@ -199,8 +202,8 @@ export default function Admin() {
           <label className="wide">Κεντρική εικόνα<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
-      </section>
-      <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">ΤΟ ΠΕΡΙΕΧΟΜΕΝΟ ΣΑΣ</p><h2>Όλα τα άρθρα.</h2></div><div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'Όλα' : v === 'published' ? 'Δημοσιευμένα' : 'Πρόχειρα'}</button>)}</div></div>
+      </section>}
+      <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">{activeView === 'published' ? 'LIVE ΣΤΟ MOSWEB' : 'ΤΟ ΠΕΡΙΕΧΟΜΕΝΟ ΣΑΣ'}</p><h2>{activeView === 'published' ? 'Δημοσιευμένα άρθρα.' : 'Όλα τα άρθρα.'}</h2></div>{activeView === 'articles' && <div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'Όλα' : v === 'published' ? 'Δημοσιευμένα' : 'Πρόχειρα'}</button>)}</div>}</div>
         {visibleArticles.length === 0 ? <p className="admin-empty">No articles here yet. Create your first story above.</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Άρθρο</th><th>Κατηγορία</th><th>Κατάσταση</th><th>Ενημερώθηκε</th><th /></tr></thead><tbody>{visibleArticles.map((article) => <tr key={article.id}><td><strong>{article.title}</strong><small>/{article.slug}</small></td><td>{article.category}</td><td><span className={`admin-status ${article.status}`}>{article.status}</span></td><td>{new Date(article.updated_at).toLocaleDateString()}</td><td className="admin-row-actions"><button onClick={() => startEdit(article)}>Επεξεργασία</button><button onClick={() => deleteArticle(article)}>Διαγραφή</button></td></tr>)}</tbody></table></div>}
       </section>
     </main>
