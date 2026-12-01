@@ -27,6 +27,13 @@ function Site() {
   const currentSlug = params.get('slug')
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
+  const currentSearch = params.get('search') || ''
+  const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
+  const filteredArticles = siteArticles.filter((article) => {
+    const matchesCategory = !selectedCategory || article.category === selectedCategory
+    const searchable = [article.title, article.excerpt, article.category, ...(article.tags || [])].join(' ').toLocaleLowerCase('el')
+    return matchesCategory && (!normalizedSearch || searchable.includes(normalizedSearch))
+  })
 
   useEffect(() => {
     if (!supabase) return
@@ -90,6 +97,12 @@ function Site() {
         >
           <span /><span />
         </button>
+        <form className="site-search" action="/" method="get" role="search">
+          <input type="hidden" name="page" value="blog" />
+          <label className="sr-only" htmlFor="site-search-input">Αναζήτηση άρθρων</label>
+          <input id="site-search-input" type="search" name="search" placeholder="Αναζήτηση τεχνολογίας…" defaultValue={currentSearch} />
+          <button type="submit" aria-label="Αναζήτηση"><span className="search-icon" aria-hidden="true">⌕</span></button>
+        </form>
       </header>
       <div
         id="fullscreen-menu"
@@ -132,17 +145,17 @@ function Site() {
         </section>}
 
         {currentPage === 'blog' && <section className="tech-listing section-wrap">
-          <div className="section-label"><span>02</span> / THE ARCHIVE</div>
-          <div className="tech-page-heading"><h1>{selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Οδηγοί, συμβουλές και αναλύσεις τεχνολογίας από το MosWeb.</p></div>
+          <div className="section-label"><span>02</span> / ΑΡΘΡΟΓΡΑΦΙΑ</div>
+          <div className="tech-page-heading"><h1>{currentSearch ? `Αναζήτηση: ${currentSearch}` : selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Οδηγοί, συμβουλές και αναλύσεις τεχνολογίας από το MosWeb.</p></div>
           <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">Όλες οι κατηγορίες</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
-            {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+            {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
               <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
-          {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).length === 0 && <p className="tech-empty">Δεν υπάρχουν ακόμη άρθρα σε αυτή την κατηγορία.</p>}
+          {filteredArticles.length === 0 && <p className="tech-empty">{currentSearch ? 'Δεν βρέθηκαν άρθρα που να ταιριάζουν στην αναζήτησή σας.' : 'Δεν υπάρχουν ακόμη άρθρα σε αυτή την κατηγορία.'}</p>}
         </section>}
 
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
