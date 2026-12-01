@@ -202,6 +202,9 @@ function Site() {
   const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
+  const categorySections = [...new Set([...topics, ...siteArticles.map((article) => article.category).filter(Boolean)])]
+    .map((category) => ({ category, articles: siteArticles.filter((article) => article.category === category) }))
+    .filter((section) => section.articles.length > 0)
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
   const currentPage = params.get('page') || 'home'
@@ -431,7 +434,19 @@ function Site() {
               </a>)}
             </div>}
           </> : <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}
-          <div className="tech-topics-strip"><div className="section-label"><span>02</span> / ΑΝΑ ΚΑΤΗΓΟΡΙΑ</div><div className="tech-topic-links">{topics.map((topic) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic} <Arrow /></a>)}</div></div>
+          {categorySections.map((section, sectionIndex) => <section className="tech-home-category-section" key={section.category}>
+            <div className="tech-section-heading">
+              <div><div className="section-label"><span>{String(sectionIndex + 2).padStart(2, '0')}</span> / ΚΑΤΗΓΟΡΙΑ</div><h2>{section.category}<span>.</span></h2></div>
+              <a href={`/?page=blog&category=${encodeURIComponent(section.category)}`}>ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a>
+            </div>
+            <div className="tech-article-grid category-home-grid">
+              {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+                <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
+                <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
+                <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
+              </a>)}
+            </div>
+          </section>)}
         </section>}
         {currentPage === 'home' && <FootballLive />}
 

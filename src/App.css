@@ -2398,3 +2398,22 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
  .tech-home-rail-image{aspect-ratio:16/9}
 }
 @media(prefers-reduced-motion:reduce){.tech-home-feature-image img,.tech-home-rail-image img{transition:none}}
+
+
+/* Homepage category sections */
+.tech-home-category-section { margin-top: 54px; }
+.tech-home-category-section .tech-section-heading { margin-bottom: 22px; }
+.category-home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.category-home-grid .tech-article-card { min-width: 0; min-height: 0; }
+.category-home-grid .tech-card-art { aspect-ratio: 16 / 9; min-height: 0; padding: 0; overflow: hidden; }
+.category-home-grid .tech-card-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.category-home-grid .tech-card-art > span:first-child { padding: 18px; }
+@media (max-width: 900px) {
+  .category-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .tech-home-category-section { margin-top: 38px; }
+  .category-home-grid { grid-template-columns: 1fr; gap: 12px; }
+  .category-home-grid .tech-article-card { padding: 13px; }
+  .category-home-grid .tech-card-art { aspect-ratio: 16 / 9; }
+}
