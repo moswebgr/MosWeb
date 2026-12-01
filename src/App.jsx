@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import mosweb from './assets/mosweb.jpg'
+import Admin from './Admin.jsx'
+import { supabase } from './lib/supabase.js'
 import './App.css'
 
 function Arrow() {
@@ -158,13 +160,35 @@ const articles = [
 const topics = ['Windows & WinPE', 'Linux', 'Web Development', 'WordPress', 'Mobile']
 
 function App() {
+  return window.location.pathname === '/admin' ? <Admin /> : <Site />
+}
+
+function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [publishedArticles, setPublishedArticles] = useState([])
+  const siteArticles = [...publishedArticles, ...siteArticles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
   const currentPage = params.get('page') || 'home'
   const currentSlug = params.get('slug')
-  const selectedArticle = articles.find((article) => article.slug === currentSlug)
+  const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
+
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+    supabase.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active || error || !data) return
+        setPublishedArticles(data.map((article) => ({
+          ...article,
+          type: article.article_type,
+          read: article.reading_time,
+          sourceLabel: article.source_label,
+        })))
+      })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     const updateProgress = () => {
@@ -244,7 +268,7 @@ function App() {
           </div>
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / THE LATEST</div><h2>Featured <span>articles.</span></h2></div><a href="/?page=blog">VIEW ALL ARTICLES <Arrow /></a></div>
           <div className="tech-article-grid">
-            {articles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+            {siteArticles.slice(0, 4).map((article, index) => <a className={index === 0 ? 'tech-article-card featured' : 'tech-article-card'} href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art"><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index]}</span></div>
               <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">READ ARTICLE <Arrow /></span>
@@ -258,13 +282,13 @@ function App() {
           <div className="tech-page-heading"><h1>{selectedCategory || 'All articles'}<span>.</span></h1><p>Guides, tutorials, and technical explainers from MosWeb.</p></div>
           <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">All topics</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
-            {articles.filter((article) => !selectedCategory || article.category === selectedCategory).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+            {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art"><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></div>
               <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">READ ARTICLE <Arrow /></span>
             </a>)}
           </div>
-          {articles.filter((article) => !selectedCategory || article.category === selectedCategory).length === 0 && <p className="tech-empty">No articles in this topic yet.</p>}
+          {siteArticles.filter((article) => !selectedCategory || article.category === selectedCategory).length === 0 && <p className="tech-empty">No articles in this topic yet.</p>}
         </section>}
 
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
@@ -279,7 +303,7 @@ function App() {
 
         {currentPage === 'topics' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>03</span> / TOPIC INDEX</div><div className="tech-page-heading"><h1>Explore <span>topics.</span></h1><p>Browse the subjects covered on the MosWeb technology blog.</p></div>
-          <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{articles.filter((article) => article.category === topic).length} ARTICLES</small><Arrow /></a>)}</div>
+          <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{siteArticles.filter((article) => article.category === topic).length} ARTICLES</small><Arrow /></a>)}</div>
         </section>}
 
         {currentPage === 'about' && <section className="tech-about section-wrap">
