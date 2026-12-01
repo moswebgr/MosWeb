@@ -67,7 +67,7 @@ export default function Admin() {
   }), [articles])
 
   const visibleArticles = filter === 'all' ? articles : articles.filter((a) => a.status === filter)
-  const articleWordCount = useMemo(() => form.body.map((block) => block.content || '').join(' ').trim().split(/\\s+/).filter(Boolean).length, [form.body])
+  const articleWordCount = useMemo(() => form.body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length, [form.body])
   const estimatedReadingMinutes = Math.max(1, Math.ceil(articleWordCount / 200))
 
   const signIn = async (event) => {
@@ -193,7 +193,7 @@ export default function Admin() {
           <label>Τύπος άρθρου<select value={form.article_type} onChange={(e) => setForm({ ...form, article_type: e.target.value })}>{[['GUIDE','Οδηγός'],['HOW-TO','Βήμα προς βήμα'],['EXPLAINER','Επεξήγηση'],['DEEP DIVE','Αναλυτικό άρθρο'],['CHECKLIST','Λίστα ελέγχου'],['NEWS','Ειδήσεις'],['REVIEW','Παρουσίαση'],['TROUBLESHOOTING','Επίλυση προβλημάτων']].map(([v,label]) => <option key={v} value={v}>{label}</option>)}</select></label>
           <label>Χρόνος ανάγνωσης<input value={form.reading_time} onChange={(e) => setForm({ ...form, reading_time: e.target.value })} /></label>
           <label>Ετικέτες<input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="windows, deployment, tips" /></label>
-          <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
+          <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
