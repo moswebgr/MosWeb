@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mosweb from './assets/mosweb-logo.svg'
 import Admin from './Admin.jsx'
 import { supabase } from './lib/supabase.js'
@@ -19,6 +19,8 @@ function App() {
 
 function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const [scrollProgress, setScrollProgress] = useState(0)
@@ -67,7 +69,7 @@ function Site() {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key === 'Escape') { setMenuOpen(false); setSearchOpen(false) }
     }
     document.addEventListener('keydown', handleKeyDown)
     document.body.style.overflow = menuOpen ? 'hidden' : ''
@@ -75,7 +77,11 @@ function Site() {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = ''
     }
-  }, [menuOpen])
+  }, [menuOpen, searchOpen])
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus()
+  }, [searchOpen])
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -96,12 +102,23 @@ function Site() {
         >
           <span /><span />
         </button>
-        <form className="site-search" action="/" method="get" role="search">
+        <button
+          className="search-toggle"
+          type="button"
+          aria-label={searchOpen ? 'Κλείσιμο αναζήτησης' : 'Άνοιγμα αναζήτησης'}
+          aria-expanded={searchOpen}
+          aria-controls="site-search-form"
+          onClick={() => setSearchOpen((open) => !open)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+        </button>
+        {searchOpen && <form id="site-search-form" className="site-search is-open" action="/" method="get" role="search">
           <input type="hidden" name="page" value="blog" />
           <label className="sr-only" htmlFor="site-search-input">Αναζήτηση άρθρων</label>
-          <input id="site-search-input" type="search" name="search" placeholder="Αναζήτηση τεχνολογίας…" defaultValue={currentSearch} />
-          <button type="submit" aria-label="Αναζήτηση"><span className="search-icon" aria-hidden="true">⌕</span></button>
-        </form>
+          <input ref={searchInputRef} id="site-search-input" type="search" name="search" placeholder="Αναζήτηση τεχνολογίας…" defaultValue={currentSearch} />
+          <button type="submit" aria-label="Εκτέλεση αναζήτησης"><span className="search-icon" aria-hidden="true">⌕</span></button>
+          <button className="search-close" type="button" aria-label="Κλείσιμο αναζήτησης" onClick={() => setSearchOpen(false)}>×</button>
+        </form>}
       </header>
       <div
         id="fullscreen-menu"
@@ -184,7 +201,7 @@ function Site() {
       <footer className="site-footer">
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src={mosweb} alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>MOSWEB</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:basilismoskofidis@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="mailto:basilismoskofidis@gmail.com">ΕΠΙΚΟΙΝΩΝΙΑ</a></div>
       </footer>
     </div>
   )
