@@ -2508,6 +2508,17 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   cursor: pointer;
   transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
 }
+.article-share-actions a svg,
+.article-share-actions button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+.article-share-actions a,
+.article-share-actions button {
+  gap: 7px;
+}
 .article-share-actions a:hover,
 .article-share-actions button:hover {
   border-color: #171717;
