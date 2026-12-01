@@ -2398,3 +2398,45 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
  .tech-home-rail-image{aspect-ratio:16/9}
 }
 @media(prefers-reduced-motion:reduce){.tech-home-feature-image img,.tech-home-rail-image img{transition:none}}
+
+
+/* Homepage introduction relocated to the footer */
+.footer-home-promo {
+  width: min(100% - 32px, 860px);
+  margin: 0 auto 42px;
+  padding: 34px 24px 38px;
+  text-align: center;
+  border-top: 2px solid #171717;
+  border-bottom: 1px solid var(--mw-line, #deded9);
+}
+.footer-home-promo h2 {
+  max-width: 760px;
+  margin: 0 auto 12px;
+  color: #171717;
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 850;
+}
+.footer-home-promo p {
+  max-width: 650px;
+  margin: 0 auto 22px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.footer-home-promo .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+@media (max-width: 700px) {
+  .footer-home-promo {
+    width: calc(100% - 28px);
+    margin-bottom: 30px;
+    padding: 26px 8px 30px;
+  }
+  .footer-home-promo h2 { font-size: clamp(25px, 7vw, 32px); }
+  .footer-home-promo p { font-size: 13px; }
+}
