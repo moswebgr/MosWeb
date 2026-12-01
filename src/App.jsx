@@ -221,7 +221,7 @@ function Site() {
     const siteName = 'MOSWEB'
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
-      home: 'Τεχνολογία, οδηγοί και πρακτικές λύσεις',
+      home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
       blog: 'Άρθρα τεχνολογίας και πρακτικοί οδηγοί',
       topics: 'Κατηγορίες τεχνολογίας',
       about: 'Σχετικά με το MOSWEB',
