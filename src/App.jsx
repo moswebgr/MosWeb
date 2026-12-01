@@ -398,8 +398,9 @@ function Site() {
     .filter((section) => section.articles.length > 0)
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
-  const currentPage = params.get('page') || 'home'
-  const currentSlug = params.get('slug')
+  const sharePathMatch = window.location.pathname.match(/^\\/share\\/([^/]+)\\/?$/)
+  const currentPage = params.get('page') || (sharePathMatch ? 'article' : 'home')
+  const currentSlug = params.get('slug') || (sharePathMatch ? decodeURIComponent(sharePathMatch[1]) : null)
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
   const currentSearch = params.get('search') || ''
