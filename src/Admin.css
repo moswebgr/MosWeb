@@ -115,3 +115,7 @@
 .tech-article-content figcaption{margin-top:8px;color:#777;font-size:12px;text-align:center}
 .tech-article-content hr{margin:32px 0;border:0;border-top:1px solid #ddd}
 @media(max-width:600px){.mw-editor-toolbar{gap:5px}.mw-editor-toolbar>span{width:100%;margin-bottom:3px}.mw-editor-toolbar button{padding:7px 8px;font-size:10px}.mw-editor-canvas{padding:0 10px;margin:12px auto}.mw-editor-block{padding:10px}}
+
+.mw-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.mw-editor-heading>span{color:#777;font-size:11px;font-weight:400}
+@media(max-width:600px){.mw-editor-heading{align-items:flex-start;flex-direction:column;gap:4px}}
