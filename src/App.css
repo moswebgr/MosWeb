@@ -2111,3 +2111,36 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     margin-bottom: 22px !important;
   }
 }
+
+
+/* Final override: make the centered footer MOSWEB logo prominently large */
+.site-footer a.brand.footer-brand {
+  display: flex !important;
+  width: min(720px, 94vw) !important;
+  max-width: 720px !important;
+  height: auto !important;
+  margin: 0 auto 34px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  line-height: 0 !important;
+}
+.site-footer a.brand.footer-brand > img.brand-logo {
+  display: block !important;
+  width: 100% !important;
+  max-width: 720px !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+@media (max-width: 700px) {
+  .site-footer a.brand.footer-brand {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    margin-bottom: 26px !important;
+  }
+  .site-footer a.brand.footer-brand > img.brand-logo {
+    width: 100% !important;
+    max-width: 94vw !important;
+  }
+}
