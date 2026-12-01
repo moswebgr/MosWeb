@@ -2362,12 +2362,12 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 
 /* MOSWEB homepage editorial lead layout */
 .tech-home-lead{margin:0 0 12px}
-.tech-home-feature{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.82fr);min-height:390px;position:relative;overflow:hidden;background:#f1f1ef;color:#171717;text-decoration:none}
-.tech-home-feature-image{position:relative;min-width:0;min-height:390px;overflow:hidden;background:#e6e6e3}
+.tech-home-feature{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,.85fr);min-height:420px;position:relative;overflow:hidden;background:#f1f1ef;color:#171717;text-decoration:none}
+.tech-home-feature-image{position:relative;min-width:0;min-height:420px;overflow:hidden;background:#e6e6e3}
 .tech-home-feature-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
 .tech-home-feature:hover .tech-home-feature-image img{transform:scale(1.035)}
 .tech-home-feature-placeholder{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#242522,#55564f);color:#fff;font-size:clamp(28px,5vw,62px);font-weight:900;letter-spacing:-.06em}
-.tech-home-feature-copy{align-self:center;position:relative;margin-left:-34px;z-index:1;padding:34px 32px;background:#f4f4f1;box-shadow:0 12px 35px #00000012}
+.tech-home-feature-copy{align-self:center;position:relative;margin-left:-76px;z-index:1;padding:36px 34px;background:#f4f4f1;box-shadow:0 12px 35px #00000012}
 .tech-home-feature-copy .tech-card-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;text-transform:uppercase}
 .tech-home-feature-copy h2{margin:18px 0 12px;color:#171717;font-size:clamp(27px,3.15vw,43px);line-height:1.08;letter-spacing:-.045em;font-weight:850}
 .tech-home-feature-copy p{margin:0 0 20px;color:#555;font-size:14px;line-height:1.7}
@@ -2382,7 +2382,7 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .tech-home-rail-image>span{display:grid;width:100%;height:100%;place-items:center;color:#777;font:700 23px 'DM Mono',monospace}
 .tech-home-rail-card .tech-card-meta{margin-bottom:7px;font-size:9px}
 .tech-home-rail-card h3{margin:0;color:#171717;font-size:clamp(13px,1.2vw,16px);font-weight:800;line-height:1.25;letter-spacing:-.02em}
-@media(max-width:900px){.tech-home-feature{grid-template-columns:minmax(0,1.2fr) minmax(260px,.9fr);min-height:330px}.tech-home-feature-image{min-height:330px}.tech-home-feature-copy{padding:24px 22px;margin-left:-24px}.tech-home-rail{grid-template-columns:repeat(3,minmax(0,1fr))}.tech-home-rail-card:nth-child(n+4){display:none}}
+@media(max-width:900px){.tech-home-feature{grid-template-columns:minmax(0,1.2fr) minmax(260px,.9fr);min-height:340px}.tech-home-feature-image{min-height:340px}.tech-home-feature-copy{padding:24px 22px;margin-left:-42px}.tech-home-rail{grid-template-columns:repeat(3,minmax(0,1fr))}.tech-home-rail-card:nth-child(n+4){display:none}}
 @media(max-width:700px){
  .tech-home-lead{margin-bottom:10px}
  .tech-home-feature{display:flex;flex-direction:column;min-height:0;overflow:visible;background:#fff}
