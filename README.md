@@ -8,7 +8,7 @@ Visit: https://www.mosweb.gr
 
 ## 🚀 Featured project: MosSuite
 
-[MosSuite](https://moswebgr.github.io/Office/) is a free, open-source collection of browser-based productivity apps presented through a shared website and workspace. The portfolio showcases its current applications:
+MosSuite is a free, open-source collection of browser-based productivity apps presented through a shared website and workspace. The portfolio showcases its current applications:
 
 - **GridForge** — calendar and schedule management.
 - **SlideSpark** — create, edit, arrange, and present slides.
@@ -16,14 +16,14 @@ Visit: https://www.mosweb.gr
 - **DataNest** — manage structured records, custom fields, and CSV import/export.
 - **MailNest** — email workspace with folder views, message composition, local drafts, and Outlook connection controls.
 
-MosSuite is actively evolving. Some features run locally in the browser, and external integrations such as Outlook require valid provider configuration. Visit the [live MosSuite website](https://moswebgr.github.io/Office/) or browse the [source repository](https://github.com/moswebgr/Office).
+MosSuite is actively evolving. Some features run locally in the browser, and external integrations such as Outlook require valid provider configuration. 
 
 ## ✨ MosWeb website features
 
 - Modern, responsive project portfolio.
 - Featured project card with product overview and direct links.
 - Responsive layout for desktop and mobile.
-- Links to MosWeb community and source code.
+- Clear project descriptions and portfolio navigation.
 
 ## 🛠️ Technologies
 
