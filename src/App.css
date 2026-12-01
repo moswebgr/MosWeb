@@ -1959,3 +1959,42 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .site-footer .footer-brand .brand-accent {
   color: #000000 !important;
 }
+
+
+/* New MOSWEB identity: full wordmark image in header and footer */
+.site-header .brand {
+  width: clamp(180px, 20vw, 250px);
+  display: block;
+  line-height: 0;
+}
+.site-header .brand .brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 64px;
+  object-fit: contain;
+  border-radius: 0;
+}
+.site-footer .footer-brand {
+  display: inline-flex;
+  width: min(230px, 70vw);
+  align-items: center;
+  line-height: 0;
+}
+.site-footer .footer-brand .brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0;
+}
+@media (max-width: 700px) {
+  .site-header .brand {
+    left: 52px;
+    width: min(170px, calc(100vw - 130px));
+  }
+  .site-header .brand .brand-logo {
+    max-height: 48px;
+  }
+}
