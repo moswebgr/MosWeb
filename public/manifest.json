@@ -8,6 +8,6 @@
   "background_color": "#f8f8f5",
   "theme_color": "#f8f8f5",
   "icons": [
-    { "src": "/mosweb-logo.png", "sizes": "400x110", "type": "image/png", "purpose": "any" }
+    { "src": "/favicon.svg", "sizes": "64x64", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
