@@ -3010,6 +3010,7 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  gap: 22px;
   padding: 14px 0 0;
   border-top: 1px solid #e3e4db;
 }
