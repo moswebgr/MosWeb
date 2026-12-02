@@ -89,7 +89,8 @@ export default async function handler(req, res) {
       keywords: Array.isArray(article.tags) ? article.tags.join(', ') : undefined,
     };
     const structuredDataTag = '<script type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g, '\\u003c') + '</script>';
-    html = html.replace('</head>', '  ' + structuredDataTag + '\n  </head>');
+    html = html.replace('</head>', '  ' + structuredDataTag + '\n    <meta http-equiv="refresh" content="0;url=' + escapeHtml(pageUrl) + '" />\n  </head>');
+    html = html.replace('</body>', '  <script>window.location.replace(' + JSON.stringify(pageUrl).replace(/</g, '\\u003c') + ');</script>\n  </body>');
     html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
