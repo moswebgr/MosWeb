@@ -731,7 +731,7 @@ function Site() {
               <a className="tech-home-feature" href={`/?page=article&slug=${siteArticles[0].slug}`}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
-                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><span>{siteArticles[0].read}</span><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
+                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
                   <h2>{siteArticles[0].title}</h2><p>{siteArticles[0].excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
                 </div>
               </a>
@@ -751,7 +751,7 @@ function Site() {
             <div className="tech-article-grid category-home-grid">
               {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
                 <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
+                <div className="tech-card-meta"><span>{article.category}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
                 <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
               </a>)}
             </div>
@@ -768,7 +768,7 @@ function Site() {
           <div className="tech-article-grid archive-grid">
             {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
-              <div className="tech-card-meta"><span>{article.category}</span><span>{article.read}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
+              <div className="tech-card-meta"><span>{article.category}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
