@@ -3087,3 +3087,48 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   .site-header .push-toggle svg { display: block; width: 18px; height: 18px; }
   .site-header .search-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); margin: 0; }
 }
+
+
+/* Center the complete footer content on every screen size. */
+.site-footer {
+  text-align: center !important;
+}
+.site-footer > .footer-brand {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.site-footer > p {
+  text-align: center !important;
+}
+.site-footer .footer-bottom {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 14px 25px !important;
+  text-align: center !important;
+}
+.site-footer .footer-bottom > span {
+  width: 100%;
+  margin: 0 !important;
+  text-align: center !important;
+}
+.site-footer .footer-bottom > a {
+  margin: 0 !important;
+  text-align: center !important;
+}
+.site-footer .footer-social-row {
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  text-align: center !important;
+}
+@media (max-width: 700px) {
+  .site-footer .footer-bottom {
+    justify-content: center !important;
+    gap: 13px 18px !important;
+  }
+  .site-footer .footer-social-row {
+    justify-content: center !important;
+    gap: 18px !important;
+  }
+}
