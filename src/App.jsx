@@ -424,7 +424,7 @@ function ArticleBody({ blocks = [] }) {
   })
 }
 
-const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Android & iPhone', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις']
+const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Smartphones', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις']
 
 function App() {
   return window.location.pathname === '/admin' ? <Admin /> : <Site />
@@ -540,6 +540,7 @@ function Site() {
         if (!active || error || !data) return
         setPublishedArticles(data.map((article) => ({
           ...article,
+          category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(article.category) ? 'Smartphones' : article.category,
           type: article.article_type,
           read: article.reading_time,
           sourceLabel: article.source_label,
