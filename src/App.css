@@ -2973,3 +2973,13 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 @media (prefers-reduced-motion: reduce) {
   .archive-grid .tech-card-art .tech-card-image { transition: none; }
 }
+
+
+/* Browser push notification control */
+.push-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid #dedfd7;border-radius:999px;background:#fff;color:#33352e;font:700 11px inherit;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.push-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.push-toggle:hover:not(:disabled){background:#f0f1eb;border-color:#c8cabe}
+.push-toggle.is-active{background:#edf3e9;border-color:#cbd9c3;color:#42613a;cursor:default}
+.push-toggle:disabled:not(.is-active){opacity:.58;cursor:not-allowed}
+.push-feedback{position:fixed;z-index:1000;top:96px;right:22px;max-width:min(360px,calc(100vw - 32px));padding:12px 16px;border:1px solid #e1e2d9;border-radius:12px;background:#fff;color:#34362f;box-shadow:0 8px 30px #00000012;font-size:12px}
+@media(max-width:700px){.site-header{gap:8px}.push-toggle{min-height:36px;padding:0 9px;gap:5px;font-size:9px}.push-toggle svg{width:15px;height:15px}.push-toggle span{max-width:84px;line-height:1.2}.push-feedback{top:82px;right:12px}}
