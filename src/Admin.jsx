@@ -143,6 +143,8 @@ export default function Admin() {
       status,
       published_at: status === 'published' ? (editing ? (articles.find((a) => a.id === editing)?.published_at || new Date().toISOString()) : new Date().toISOString()) : null,
     }
+    const previousArticle = editing ? articles.find((a) => a.id === editing) : null
+    const shouldNotify = status === 'published' && (!previousArticle || previousArticle.status !== 'published')
     setBusy(true); setNotice('')
     const result = editing
       ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
@@ -152,7 +154,16 @@ export default function Admin() {
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
       setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', ') })
-      setNotice(status === 'published' ? 'Το άρθρο δημοσιεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
+      if (shouldNotify) {
+        const { error: notificationError } = await supabase.functions.invoke('push-notify', {
+          body: { article: { title: result.data.title, excerpt: result.data.excerpt, slug: result.data.slug } },
+        })
+        setNotice(notificationError
+          ? 'Το άρθρο δημοσιεύτηκε, αλλά η αποστολή ειδοποιήσεων απέτυχε: ' + notificationError.message
+          : 'Το άρθρο δημοσιεύτηκε και οι ειδοποιήσεις στάλθηκαν.')
+      } else {
+        setNotice(status === 'published' ? 'Το άρθρο αποθηκεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
+      }
     }
     setBusy(false)
   }
