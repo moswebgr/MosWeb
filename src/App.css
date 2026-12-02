@@ -2976,7 +2976,7 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 
 
 /* Browser push notification control */
-.push-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid #dedfd7;border-radius:999px;background:#fff;color:#33352e;font:700 11px inherit;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.push-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid #dedfd7;border-radius:999px;background:#fff;color:#33352e;font:700 11px Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .push-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .push-toggle:hover:not(:disabled){background:#f0f1eb;border-color:#c8cabe}
 .push-toggle.is-active{background:#edf3e9;border-color:#cbd9c3;color:#42613a;cursor:default}
