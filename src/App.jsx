@@ -32,7 +32,7 @@ function ShareIcon({ name }) {
 
 function ArticleShare({ article }) {
   const [copied, setCopied] = useState(false)
-  const url = `${window.location.origin}/?page=article&slug=${encodeURIComponent(article.slug)}`
+  const url = `${window.location.origin}/api/article-og?slug=${encodeURIComponent(article.slug)}`
   const shareText = article.title + ' — MOSWEB.gr'
   const encodedUrl = encodeURIComponent(url)
   const encodedText = encodeURIComponent(shareText)
