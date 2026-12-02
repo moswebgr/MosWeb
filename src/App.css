@@ -3003,3 +3003,31 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .footer-bottom a.footer-social-link:hover {
   color: #0d5ec7;
 }
+
+
+/* Social links sit beneath the footer navigation */
+.footer-social-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 14px 0 0;
+  border-top: 1px solid #e3e4db;
+}
+.footer-social-row .footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #1877f2;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-decoration: none;
+}
+.footer-social-row .footer-social-link svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.footer-social-row .footer-social-link:hover { color: #0d5ec7; }
