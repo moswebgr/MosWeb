@@ -406,6 +406,14 @@ function FrontPages() {
 const articles = []
 
 
+function ArticlePublishedDate({ article }) {
+  const date = article?.published_at || article?.created_at
+  if (!date) return null
+  return <time className="article-card-date" dateTime={date}>{new Date(date).toLocaleDateString('el-GR', {
+    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/Athens',
+  })}</time>
+}
+
 function ArticleViewCount({ count = 0 }) {
   return <span className="article-view-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>{Number(count || 0).toLocaleString('el-GR')} προβολές</span>
 }
@@ -731,7 +739,7 @@ function Site() {
               <a className="tech-home-feature" href={`/?page=article&slug=${siteArticles[0].slug}`}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
-                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
+                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticlePublishedDate article={siteArticles[0]} /><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
                   <h2>{siteArticles[0].title}</h2><p>{siteArticles[0].excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
                 </div>
               </a>
@@ -739,7 +747,7 @@ function Site() {
             {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
               {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
                 <div className="tech-home-rail-image">{article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span>{String(index + 2).padStart(2, '0')}</span>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
+                <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
               </a>)}
             </div>}
           </> : <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}
@@ -751,7 +759,7 @@ function Site() {
             <div className="tech-article-grid category-home-grid">
               {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
                 <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
+                <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
                 <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
               </a>)}
             </div>
@@ -768,7 +776,7 @@ function Site() {
           <div className="tech-article-grid archive-grid">
             {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
-              <div className="tech-card-meta"><span>{article.category}</span><ArticleViewCount count={articleViewCounts[article.id]} /></div>
+              <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
