@@ -440,6 +440,50 @@ function App() {
 
 function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [pushState, setPushState] = useState('checking')
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushMessage, setPushMessage] = useState('')
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      setPushState('unsupported')
+      return
+    }
+    let active = true
+    navigator.serviceWorker.register('/sw.js').then(async (registration) => {
+      const existing = await registration.pushManager.getSubscription()
+      if (active) setPushState(existing ? 'active' : Notification.permission === 'denied' ? 'denied' : 'off')
+    }).catch(() => { if (active) setPushState('unsupported') })
+    return () => { active = false }
+  }, [])
+
+  const enablePushNotifications = async () => {
+    if (!supabase || pushBusy) return
+    setPushBusy(true)
+    setPushMessage('')
+    try {
+      const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
+      if (permission !== 'granted') {
+        setPushState(permission === 'denied' ? 'denied' : 'off')
+        setPushMessage('Χρειάζεται να επιτρέψεις τις ειδοποιήσεις από τις ρυθμίσεις του browser.')
+        return
+      }
+      const registration = await navigator.serviceWorker.ready
+      const existing = await registration.pushManager.getSubscription()
+      const subscription = existing || await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: Uint8Array.from(atob('BKh1ggABTO7CNPurupXbt7t9s_wVz3LYghgjWEuTJvsiyhmXCt-E-96DyXmaxhN3Gd0tUDrbRwGnmrqxuI8Pfwk'.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil('BKh1ggABTO7CNPurupXbt7t9s_wVz3LYghgjWEuTJvsiyhmXCt-E-96DyXmaxhN3Gd0tUDrbRwGnmrqxuI8Pfwk'.length / 4) * 4, '=')), (c) => c.charCodeAt(0)),
+      })
+      const { error } = await supabase.functions.invoke('push-subscribe', { body: { subscription: subscription.toJSON() } })
+      if (error) throw error
+      setPushState('active')
+      setPushMessage('Οι ειδοποιήσεις νέων άρθρων ενεργοποιήθηκαν.')
+    } catch (error) {
+      setPushMessage(error?.message || 'Δεν ήταν δυνατή η ενεργοποίηση. Δοκίμασε ξανά.')
+    } finally {
+      setPushBusy(false)
+    }
+  }
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
@@ -691,6 +735,17 @@ function Site() {
           <span /><span />
         </button>
         <button
+          className={`push-toggle ${pushState === 'active' ? 'is-active' : ''}`}
+          type="button"
+          onClick={enablePushNotifications}
+          disabled={pushBusy || pushState === 'unsupported' || pushState === 'denied' || pushState === 'active'}
+          aria-label={pushState === 'active' ? 'Οι ειδοποιήσεις είναι ενεργές' : 'Ενεργοποίηση ειδοποιήσεων νέων άρθρων'}
+          title={pushState === 'active' ? 'Οι ειδοποιήσεις είναι ενεργές' : 'Ενεργοποίηση ειδοποιήσεων'}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+          <span>{pushBusy ? 'Ενεργοποίηση…' : pushState === 'active' ? 'Ειδοποιήσεις ενεργές' : pushState === 'unsupported' ? 'Μη διαθέσιμο' : pushState === 'denied' ? 'Μπλοκαρισμένες' : 'Ειδοποιήσεις'}</span>
+        </button>
+        <button
           className="search-toggle"
           type="button"
           aria-label={searchOpen ? 'Κλείσιμο αναζήτησης' : 'Άνοιγμα αναζήτησης'}
@@ -708,6 +763,7 @@ function Site() {
           <button className="search-close" type="button" aria-label="Κλείσιμο αναζήτησης" onClick={() => setSearchOpen(false)}>×</button>
         </form>}
       </header>
+      {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <CryptoTicker />
       <div
         id="fullscreen-menu"
