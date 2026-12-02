@@ -1,0 +1,13 @@
+{
+  "name": "MOSWEB — Τεχνολογία και νέα άρθρα",
+  "short_name": "MOSWEB",
+  "description": "Ελληνικό τεχνολογικό blog",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f8f5",
+  "theme_color": "#f8f8f5",
+  "icons": [
+    { "src": "/mosweb-logo.png", "sizes": "400x110", "type": "image/png", "purpose": "any" }
+  ]
+}
