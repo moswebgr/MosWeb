@@ -308,3 +308,9 @@
 .admin-security .admin-section-title > button.admin-secondary * {
   color: #fff !important;
 }
+
+
+/* Force every label, heading, table value and control text in Security to white */
+.admin-security.admin-security * {
+  color: #fff !important;
+}
