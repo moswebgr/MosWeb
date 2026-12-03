@@ -314,3 +314,22 @@
 .admin-security.admin-security * {
   color: #fff !important;
 }
+
+
+/* Security refresh button: dark surface with clearly visible white label */
+.admin-security .admin-section-title > button.admin-secondary {
+  background: #222 !important;
+  border: 1px solid #555 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+.admin-security .admin-section-title > button.admin-secondary:disabled {
+  background: #222 !important;
+  color: #fff !important;
+  opacity: .7;
+}
+.admin-security .admin-section-title > button.admin-secondary span,
+.admin-security .admin-section-title > button.admin-secondary svg {
+  color: #fff !important;
+  fill: #fff !important;
+}
