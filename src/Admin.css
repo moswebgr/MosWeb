@@ -301,3 +301,10 @@
 /* Make every text element inside the Security IP/logs panel white */
 .admin-security,
 .admin-security * { color: #fff !important; }
+
+
+/* White label and icon on the Security refresh button */
+.admin-security .admin-section-title > button.admin-secondary,
+.admin-security .admin-section-title > button.admin-secondary * {
+  color: #fff !important;
+}
