@@ -292,3 +292,7 @@
   .admin-article-list,
   .admin-security { padding-right: 10px; padding-left: 10px; }
 }
+
+
+/* Keep visitor IP addresses clearly readable in the Security table */
+.admin-security-table .admin-security-ip { color: #fff !important; }
