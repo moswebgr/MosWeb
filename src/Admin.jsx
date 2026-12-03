@@ -26,7 +26,11 @@ export default function Admin() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
-  const [activeView, setActiveView] = useState(() => new URLSearchParams(window.location.search).get('view') === 'published' ? 'published' : 'articles')
+  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security'].includes(view) ? view : 'articles' })
+  const [securityLogs, setSecurityLogs] = useState([])
+  const [securitySearch, setSecuritySearch] = useState('')
+  const [securityLoading, setSecurityLoading] = useState(false)
+  const [securityRefresh, setSecurityRefresh] = useState(0)
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return }
@@ -61,6 +65,20 @@ export default function Admin() {
     return () => { alive = false }
   }, [session])
 
+  useEffect(() => {
+    if (!authorized || activeView !== 'security' || !supabase) return
+    let alive = true
+    setSecurityLoading(true)
+    supabase.functions.invoke('log-visitor', { body: { action: 'list', limit: 500 } })
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) setNotice('Δεν ήταν δυνατή η φόρτωση των Security Logs: ' + error.message)
+        else setSecurityLogs(Array.isArray(data?.logs) ? data.logs : [])
+        setSecurityLoading(false)
+      })
+    return () => { alive = false }
+  }, [authorized, activeView, securityRefresh])
+
   const counts = useMemo(() => ({
     all: articles.length,
     published: articles.filter((a) => a.status === 'published').length,
@@ -68,6 +86,8 @@ export default function Admin() {
   }), [articles])
 
   const visibleArticles = activeView === 'published' ? articles.filter((a) => a.status === 'published') : filter === 'all' ? articles : articles.filter((a) => a.status === filter)
+  const normalizedSecuritySearch = securitySearch.trim().toLowerCase()
+  const visibleSecurityLogs = securityLogs.filter((log) => !normalizedSecuritySearch || [log.ip_address, log.page_path, log.user_agent, log.referrer].some((value) => String(value || '').toLowerCase().includes(normalizedSecuritySearch)))
   const articleWordCount = useMemo(() => form.body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length, [form.body])
   const estimatedReadingMinutes = Math.max(1, Math.ceil(articleWordCount / 200))
 
@@ -192,11 +212,11 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div><button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button></header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView !== 'security' && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
       {notice && <p className="admin-notice">{notice}</p>}
-      <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>
+      {activeView !== 'security' && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
         <form onSubmit={(e) => saveArticle(e, 'draft')} className="admin-form">
@@ -214,9 +234,21 @@ export default function Admin() {
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
-      <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">{activeView === 'published' ? 'LIVE ΣΤΟ MOSWEB' : 'ΤΟ ΠΕΡΙΕΧΟΜΕΝΟ ΣΑΣ'}</p><h2>{activeView === 'published' ? 'Δημοσιευμένα άρθρα.' : 'Όλα τα άρθρα.'}</h2></div>{activeView === 'articles' && <div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'Όλα' : v === 'published' ? 'Δημοσιευμένα' : 'Πρόχειρα'}</button>)}</div>}</div>
+      {activeView === 'security' && <section className="admin-security">
+        <div className="admin-section-title">
+          <div><p className="admin-eyebrow">VISITOR ACTIVITY</p><h2>Καταγραφές επισκεπτών.</h2><p className="admin-security-description">Οι τελευταίες 500 επισκέψεις. Τα logs διατηρούνται για 30 ημέρες.</p></div>
+          <button className="admin-secondary" onClick={() => setSecurityRefresh((value) => value + 1)} disabled={securityLoading}>{securityLoading ? 'Φόρτωση…' : '↻ Ανανέωση'}</button>
+        </div>
+        <div className="admin-security-toolbar">
+          <label htmlFor="security-search">Αναζήτηση IP ή σελίδας</label>
+          <input id="security-search" type="search" value={securitySearch} onChange={(event) => setSecuritySearch(event.target.value)} placeholder="π.χ. 192.168.1.1 ή /?page=blog" />
+          <span>{visibleSecurityLogs.length} από {securityLogs.length} εγγραφές</span>
+        </div>
+        {securityLoading ? <p className="admin-empty">Φόρτωση καταγραφών ασφαλείας…</p> : visibleSecurityLogs.length === 0 ? <p className="admin-empty">{securityLogs.length === 0 ? 'Δεν υπάρχουν ακόμη καταγραφές επισκεπτών.' : 'Δεν βρέθηκαν εγγραφές για αυτή την αναζήτηση.'}</p> : <div className="admin-table-wrap"><table className="admin-table admin-security-table"><thead><tr><th>IP ΔΙΕΥΘΥΝΣΗ</th><th>ΣΕΛΙΔΑ</th><th>ΗΜΕΡΟΜΗΝΙΑ / ΩΡΑ</th><th>ΠΡΟΓΡΑΜΜΑ ΠΕΡΙΗΓΗΣΗΣ</th><th>ΠΡΟΗΓΟΥΜΕΝΗ ΣΕΛΙΔΑ</th></tr></thead><tbody>{visibleSecurityLogs.map((log) => <tr key={log.id}><td><strong className="admin-security-ip">{log.ip_address || 'Άγνωστη IP'}</strong></td><td><code>{log.page_path || '/'}</code></td><td>{log.visited_at ? new Date(log.visited_at).toLocaleString('el-GR', { timeZone: 'Europe/Athens', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}</td><td><span className="admin-security-agent" title={log.user_agent || ''}>{log.user_agent || '—'}</span></td><td><span className="admin-security-referrer" title={log.referrer || ''}>{log.referrer || 'Άμεση επίσκεψη'}</span></td></tr>)}</tbody></table></div>}
+      </section>}
+      {activeView !== 'security' && <section className="admin-article-list"><div className="admin-section-title"><div><p className="admin-eyebrow">{activeView === 'published' ? 'LIVE ΣΤΟ MOSWEB' : 'ΤΟ ΠΕΡΙΕΧΟΜΕΝΟ ΣΑΣ'}</p><h2>{activeView === 'published' ? 'Δημοσιευμένα άρθρα.' : 'Όλα τα άρθρα.'}</h2></div>{activeView === 'articles' && <div className="admin-filters">{['all','published','draft'].map((v) => <button key={v} className={filter === v ? 'selected' : ''} onClick={() => setFilter(v)}>{v === 'all' ? 'Όλα' : v === 'published' ? 'Δημοσιευμένα' : 'Πρόχειρα'}</button>)}</div>}</div>
         {visibleArticles.length === 0 ? <p className="admin-empty">No articles here yet. Create your first story above.</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Άρθρο</th><th>Κατηγορία</th><th>Κατάσταση</th><th>Ενημερώθηκε</th><th /></tr></thead><tbody>{visibleArticles.map((article) => <tr key={article.id}><td><strong>{article.title}</strong><small>/{article.slug}</small></td><td>{article.category}</td><td><span className={`admin-status ${article.status}`}>{article.status}</span></td><td>{new Date(article.updated_at).toLocaleDateString()}</td><td className="admin-row-actions"><button onClick={() => startEdit(article)}>Επεξεργασία</button><button onClick={() => deleteArticle(article)}>Διαγραφή</button></td></tr>)}</tbody></table></div>}
-      </section>
+      </section>}
     </main>
   </div>
 }
