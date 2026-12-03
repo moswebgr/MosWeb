@@ -296,3 +296,8 @@
 
 /* Keep visitor IP addresses clearly readable in the Security table */
 .admin-security-table .admin-security-ip { color: #fff !important; }
+
+
+/* Make every text element inside the Security IP/logs panel white */
+.admin-security,
+.admin-security * { color: #fff !important; }
