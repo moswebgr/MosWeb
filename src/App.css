@@ -3218,3 +3218,9 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   .mosweb-404-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
   .mosweb-404-bottom { margin-top: 65px; font-size: 7px; letter-spacing: .1em; }
 }
+
+
+/* Rounded corners for the MOSWEB logo in the site header. */
+.site-header .brand img {
+  border-radius: 10px !important;
+}
