@@ -3132,3 +3132,89 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     gap: 18px !important;
   }
 }
+
+
+/* MOSWEB custom 404 page */
+.mosweb-404.section-wrap {
+  position: relative;
+  min-height: min(720px, 76vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  padding-top: 72px;
+  padding-bottom: 82px;
+}
+.mosweb-404-code {
+  position: absolute;
+  top: 50%;
+  right: -18px;
+  transform: translateY(-57%);
+  color: rgba(244,119,33,.075);
+  font-size: clamp(190px, 34vw, 430px);
+  line-height: .8;
+  font-weight: 900;
+  letter-spacing: -.09em;
+  pointer-events: none;
+  user-select: none;
+}
+.mosweb-404 .section-label,
+.mosweb-404 h1,
+.mosweb-404 p,
+.mosweb-404-actions,
+.mosweb-404-bottom { position: relative; z-index: 1; }
+.mosweb-404 h1 {
+  max-width: 780px;
+  margin: 28px 0 20px;
+  font-size: clamp(42px, 7vw, 82px);
+  line-height: 1.02;
+  letter-spacing: -.06em;
+  font-weight: 800;
+}
+.mosweb-404 h1 span { color: var(--mw-accent, #f47721); }
+.mosweb-404 > p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--mw-muted, #777);
+  font-size: clamp(16px, 1.7vw, 19px);
+  line-height: 1.8;
+}
+.mosweb-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 34px;
+}
+.mosweb-404-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mosweb-404-secondary:hover { color: var(--mw-accent, #f47721); }
+.mosweb-404-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  margin-top: 90px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128,128,128,.25);
+  color: var(--mw-muted, #888);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+@media (max-width: 700px) {
+  .mosweb-404.section-wrap { min-height: 64vh; padding-top: 55px; padding-bottom: 55px; }
+  .mosweb-404-code { right: -10px; top: 42%; font-size: 58vw; }
+  .mosweb-404 h1 { font-size: clamp(40px, 11vw, 62px); }
+  .mosweb-404 > p { font-size: 15px; }
+  .mosweb-404-actions { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .mosweb-404-bottom { margin-top: 65px; font-size: 7px; letter-spacing: .1em; }
+}
