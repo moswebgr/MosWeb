@@ -501,6 +501,9 @@ function Site() {
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
   const currentSearch = params.get('search') || ''
+  const isKnownPage = ['home', 'blog', 'article', 'topics', 'privacy', 'about'].includes(currentPage)
+  const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
+  const isNotFound = !isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle)
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
   const filteredArticles = siteArticles.filter((article) => {
     const matchesCategory = !selectedCategory || article.category === selectedCategory
@@ -616,14 +619,18 @@ function Site() {
       topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.',
       about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.',
     }
-    const title = selectedArticle
-      ? `${selectedArticle.title} | MOSWEB`
-      : currentPage === 'blog' && selectedCategory
-        ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
-        : currentPage === 'about'
-        ? pageTitles.about
-        : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
-    const description = selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
+    const title = isNotFound
+      ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
+      : selectedArticle
+        ? `${selectedArticle.title} | MOSWEB`
+        : currentPage === 'blog' && selectedCategory
+          ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
+          : currentPage === 'about'
+            ? pageTitles.about
+            : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
+    const description = isNotFound
+      ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
+      : selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
       ? `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`
       : currentPage === 'blog' && selectedCategory
@@ -648,15 +655,16 @@ function Site() {
     setMeta('meta[property="og:url"]', 'content', canonicalUrl)
     setMeta('meta[name="twitter:title"]', 'content', title)
     setMeta('meta[name="twitter:description"]', 'content', description)
-    setMeta('meta[name="robots"]', 'content', currentSearch ? 'noindex,follow' : 'index,follow,max-image-preview:large')
+    setMeta('meta[name="robots"]', 'content', isNotFound || currentSearch ? 'noindex,follow' : 'index,follow,max-image-preview:large')
     let canonical = document.head.querySelector('link[rel="canonical"]')
     if (!canonical) {
       canonical = document.createElement('link')
       canonical.rel = 'canonical'
       document.head.appendChild(canonical)
     }
-    canonical.href = currentSearch ? `${baseUrl}?page=blog` : canonicalUrl
-    const structuredData = selectedArticle ? {
+    if (isNotFound) canonical.remove()
+    else canonical.href = currentSearch ? `${baseUrl}?page=blog` : canonicalUrl
+    const structuredData = isNotFound ? null : selectedArticle ? {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: selectedArticle.title,
@@ -684,8 +692,9 @@ function Site() {
       schema.type = 'application/ld+json'
       document.head.appendChild(schema)
     }
-    schema.textContent = JSON.stringify(structuredData)
-  }, [currentPage, currentSlug, selectedArticle, selectedCategory, currentSearch])
+    if (structuredData) schema.textContent = JSON.stringify(structuredData)
+    else schema.remove()
+  }, [currentPage, currentSlug, selectedArticle, selectedCategory, currentSearch, isNotFound])
 
   useEffect(() => {
     const updateProgress = () => {
@@ -789,7 +798,17 @@ function Site() {
       </div>
 
       <main id="top">
-
+        {isNotFound ? <section className="mosweb-404 section-wrap" aria-labelledby="not-found-title">
+          <div className="mosweb-404-code" aria-hidden="true">404</div>
+          <div className="section-label"><span>MOSWEB</span> / ΣΦΑΛΜΑ 404</div>
+          <h1 id="not-found-title">Ωχ! Χαθήκαμε <span>στο διαδίκτυο.</span></h1>
+          <p>Η σελίδα που αναζητάτε δεν υπάρχει ή μπορεί να έχει μετακινηθεί. Μην ανησυχείτε — υπάρχει ακόμη πολύς κόσμος τεχνολογίας για να εξερευνήσετε.</p>
+          <div className="mosweb-404-actions">
+            <a className="button button-dark" href="/">Επιστροφή στην αρχική <Arrow /></a>
+            <a className="mosweb-404-secondary" href="/?page=blog">Εξερεύνηση άρθρων <Arrow /></a>
+          </div>
+          <div className="mosweb-404-bottom"><span>PAGE NOT FOUND</span><span>KEEP EXPLORING / MOSWEB</span></div>
+        </section> : <>
         {currentPage === 'home' && <section className="tech-home section-wrap">
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
@@ -876,6 +895,7 @@ function Site() {
           <a className="text-link" href="mailto:moswebgr@gmail.com">Επικοινωνήστε μαζί μας <Arrow /></a>
         </section>}
 
+        </>}
       </main>
 
       <footer className="site-footer">
