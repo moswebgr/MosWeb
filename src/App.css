@@ -3224,3 +3224,11 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .site-header .brand img {
   border-radius: 10px !important;
 }
+
+
+/* Matching black rounded borders for the header and footer logos. */
+.site-header .brand img,
+.site-footer .footer-brand img {
+  border: 1px solid #000 !important;
+  border-radius: 10px !important;
+}
