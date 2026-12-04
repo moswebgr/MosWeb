@@ -608,18 +608,20 @@ function Site() {
       home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
       blog: 'Άρθρα τεχνολογίας και πρακτικοί οδηγοί',
       topics: 'Κατηγορίες τεχνολογίας',
-      about: 'Σχετικά με το MOSWEB',
+      about: 'Σχετικά με το MOSWEB | Τεχνολογία με απλά βήματα',
     }
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
       blog: 'Διαβάστε άρθρα, πρακτικούς οδηγούς και αναλύσεις τεχνολογίας για υπολογιστές, λειτουργικά συστήματα, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
       topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.',
-      about: 'Γνωρίστε το MOSWEB, ένα ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις.',
+      about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.',
     }
     const title = selectedArticle
       ? `${selectedArticle.title} | MOSWEB`
       : currentPage === 'blog' && selectedCategory
         ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
+        : currentPage === 'about'
+        ? pageTitles.about
         : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
     const description = selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
