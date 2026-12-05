@@ -4,3 +4,6 @@ Disallow: /admin
 
 Sitemap: https://www.mosweb.gr/sitemap.xml
 Sitemap: https://www.mosweb.gr/news-sitemap.xml
+
+# RSS feed
+Sitemap: https://www.mosweb.gr/rss.xml
