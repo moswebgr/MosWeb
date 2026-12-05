@@ -72,14 +72,14 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:image', socialImage);
     const structuredData = {
       '@context': 'https://schema.org',
-      '@type': 'NewsArticle',
+      '@type': 'BlogPosting',
       headline: title,
       description,
       image: socialImage ? [socialImage] : undefined,
       datePublished: article.published_at || undefined,
       dateModified: article.updated_at || article.published_at || undefined,
       mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
-      author: { '@type': 'Organization', name: 'MOSWEB' },
+      author: { '@type': 'Person', name: 'Vasilis Moskofidis' },
       publisher: {
         '@type': 'Organization',
         name: 'MOSWEB',
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
       articleSection: article.category || undefined,
       keywords: [...new Set([article.focus_keyword, ...(Array.isArray(article.secondary_keywords) ? article.secondary_keywords : []), ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ') || undefined,
     };
-    const structuredDataTag = '<script type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g, '\\u003c') + '</script>';
+    const structuredDataTag = '<script id="mosweb-page-schema" type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g, '\\u003c') + '</script>';
     html = html.replace('</head>', '  ' + structuredDataTag + '\n  </head>');
     html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />');
 
