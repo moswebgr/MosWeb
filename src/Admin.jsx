@@ -160,6 +160,7 @@ export default function Admin() {
     event?.preventDefault()
     if (!supabase) return
     if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => (block.content || block.url || '').trim())) { setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.'); return }
+    if (status === 'published' && !form.cover_image_url?.trim()) { setNotice('Για να δημοσιευτεί το άρθρο, πρέπει πρώτα να ανεβάσετε κεντρική εικόνα. Θα εμφανίζεται αυτόματα ως εξώφυλλο στις κοινοποιήσεις.'); return }
     const payload = {
       title: form.title.trim(),
       slug: (form.slug.trim() || slugify(form.title)).toLowerCase(),
@@ -257,13 +258,13 @@ export default function Admin() {
             <label className="wide">Canonical URL<input type="url" value={form.canonical_url || ''} onChange={(e) => setForm({ ...form, canonical_url: e.target.value })} placeholder="Αυτόματο URL άρθρου αν μείνει κενό" /></label>
             <label>OG title<input value={form.og_title || ''} onChange={(e) => setForm({ ...form, og_title: e.target.value })} placeholder="Τίτλος για Facebook / X" /></label>
             <label className="wide">OG description<textarea rows="2" value={form.og_description || ''} onChange={(e) => setForm({ ...form, og_description: e.target.value })} placeholder="Περιγραφή για κοινοποιήσεις" /></label>
-            <label className="wide">OG image URL<input type="url" value={form.og_image || ''} onChange={(e) => setForm({ ...form, og_image: e.target.value })} placeholder="Χρήση της κεντρικής εικόνας αν μείνει κενό" /></label>
+            <label className="wide">OG image URL<input type="url" value={form.og_image || ''} onChange={(e) => setForm({ ...form, og_image: e.target.value })} placeholder="Αυτόματα χρησιμοποιείται η κεντρική εικόνα αν μείνει κενό" /><small>Αν δεν ορίσετε ξεχωριστή εικόνα, το MOSWEB χρησιμοποιεί αυτόματα το εξώφυλλο.</small></label>
             <label>Robots<select value={form.robots || 'index,follow'} onChange={(e) => setForm({ ...form, robots: e.target.value })}><option value="index,follow">index,follow</option><option value="noindex,follow">noindex,follow</option></select></label>
           </div>
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
-          <label className="wide">Κεντρική εικόνα<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
+          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
