@@ -6,7 +6,9 @@ import './Admin.css'
 const emptyArticle = {
   title: '', slug: '', excerpt: '', category: 'Λειτουργικά Συστήματα',
   article_type: 'GUIDE', reading_time: '5 MIN READ', body: [],
-  source: '', source_label: '', tags: '', cover_image_url: '',\n  seo_title: '', meta_description: '', focus_keyword: '', secondary_keywords: '',\n  canonical_url: '', og_title: '', og_description: '', og_image: '', robots: 'index,follow', status: 'draft',
+  source: '', source_label: '', tags: '', cover_image_url: '',
+  seo_title: '', meta_description: '', focus_keyword: '', secondary_keywords: '',
+  canonical_url: '', og_title: '', og_description: '', og_image: '', robots: 'index,follow', status: 'draft',
 }
 
 const slugify = (value) => value.toLowerCase().trim()
@@ -170,6 +172,15 @@ export default function Admin() {
       source_label: form.source_label.trim() || null,
       tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
       cover_image_url: form.cover_image_url || null,
+      seo_title: form.seo_title.trim() || form.title.trim(),
+      meta_description: form.meta_description.trim() || form.excerpt.trim(),
+      focus_keyword: form.focus_keyword.trim() || (form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)[0] || null),
+      secondary_keywords: form.secondary_keywords.split(',').map((tag) => tag.trim()).filter(Boolean),
+      canonical_url: form.canonical_url.trim() || ('https://www.mosweb.gr/?page=article&slug=' + (form.slug.trim() || slugify(form.title)).toLowerCase()),
+      og_title: form.og_title.trim() || form.seo_title.trim() || form.title.trim(),
+      og_description: form.og_description.trim() || form.meta_description.trim() || form.excerpt.trim(),
+      og_image: form.og_image.trim() || form.cover_image_url || null,
+      robots: form.robots || 'index,follow',
       status,
       published_at: status === 'published' ? (editing ? (articles.find((a) => a.id === editing)?.published_at || new Date().toISOString()) : new Date().toISOString()) : null,
     }
