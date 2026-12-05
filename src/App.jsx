@@ -641,7 +641,7 @@ function Site() {
     const title = isNotFound
       ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
       : selectedArticle
-        ? `${selectedArticle.title} | MOSWEB`
+        ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
         : currentPage === 'blog' && selectedCategory
           ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
           : currentPage === 'about'
@@ -649,9 +649,9 @@ function Site() {
             : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
     const description = isNotFound
       ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
-      : selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
+      : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
-      ? `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`
+      ? (selectedArticle.canonical_url || `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`)
       : currentPage === 'blog' && selectedCategory
         ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
         : currentPage === 'blog' || currentPage === 'topics' || currentPage === 'about'
@@ -669,12 +669,19 @@ function Site() {
     }
     document.title = title
     setMeta('meta[name="description"]', 'content', description)
-    setMeta('meta[property="og:title"]', 'content', title)
-    setMeta('meta[property="og:description"]', 'content', description)
+    setMeta('meta[property="og:title"]', 'content', selectedArticle?.og_title || title)
+    setMeta('meta[property="og:description"]', 'content', selectedArticle?.og_description || description)
     setMeta('meta[property="og:url"]', 'content', canonicalUrl)
-    setMeta('meta[name="twitter:title"]', 'content', title)
-    setMeta('meta[name="twitter:description"]', 'content', description)
-    setMeta('meta[name="robots"]', 'content', isNotFound || currentSearch ? 'noindex,follow' : 'index,follow,max-image-preview:large')
+    if (selectedArticle?.og_image || selectedArticle?.cover_image_url) {
+      setMeta('meta[property="og:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
+      setMeta('meta[name="twitter:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
+    }
+    setMeta('meta[name="twitter:title"]', 'content', selectedArticle?.og_title || title)
+    setMeta('meta[name="twitter:description"]', 'content', selectedArticle?.og_description || description)
+    if (selectedArticle?.focus_keyword || selectedArticle?.secondary_keywords?.length) {
+      setMeta('meta[name="keywords"]', 'content', [selectedArticle.focus_keyword, ...(selectedArticle.secondary_keywords || [])].filter(Boolean).join(', '))
+    }
+    setMeta('meta[name="robots"]', 'content', isNotFound || currentSearch ? 'noindex,follow' : (selectedArticle?.robots || 'index,follow,max-image-preview:large'))
     let canonical = document.head.querySelector('link[rel="canonical"]')
     if (!canonical) {
       canonical = document.createElement('link')
@@ -686,13 +693,13 @@ function Site() {
     const structuredData = isNotFound ? null : selectedArticle ? {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
-      headline: selectedArticle.title,
-      description: selectedArticle.excerpt,
+      headline: selectedArticle.seo_title || selectedArticle.title,
+      description: selectedArticle.meta_description || selectedArticle.excerpt,
       articleSection: selectedArticle.category,
       author: { '@type': 'Person', name: 'Vasilis Moskofidis' },
       publisher: { '@type': 'Organization', name: siteName, url: baseUrl },
-      mainEntityOfPage: canonicalUrl,
-      ...(selectedArticle.cover_image_url ? { image: selectedArticle.cover_image_url } : {}),
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+      ...((selectedArticle.og_image || selectedArticle.cover_image_url) ? { image: selectedArticle.og_image || selectedArticle.cover_image_url } : {}),
       ...(selectedArticle.published_at ? { datePublished: selectedArticle.published_at } : {}),
       ...(selectedArticle.updated_at ? { dateModified: selectedArticle.updated_at } : {}),
     } : {

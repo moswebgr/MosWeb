@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'title,excerpt,slug,cover_image_url,published_at,updated_at,category,tags',
+      select: 'title,excerpt,slug,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,canonical_url,og_title,og_description,og_image,robots',
       slug: 'eq.' + slug,
       status: 'eq.published',
       limit: '1',
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     const article = articles && articles[0];
     if (!article) return res.status(404).send('Article not found');
 
-    const pageUrl = 'https://www.mosweb.gr/?page=article&slug=' + encodeURIComponent(article.slug);
+    const fallbackUrl = 'https://www.mosweb.gr/?page=article&slug=' + encodeURIComponent(article.slug);\n    const pageUrl = article.canonical_url || fallbackUrl;
     const imageUrl = typeof article.cover_image_url === 'string'
       && /^https:\/\//i.test(article.cover_image_url)
       ? article.cover_image_url
@@ -59,23 +59,23 @@ export default async function handler(req, res) {
     html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(title) + '</title>');
     html = setMeta(html, 'name', 'description', description);
     html = setMeta(html, 'property', 'og:type', 'article');
-    html = setMeta(html, 'property', 'og:title', title);
-    html = setMeta(html, 'property', 'og:description', description);
+    html = setMeta(html, 'property', 'og:title', socialTitle);
+    html = setMeta(html, 'property', 'og:description', socialDescription);
     html = setMeta(html, 'property', 'og:url', pageUrl);
-    html = setMeta(html, 'property', 'og:image', imageUrl);
-    html = setMeta(html, 'property', 'og:image:secure_url', imageUrl);
+    html = setMeta(html, 'property', 'og:image', socialImage);
+    html = setMeta(html, 'property', 'og:image:secure_url', socialImage);
     html = setMeta(html, 'property', 'og:image:alt', article.title);
     html = setMeta(html, 'property', 'og:site_name', 'MOSWEB.gr');
     html = setMeta(html, 'name', 'twitter:card', 'summary_large_image');
-    html = setMeta(html, 'name', 'twitter:title', title);
-    html = setMeta(html, 'name', 'twitter:description', description);
-    html = setMeta(html, 'name', 'twitter:image', imageUrl);
+    html = setMeta(html, 'name', 'twitter:title', socialTitle);
+    html = setMeta(html, 'name', 'twitter:description', socialDescription);
+    html = setMeta(html, 'name', 'twitter:image', socialImage);
     const structuredData = {
       '@context': 'https://schema.org',
       '@type': 'NewsArticle',
-      headline: article.title,
+      headline: title,
       description,
-      image: imageUrl ? [imageUrl] : undefined,
+      image: socialImage ? [socialImage] : undefined,
       datePublished: article.published_at || undefined,
       dateModified: article.updated_at || article.published_at || undefined,
       mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
@@ -86,11 +86,10 @@ export default async function handler(req, res) {
         logo: { '@type': 'ImageObject', url: 'https://www.mosweb.gr/mosweb-logo.png' },
       },
       articleSection: article.category || undefined,
-      keywords: Array.isArray(article.tags) ? article.tags.join(', ') : undefined,
+      keywords: [...new Set([article.focus_keyword, ...(Array.isArray(article.secondary_keywords) ? article.secondary_keywords : []), ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ') || undefined,
     };
     const structuredDataTag = '<script type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g, '\\u003c') + '</script>';
     html = html.replace('</head>', '  ' + structuredDataTag + '\n  </head>');
-    html = html.replace('</body>', '  <script>window.location.replace(' + JSON.stringify(pageUrl).replace(/</g, '\\u003c') + ');</script>\n  </body>');
     html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
