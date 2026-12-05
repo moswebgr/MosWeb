@@ -843,7 +843,7 @@ function Site() {
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
             <div className="tech-home-lead">
-              <a className="tech-home-feature" href={`/?page=article&slug=${siteArticles[0].slug}`}>
+              <a className="tech-home-feature" href={`/share/${encodeURIComponent(siteArticles[0].slug)}`}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
                   <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticlePublishedDate article={siteArticles[0]} /><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
@@ -852,7 +852,7 @@ function Site() {
               </a>
             </div>
             {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
-              {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+              {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
                 <div className="tech-home-rail-image">{article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span>{String(index + 2).padStart(2, '0')}</span>}</div>
                 <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
               </a>)}
@@ -864,7 +864,7 @@ function Site() {
               <a href={`/?page=blog&category=${encodeURIComponent(section.category)}`}>ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a>
             </div>
             <div className="tech-article-grid category-home-grid">
-              {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+              {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
                 <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
                 <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
                 <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
@@ -881,7 +881,7 @@ function Site() {
           <div className="tech-page-heading"><h1>{currentSearch ? `Αναζήτηση: ${currentSearch}` : selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Οδηγοί, συμβουλές και αναλύσεις τεχνολογίας από το MosWeb.</p></div>
           <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">Όλες οι κατηγορίες</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
-            {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/?page=article&slug=${article.slug}`} key={article.slug}>
+            {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
               <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
