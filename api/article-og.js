@@ -34,7 +34,10 @@ export default async function handler(req, res) {
     const article = Array.isArray(articles) ? articles[0] : null;
     if (!article) return res.status(404).send('Article not found');
 
-    const pageUrl = article.canonical_url || ('https://www.mosweb.gr/?page=article&slug=' + encodeURIComponent(article.slug));
+    // Social crawlers must keep the clean share URL as og:url. The legacy query URL
+    // currently serves the SPA shell to crawlers, so pointing og:url there breaks previews.
+    const pageUrl = 'https://www.mosweb.gr/share/' + encodeURIComponent(article.slug);
+    const canonicalUrl = article.canonical_url || ('https://www.mosweb.gr/?page=article&slug=' + encodeURIComponent(article.slug));
     const title = article.seo_title || article.title;
     const description = article.meta_description || article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.gr.';
     const socialTitle = article.og_title || title;
