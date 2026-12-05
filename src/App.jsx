@@ -671,7 +671,7 @@ function Site() {
     setMeta('meta[name="description"]', 'content', description)
     setMeta('meta[property="og:title"]', 'content', selectedArticle?.og_title || title)
     setMeta('meta[property="og:description"]', 'content', selectedArticle?.og_description || description)
-    setMeta('meta[property="og:url"]', 'content', canonicalUrl)
+    setMeta('meta[property="og:url"]', 'content', sharePathMatch && selectedArticle ? `${baseUrl}/share/${encodeURIComponent(selectedArticle.slug)}` : canonicalUrl)
     if (selectedArticle?.og_image || selectedArticle?.cover_image_url) {
       setMeta('meta[property="og:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
       setMeta('meta[name="twitter:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
