@@ -58,6 +58,9 @@ export default async function handler(req, res) {
 
     html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(title) + '</title>');
     html = setMeta(html, 'name', 'description', description);
+    html = setMeta(html, 'name', 'robots', article.robots || 'index,follow');
+    const keywordMeta = [...new Set([article.focus_keyword, ...(Array.isArray(article.secondary_keywords) ? article.secondary_keywords : [])].filter(Boolean))].join(', ');
+    if (keywordMeta) html = setMeta(html, 'name', 'keywords', keywordMeta);
     html = setMeta(html, 'property', 'og:type', 'article');
     html = setMeta(html, 'property', 'og:title', socialTitle);
     html = setMeta(html, 'property', 'og:description', socialDescription);
