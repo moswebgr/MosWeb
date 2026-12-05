@@ -487,6 +487,8 @@ function Site() {
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
+  const [articlesLoading, setArticlesLoading] = useState(Boolean(supabase))
+  const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articleViews, setArticleViews] = useState(null)
   const [articleViewCounts, setArticleViewCounts] = useState({})
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
@@ -503,7 +505,7 @@ function Site() {
   const currentSearch = params.get('search') || ''
   const isKnownPage = ['home', 'blog', 'article', 'topics', 'privacy', 'about'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
-  const isNotFound = !isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle)
+  const isNotFound = !articlesLoading && !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
   const filteredArticles = siteArticles.filter((article) => {
     const matchesCategory = !selectedCategory || article.category === selectedCategory
@@ -588,11 +590,20 @@ function Site() {
   }, [])
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase) {
+      setArticlesLoading(false)
+      return
+    }
     let active = true
     supabase.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false })
       .then(({ data, error }) => {
-        if (!active || error || !data) return
+        if (!active) return
+        if (error || !data) {
+          console.error('MOSWEB article sync failed:', error)
+          setArticlesLoadError(true)
+          setArticlesLoading(false)
+          return
+        }
         setPublishedArticles(data.map((article) => ({
           ...article,
           category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(article.category) ? 'Smartphones' : article.category,
@@ -600,6 +611,14 @@ function Site() {
           read: article.reading_time,
           sourceLabel: article.source_label,
         })))
+        setArticlesLoadError(false)
+        setArticlesLoading(false)
+      })
+      .catch((error) => {
+        if (!active) return
+        console.error('MOSWEB article sync failed:', error)
+        setArticlesLoadError(true)
+        setArticlesLoading(false)
       })
     return () => { active = false }
   }, [])
@@ -798,7 +817,7 @@ function Site() {
       </div>
 
       <main id="top">
-        {isNotFound ? <section className="mosweb-404 section-wrap" aria-labelledby="not-found-title">
+        {articlesLoading ? <section className="mosweb-404 section-wrap" aria-live="polite"><div className="section-label"><span>MOSWEB</span> / ΣΥΓΧΡΟΝΙΣΜΟΣ</div><h1>Φορτώνουμε τα άρθρα…</h1><p>Γίνεται σύνδεση με τη βάση περιεχομένου. Η σελίδα θα εμφανιστεί μόλις ολοκληρωθεί ο έλεγχος.</p></section> : articlesLoadError ? <section className="mosweb-404 section-wrap" role="alert"><div className="section-label"><span>MOSWEB</span> / ΠΡΟΣΩΡΙΝΟ ΠΡΟΒΛΗΜΑ</div><h1>Δεν ήταν δυνατή η φόρτωση των άρθρων.</h1><p>Η σύνδεση με τη βάση περιεχομένου απέτυχε προσωρινά. Δεν πρόκειται να εμφανίσουμε λανθασμένα τη σελίδα ως 404.</p><div className="mosweb-404-actions"><a className="button button-dark" href={window.location.href}>Δοκιμάστε ξανά <Arrow /></a><a className="mosweb-404-secondary" href="/">Επιστροφή στην αρχική <Arrow /></a></div></section> : isNotFound ? <section className="mosweb-404 section-wrap" aria-labelledby="not-found-title">
           <div className="mosweb-404-code" aria-hidden="true">404</div>
           <div className="section-label"><span>MOSWEB</span> / ΣΦΑΛΜΑ 404</div>
           <h1 id="not-found-title">Ωχ! Χαθήκαμε <span>στο διαδίκτυο.</span></h1>
