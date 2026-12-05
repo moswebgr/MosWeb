@@ -6,7 +6,7 @@ import './Admin.css'
 const emptyArticle = {
   title: '', slug: '', excerpt: '', category: 'Λειτουργικά Συστήματα',
   article_type: 'GUIDE', reading_time: '5 MIN READ', body: [],
-  source: '', source_label: '', tags: '', cover_image_url: '', status: 'draft',
+  source: '', source_label: '', tags: '', cover_image_url: '',\n  seo_title: '', meta_description: '', focus_keyword: '', secondary_keywords: '',\n  canonical_url: '', og_title: '', og_description: '', og_image: '', robots: 'index,follow', status: 'draft',
 }
 
 const slugify = (value) => value.toLowerCase().trim()
@@ -117,7 +117,7 @@ export default function Admin() {
     setActiveView('articles')
     window.history.replaceState({}, '', '/admin')
     setEditing(article.id)
-    setForm({ ...article, body: Array.isArray(article.body) ? article.body.map((block) => typeof block === 'string' ? { id: crypto.randomUUID(), type: 'paragraph', content: block } : { id: crypto.randomUUID(), ...block }) : article.body ? [{ id: crypto.randomUUID(), type: 'paragraph', content: String(article.body) }] : [], tags: (article.tags || []).join(', ') })
+    setForm({ ...article, body: Array.isArray(article.body) ? article.body.map((block) => typeof block === 'string' ? { id: crypto.randomUUID(), type: 'paragraph', content: block } : { id: crypto.randomUUID(), ...block }) : article.body ? [{ id: crypto.randomUUID(), type: 'paragraph', content: String(article.body) }] : [], tags: (article.tags || []).join(', '), secondary_keywords: (article.secondary_keywords || []).join(', ') })
     setNotice('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -183,7 +183,7 @@ export default function Admin() {
     else {
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
-      setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', ') })
+      setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', '), secondary_keywords: (result.data.secondary_keywords || []).join(', ') })
       if (shouldNotify) {
         const { error: notificationError } = await supabase.functions.invoke('push-notify', {
           body: { article: { title: result.data.title, excerpt: result.data.excerpt, slug: result.data.slug } },
@@ -237,6 +237,18 @@ export default function Admin() {
           <label>Τύπος άρθρου<select value={form.article_type} onChange={(e) => setForm({ ...form, article_type: e.target.value })}>{[['GUIDE','Οδηγός'],['HOW-TO','Βήμα προς βήμα'],['EXPLAINER','Επεξήγηση'],['DEEP DIVE','Αναλυτικό άρθρο'],['CHECKLIST','Λίστα ελέγχου'],['NEWS','Ειδήσεις'],['REVIEW','Παρουσίαση'],['TROUBLESHOOTING','Επίλυση προβλημάτων']].map(([v,label]) => <option key={v} value={v}>{label}</option>)}</select></label>
           <label>Χρόνος ανάγνωσης<input value={form.reading_time} onChange={(e) => setForm({ ...form, reading_time: e.target.value })} /></label>
           <label>Ετικέτες<input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="windows, deployment, tips" /></label>
+          <div className="wide admin-seo-fields">
+            <div className="mw-editor-heading"><label>SEO ΡΥΘΜΙΣΕΙΣ</label><span>Μεταδεδομένα Google και κοινοποιήσεων</span></div>
+            <label>SEO τίτλος<input value={form.seo_title || ''} onChange={(e) => setForm({ ...form, seo_title: e.target.value })} placeholder="Αφήστε κενό για χρήση του τίτλου άρθρου" /></label>
+            <label className="wide">Meta description<textarea rows="2" maxLength={320} value={form.meta_description || ''} onChange={(e) => setForm({ ...form, meta_description: e.target.value })} placeholder="Περιγραφή αποτελέσματος αναζήτησης (ιδανικά περίπου 150–160 χαρακτήρες)" /></label>
+            <label>Focus keyword<input value={form.focus_keyword || ''} onChange={(e) => setForm({ ...form, focus_keyword: e.target.value })} placeholder="Κεντρική λέξη-κλειδί" /></label>
+            <label>Secondary keywords<input value={form.secondary_keywords || ''} onChange={(e) => setForm({ ...form, secondary_keywords: e.target.value })} placeholder="λέξη 1, λέξη 2, λέξη 3" /></label>
+            <label className="wide">Canonical URL<input type="url" value={form.canonical_url || ''} onChange={(e) => setForm({ ...form, canonical_url: e.target.value })} placeholder="Αυτόματο URL άρθρου αν μείνει κενό" /></label>
+            <label>OG title<input value={form.og_title || ''} onChange={(e) => setForm({ ...form, og_title: e.target.value })} placeholder="Τίτλος για Facebook / X" /></label>
+            <label className="wide">OG description<textarea rows="2" value={form.og_description || ''} onChange={(e) => setForm({ ...form, og_description: e.target.value })} placeholder="Περιγραφή για κοινοποιήσεις" /></label>
+            <label className="wide">OG image URL<input type="url" value={form.og_image || ''} onChange={(e) => setForm({ ...form, og_image: e.target.value })} placeholder="Χρήση της κεντρικής εικόνας αν μείνει κενό" /></label>
+            <label>Robots<select value={form.robots || 'index,follow'} onChange={(e) => setForm({ ...form, robots: e.target.value })}><option value="index,follow">index,follow</option><option value="noindex,follow">noindex,follow</option></select></label>
+          </div>
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
