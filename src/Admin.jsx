@@ -189,7 +189,7 @@ export default function Admin() {
       canonical_url: form.canonical_url.trim() || ('https://www.mosweb.gr/?page=article&slug=' + (form.slug.trim() || slugify(form.title)).toLowerCase()),
       og_title: form.og_title.trim() || form.seo_title.trim() || form.title.trim(),
       og_description: form.og_description.trim() || form.meta_description.trim() || form.excerpt.trim(),
-      og_image: form.og_image.trim() || form.cover_image_url || null,
+      og_image: (form.og_image || '').trim() || form.cover_image_url || null,
       robots: form.robots || 'index,follow',
       status,
       published_at: status === 'published' ? (editing ? (articles.find((a) => a.id === editing)?.published_at || new Date().toISOString()) : new Date().toISOString()) : null,
