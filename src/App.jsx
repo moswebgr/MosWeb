@@ -46,8 +46,7 @@ function ArticleShare({ article }) {
     { name: 'Pinterest', href: 'https://pinterest.com/pin/create/button/?url=' + encodedUrl + '&description=' + encodedText },
     { name: 'Threads', href: 'https://www.threads.net/intent/post?text=' + encodeURIComponent(shareText + ' ' + url) },
     { name: 'Bluesky', href: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(shareText + ' ' + url) },
-    { name: 'E-mail', href: 'mailto:?subject=' + encodedText + '&body=' + encodeURIComponent(shareText + '
-' + url) },
+    { name: 'E-mail', href: 'mailto:?subject=' + encodedText + '&body=' + encodeURIComponent(shareText + '\n' + url) },
   ]
   const copyLink = async () => {
     try {
