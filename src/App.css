@@ -2155,6 +2155,27 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 }
 
 
+/* MOSWEB latest articles news ticker */
+.news-ticker{width:100%;min-height:54px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;padding:0 clamp(18px,5.5vw,80px);color:#242520;background:#f5f5f1;border-bottom:1px solid #e4e4dc;overflow:hidden}
+.news-ticker-heading{display:flex;align-items:center;gap:9px;white-space:nowrap;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.news-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#ef6a45;box-shadow:0 0 0 4px #ef6a4520;animation:news-pulse 1.8s ease-in-out infinite}
+.news-ticker-label{color:#85877f;border-left:1px solid #d5d5cd;padding-left:9px;font-size:9px}
+.news-ticker-window{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.news-ticker-track{width:max-content;display:flex;align-items:center;animation:news-marquee 58s linear infinite}
+.news-ticker-window:hover .news-ticker-track{animation-play-state:paused}
+.news-ticker-item{min-height:54px;display:flex;align-items:center;gap:10px;padding:0 22px;border-right:1px solid #deded6;color:#252620;text-decoration:none;white-space:nowrap}
+.news-ticker-item:hover strong{color:#e66c3d}
+.news-ticker-category{color:#e66c3d;font:9px 'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
+.news-ticker-item strong{max-width:min(52vw,540px);overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;transition:color .2s ease}
+.news-ticker-arrow{color:#9a9b91;font-size:12px}
+.news-ticker-all{color:#66675e;white-space:nowrap;text-decoration:none;font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.news-ticker-all:hover{color:#e66c3d}
+.news-ticker-message{color:#77786f;font:10px 'DM Mono',monospace}
+@keyframes news-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes news-pulse{50%{opacity:.45;box-shadow:0 0 0 7px #ef6a4510}}
+@media(max-width:700px){.news-ticker{min-height:48px;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:0 12px}.news-ticker-heading{gap:7px;font-size:9px}.news-ticker-label,.news-ticker-all{display:none}.news-ticker-item{min-height:48px;gap:8px;padding:0 14px}.news-ticker-category{font-size:8px}.news-ticker-item strong{max-width:68vw;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.news-live-dot,.news-ticker-track{animation:none}}
+
 /* MOSWEB live crypto market ticker */
 .crypto-ticker {
   width: 100%;
