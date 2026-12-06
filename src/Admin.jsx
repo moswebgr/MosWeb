@@ -129,16 +129,19 @@ export default function Admin() {
     if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return }
     if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return }
     setBusy(true)
-    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
-    const path = `${crypto.randomUUID()}-${safeName}`
-    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '3600', upsert: false })
-    if (error) setNotice(error.message)
-    else {
+    try {
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
+      const path = `${crypto.randomUUID()}-${safeName}`
+      const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '3600', upsert: false })
+      if (error) throw error
       const { data } = supabase.storage.from('article-images').getPublicUrl(path)
       setForm((current) => ({ ...current, cover_image_url: data.publicUrl }))
       setNotice('Η εικόνα ανέβηκε επιτυχώς.')
+    } catch (error) {
+      setNotice('Αποτυχία ανεβάσματος εξωφύλλου: ' + (error?.message || 'Άγνωστο σφάλμα'))
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   const uploadInlineImage = async (file) => {
@@ -158,17 +161,23 @@ export default function Admin() {
 
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
-    if (!supabase) return
-    if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => (block.content || block.url || '').trim())) { setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.'); return }
-    if (status === 'published' && !form.cover_image_url?.trim()) { setNotice('Για να δημοσιευτεί το άρθρο, πρέπει πρώτα να ανεβάσετε κεντρική εικόνα. Θα εμφανίζεται αυτόματα ως εξώφυλλο στις κοινοποιήσεις.'); return }
+    if (!supabase) { setNotice('Δεν υπάρχει σύνδεση με τη βάση δεδομένων.'); return }
+    if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => String(block.content || block.url || '').trim())) {
+      setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.')
+      return
+    }
+    if (status === 'published' && !form.cover_image_url?.trim()) {
+      setNotice('Ανέβασε πρώτα κεντρική εικόνα για να δημοσιευτεί το άρθρο.')
+      return
+    }
     const payload = {
       title: form.title.trim(),
       slug: (form.slug.trim() || slugify(form.title)).toLowerCase(),
       excerpt: form.excerpt.trim(),
       category: form.category.trim() || 'General',
       article_type: form.article_type,
-      reading_time: form.reading_time.trim() || '5 MIN READ',
-      body: form.body, 
+      reading_time: form.reading_time,
+      body: form.body,
       source: form.source.trim() || null,
       source_label: form.source_label.trim() || null,
       tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
@@ -187,27 +196,35 @@ export default function Admin() {
     }
     const previousArticle = editing ? articles.find((a) => a.id === editing) : null
     const shouldNotify = status === 'published' && (!previousArticle || previousArticle.status !== 'published')
-    setBusy(true); setNotice('')
-    const result = editing
-      ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
-      : await supabase.from('articles').insert(payload).select().single()
-    if (result.error) setNotice(result.error.message)
-    else {
+    setBusy(true)
+    setNotice('')
+    try {
+      const result = editing
+        ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
+        : await supabase.from('articles').insert(payload).select().single()
+      if (result.error) throw result.error
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
       setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', '), secondary_keywords: (result.data.secondary_keywords || []).join(', ') })
       if (shouldNotify) {
-        const { error: notificationError } = await supabase.functions.invoke('push-notify', {
-          body: { article: { title: result.data.title, excerpt: result.data.excerpt, slug: result.data.slug } },
-        })
-        setNotice(notificationError
-          ? 'Το άρθρο δημοσιεύτηκε, αλλά η αποστολή ειδοποιήσεων απέτυχε: ' + notificationError.message
-          : 'Το άρθρο δημοσιεύτηκε και οι ειδοποιήσεις στάλθηκαν.')
+        try {
+          const { error: notificationError } = await supabase.functions.invoke('push-notify', {
+            body: { article: { title: result.data.title, excerpt: result.data.excerpt, slug: result.data.slug } },
+          })
+          setNotice(notificationError
+            ? 'Το άρθρο δημοσιεύτηκε, αλλά η αποστολή ειδοποιήσεων απέτυχε: ' + notificationError.message
+            : 'Το άρθρο δημοσιεύτηκε και οι ειδοποιήσεις στάλθηκαν.')
+        } catch (notificationError) {
+          setNotice('Το άρθρο δημοσιεύτηκε, αλλά η αποστολή ειδοποιήσεων απέτυχε: ' + (notificationError?.message || 'Άγνωστο σφάλμα'))
+        }
       } else {
-        setNotice(status === 'published' ? 'Το άρθρο αποθηκεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
+        setNotice(status === 'published' ? 'Το άρθρο δημοσιεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
       }
+    } catch (error) {
+      setNotice('Δεν έγινε η δημοσίευση: ' + (error?.message || 'Άγνωστο σφάλμα'))
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   const deleteArticle = async (article) => {
