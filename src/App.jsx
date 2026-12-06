@@ -137,6 +137,37 @@ function CryptoTicker() {
   )
 }
 
+function NewsTicker({ articles = [] }) {
+  const latest = articles
+    .filter((article) => article?.title && article?.slug)
+    .sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))
+    .slice(0, 10)
+  const items = latest.length > 1 ? [...latest, ...latest] : latest
+
+  return (
+    <section className="news-ticker" aria-label="Ροή τελευταίων ειδήσεων">
+      <div className="news-ticker-heading">
+        <span className="news-live-dot" />
+        <strong>ΡΟΗ ΕΙΔΗΣΕΩΝ</strong>
+        <span className="news-ticker-label">ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</span>
+      </div>
+      <div className="news-ticker-window">
+        {items.length > 0 ? <div className="news-ticker-track">
+          {items.map((article, index) => (
+            <a className="news-ticker-item" href={'/share/' + encodeURIComponent(article.slug)} key={article.slug + '-' + index}>
+              <span className="news-ticker-category">{article.category || 'MOSWEB'}</span>
+              <strong>{article.title}</strong>
+              <span className="news-ticker-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div> : <span className="news-ticker-message">Φόρτωση τελευταίων άρθρων…</span>}
+      </div>
+      <a className="news-ticker-all" href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <span aria-hidden="true">↗</span></a>
+    </section>
+  )
+}
+
+
 
 
 
@@ -807,6 +838,7 @@ function Site() {
         </form>}
       </header>
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
+      <NewsTicker articles={siteArticles} />
       <CryptoTicker />
       <div
         id="fullscreen-menu"
