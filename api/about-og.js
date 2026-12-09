@@ -5,10 +5,9 @@ function escapeHtml(value) {
 }
 
 function setMeta(html, attribute, name, content) {
-  const escapedName = name.replace(/[.*+?^$\\{\\}()|[\\]\\\\]/g, '\\$&');
-  const matcher = new RegExp('<meta\\s+(?=[^>]*\\b' + attribute + '="' + escapedName + '")[^>]*>', 'i');
+  const matcher = new RegExp('<meta\\s+(?=[^>]*\\b' + attribute + '="' + name + '")[^>]*>', 'i');
   const tag = '<meta ' + attribute + '="' + escapeHtml(name) + '" content="' + escapeHtml(content) + '" />';
-  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\\n  </head>');
+  return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\n  </head>');
 }
 
 export default async function handler(req, res) {
@@ -22,7 +21,7 @@ export default async function handler(req, res) {
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
 
-    html = html.replace(/<title>[^<]*<\\/title>/i, '<title>' + escapeHtml(title) + '</title>');
+    html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(title) + '</title>');
     html = setMeta(html, 'name', 'description', description);
     html = setMeta(html, 'name', 'robots', 'index,follow,max-image-preview:large');
     html = setMeta(html, 'property', 'og:type', 'website');
@@ -40,10 +39,10 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:image', imageUrl);
 
     const canonicalTag = '<link rel="canonical" href="' + pageUrl + '" />';
-    if (/<link\\s+rel=["']canonical["'][^>]*>/i.test(html)) {
-      html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+    if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
+      html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
     } else {
-      html = html.replace('</head>', '  ' + canonicalTag + '\\n  </head>');
+      html = html.replace('</head>', '  ' + canonicalTag + '\n  </head>');
     }
 
     const schema = '<script id="mosweb-about-schema" type="application/ld+json">' + JSON.stringify({
@@ -54,7 +53,7 @@ export default async function handler(req, res) {
       url: pageUrl,
       isPartOf: { '@type': 'WebSite', name: 'MOSWEB', url: 'https://www.mosweb.gr/' },
     }).replace(/</g, '\\u003c') + '</script>';
-    html = html.replace('</head>', '  ' + schema + '\\n  </head>');
+    html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
