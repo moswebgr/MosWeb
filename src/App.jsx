@@ -162,7 +162,7 @@ function NewsTicker({ articles = [] }) {
           ))}
         </div> : <span className="news-ticker-message">Φόρτωση τελευταίων άρθρων…</span>}
       </div>
-      <a className="news-ticker-all" href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <span aria-hidden="true">↗</span></a>
+      <a className="news-ticker-all" href="/?page=news">ΟΛΑ ΤΑ ΑΡΘΡΑ <span aria-hidden="true">↗</span></a>
     </section>
   )
 }
@@ -530,11 +530,16 @@ function Site() {
   const params = new URLSearchParams(window.location.search)
   const sharePathMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/)
   const currentPage = params.get('page') || (sharePathMatch ? 'article' : 'home')
+  if (params.get('page') === 'blog') {
+    params.set('page', 'news')
+    const query = params.toString()
+    window.history.replaceState({}, '', `${window.location.pathname}?${query}${window.location.hash}`)
+  }
   const currentSlug = params.get('slug') || (sharePathMatch ? decodeURIComponent(sharePathMatch[1]) : null)
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
   const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'blog', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
+  const isKnownPage = ['home', 'news', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
   const isNotFound = !articlesLoading && !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
@@ -659,7 +664,7 @@ function Site() {
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
       home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
-      blog: 'Άρθρα τεχνολογίας και πρακτικοί οδηγοί',
+      news: 'Τεχνολογικά νέα, άρθρα και πρακτικοί οδηγοί',
       topics: 'Κατηγορίες τεχνολογίας',
       privacy: 'Πολιτική Απορρήτου και Cookies',
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
@@ -669,7 +674,7 @@ function Site() {
     }
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
-      blog: 'Διαβάστε άρθρα, πρακτικούς οδηγούς και αναλύσεις τεχνολογίας για υπολογιστές, λειτουργικά συστήματα, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
+      news: 'Διαβάστε τεχνολογικά νέα, άρθρα, πρακτικούς οδηγούς και αναλύσεις για υπολογιστές, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
       topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.',
       privacy: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.',
       gdpr: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.',
@@ -681,7 +686,7 @@ function Site() {
       ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
       : selectedArticle
         ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
-        : currentPage === 'blog' && selectedCategory
+        : currentPage === 'news' && selectedCategory
           ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
           : currentPage === 'about'
             ? pageTitles.about
@@ -691,9 +696,9 @@ function Site() {
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
       ? (selectedArticle.canonical_url || `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`)
-      : currentPage === 'blog' && selectedCategory
+      : currentPage === 'news' && selectedCategory
         ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
-        : ['blog', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
+        : ['news', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
           ? `${baseUrl}?page=${currentPage}`
           : baseUrl
     const setMeta = (selector, attribute, value) => {
@@ -835,7 +840,7 @@ function Site() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
         </button>
         {searchOpen && <form id="site-search-form" className="site-search is-open" action="/" method="get" role="search">
-          <input type="hidden" name="page" value="blog" />
+          <input type="hidden" name="page" value="news" />
           <label className="sr-only" htmlFor="site-search-input">Αναζήτηση άρθρων</label>
           <input ref={searchInputRef} id="site-search-input" type="search" name="search" placeholder="Αναζήτηση τεχνολογίας…" defaultValue={currentSearch} />
           <button type="submit" aria-label="Εκτέλεση αναζήτησης"><span className="search-icon" aria-hidden="true">⌕</span></button>
@@ -856,7 +861,7 @@ function Site() {
           <div className="menu-eyebrow">MOSWEB / NAVIGATION</div>
           <nav className="fullscreen-menu-links" aria-label="Main navigation">
             <a href="/" onClick={closeMenu}><span>01</span> Αρχική <Arrow /></a>
-            <a href="/?page=blog" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
+            <a href="/?page=news" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
             <a href="/?page=topics" onClick={closeMenu}><span>03</span> Κατηγορίες <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
             <a href="/?page=contact" onClick={closeMenu}><span>05</span> Επικοινωνία <Arrow /></a>
@@ -875,12 +880,12 @@ function Site() {
           <p>Η σελίδα που αναζητάτε δεν υπάρχει ή μπορεί να έχει μετακινηθεί. Μην ανησυχείτε — υπάρχει ακόμη πολύς κόσμος τεχνολογίας για να εξερευνήσετε.</p>
           <div className="mosweb-404-actions">
             <a className="button button-dark" href="/">Επιστροφή στην αρχική <Arrow /></a>
-            <a className="mosweb-404-secondary" href="/?page=blog">Εξερεύνηση άρθρων <Arrow /></a>
+            <a className="mosweb-404-secondary" href="/?page=news">Εξερεύνηση άρθρων <Arrow /></a>
           </div>
           <div className="mosweb-404-bottom"><span>PAGE NOT FOUND</span><span>KEEP EXPLORING / MOSWEB</span></div>
         </section> : <>
         {currentPage === 'home' && <section className="tech-home section-wrap">
-          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=blog">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
+          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=news">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
             <div className="tech-home-lead">
               <a className="tech-home-feature" href={`/share/${encodeURIComponent(siteArticles[0].slug)}`}>
@@ -901,7 +906,7 @@ function Site() {
           {categorySections.map((section, sectionIndex) => <section className="tech-home-category-section" key={section.category}>
             <div className="tech-section-heading">
               <div><div className="section-label"><span>{String(sectionIndex + 2).padStart(2, '0')}</span> / ΚΑΤΗΓΟΡΙΑ</div><h2>{section.category}<span>.</span></h2></div>
-              <a href={`/?page=blog&category=${encodeURIComponent(section.category)}`}>ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a>
+              <a href={`/?page=news&category=${encodeURIComponent(section.category)}`}>ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a>
             </div>
             <div className="tech-article-grid category-home-grid">
               {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
@@ -916,10 +921,10 @@ function Site() {
         {currentPage === 'home' && <FrontPages />}
         {currentPage === 'home' && <FootballLive />}
 
-        {currentPage === 'blog' && <section className="tech-listing section-wrap">
+        {currentPage === 'news' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / ΑΡΘΡΟΓΡΑΦΙΑ</div>
           <div className="tech-page-heading"><h1>{currentSearch ? `Αναζήτηση: ${currentSearch}` : selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Οδηγοί, συμβουλές και αναλύσεις τεχνολογίας από το MosWeb.</p></div>
-          <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=blog">Όλες οι κατηγορίες</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
+          <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=news">Όλες οι κατηγορίες</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=news&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
             {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
@@ -931,19 +936,19 @@ function Site() {
         </section>}
 
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
-          <a className="tech-back-link" href="/?page=blog">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
+          <a className="tech-back-link" href="/?page=news">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
           <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span>{(selectedArticle.published_at || selectedArticle.created_at) && <time className="article-published-date" dateTime={selectedArticle.published_at || selectedArticle.created_at}>ΔΗΜΟΣΙΕΥΤΗΚΕ {new Date(selectedArticle.published_at || selectedArticle.created_at).toLocaleString('el-GR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })}</time>}{articleViews !== null && <ArticleViewCount count={articleViews} />}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
-          <a className="tech-back-link bottom" href="/?page=blog">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
+          <a className="tech-back-link bottom" href="/?page=news">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
-        {currentPage === 'article' && !selectedArticle && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a></section>}
+        {currentPage === 'article' && !selectedArticle && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a></section>}
 
         {currentPage === 'topics' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>03</span> / ΚΑΤΗΓΟΡΙΕΣ</div><div className="tech-page-heading"><h1>Εξερευνήστε <span>κατηγορίες.</span></h1><p>Ανακαλύψτε τις θεματικές ενότητες του τεχνολογικού blog MosWeb.</p></div>
-          <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=blog&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{siteArticles.filter((article) => article.category === topic).length} ΑΡΘΡΑ</small><Arrow /></a>)}</div>
+          <div className="tech-topic-directory">{topics.map((topic, index) => <a key={topic} href={`/?page=news&category=${encodeURIComponent(topic)}`}><span>{String(index + 1).padStart(2, '0')}</span><strong>{topic}</strong><small>{siteArticles.filter((article) => article.category === topic).length} ΑΡΘΡΑ</small><Arrow /></a>)}</div>
         </section>}
 
 
@@ -1100,11 +1105,11 @@ function Site() {
         <section className="footer-home-promo" aria-label="MOSWEB τεχνολογία και άρθρα">
           <h2>Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.</h2>
           <p>Ειδήσεις, εξελίξεις, αναλύσεις και οδηγοί για την τεχνολογία, την επιστήμη, το διαδίκτυο και τον ψηφιακό κόσμο.</p>
-          <a className="button button-dark" href="/?page=blog">Δείτε όλα τα άρθρα <Arrow /></a>
+          <a className="button button-dark" href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a>
         </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
         <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=blog">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΑΠΟΡΡΗΤΟ</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΑΠΟΡΡΗΤΟ</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
         <div className="footer-social-row"><a className="footer-social-link" href="https://www.facebook.com/MosWebGR" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Facebook" title="Facebook.com/MosWebGR"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg><span>FACEBOOK</span></a><a className="footer-social-link footer-instagram-link" href="https://www.instagram.com/mosweb.gr/" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Instagram" title="instagram.com/mosweb.gr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>INSTAGRAM</span></a><a className="footer-social-link footer-x-link" href="https://x.com/moswebgr" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο X" title="x.com/moswebgr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8zm-1.1 18h1.7L7.4 3.9H5.6z"/></svg></a><a className="footer-social-link footer-youtube-link" href="https://www.youtube.com/@mosweb-net" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο YouTube" title="youtube.com/@mosweb-net"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg><span>YOUTUBE</span></a></div>
       </footer>
     </div>
