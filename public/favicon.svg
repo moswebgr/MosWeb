@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#fff"/>
-  <text x="256" y="458" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="420" font-weight="700" fill="#ff711b">M</text>
-  <g fill="none" stroke="#050510" stroke-width="24" stroke-linecap="round">
-    <path d="M151 128a148 148 0 0 1 210 0"/>
-    <path d="M181 164a106 106 0 0 1 150 0"/>
-    <path d="M211 200a64 64 0 0 1 90 0"/>
-  </g>
-  <circle cx="256" cy="228" r="13" fill="#050510"/>
+<rect width="512" height="512" fill="#fff"/>
+<g fill="none" stroke="#050510" stroke-width="31" stroke-linecap="round">
+<path d="M100 210 Q256 54 412 210"/>
+<path d="M145 260 Q256 150 367 260"/>
+<path d="M193 306 Q256 245 319 306"/>
+</g>
+<circle cx="256" cy="361" r="28" fill="#000"/>
 </svg>
