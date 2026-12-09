@@ -1083,7 +1083,7 @@ function Site() {
           <div className="section-label"><span>06</span> / ΕΠΙΚΟΙΝΩΝΙΑ</div>
           <h1>Επικοινωνήστε <span>μαζί μας.</span></h1>
           <p>Για ερωτήσεις, προτάσεις, παρατηρήσεις, διορθώσεις ή θέματα συνεργασίας, μπορείτε να επικοινωνήσετε με το MOSWEB μέσω email.</p>
-          <p><strong>Email επικοινωνίας:</strong> <a className="text-link" href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a></p>
+          <p><strong>Email επικοινωνίας:</strong> <a className="text-link" style={{ color: "#000000" }} href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a></p>
         </section>}
 
         {currentPage === 'about' && <section className="tech-about section-wrap">
