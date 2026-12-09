@@ -534,7 +534,7 @@ function Site() {
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
   const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'blog', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about'].includes(currentPage)
+  const isKnownPage = ['home', 'blog', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
   const isNotFound = !articlesLoading && !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
@@ -665,6 +665,7 @@ function Site() {
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
       terms: 'Όροι Χρήσης',
       about: 'Σχετικά με το MOSWEB | Τεχνολογία με απλά βήματα',
+      contact: 'Επικοινωνία | MOSWEB',
     }
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
@@ -674,6 +675,7 @@ function Site() {
       gdpr: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.',
       terms: 'Διαβάστε τους όρους χρήσης του MOSWEB σχετικά με το περιεχόμενο, την πνευματική ιδιοκτησία και την ευθύνη χρήσης της ιστοσελίδας.',
       about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.',
+      contact: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
     }
     const title = isNotFound
       ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
@@ -691,7 +693,7 @@ function Site() {
       ? (selectedArticle.canonical_url || `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`)
       : currentPage === 'blog' && selectedCategory
         ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
-        : ['blog', 'topics', 'about', 'privacy', 'gdpr', 'terms'].includes(currentPage)
+        : ['blog', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
           ? `${baseUrl}?page=${currentPage}`
           : baseUrl
     const setMeta = (selector, attribute, value) => {
@@ -1074,6 +1076,13 @@ function Site() {
 
           <h2>11. Εφαρμοστέο δίκαιο και επικοινωνία</h2>
           <p>Οι όροι διέπονται από το ελληνικό και το εφαρμοστέο ενωσιακό δίκαιο, με την επιφύλαξη των αναγκαστικών διατάξεων που προστατεύουν τον επισκέπτη ή καταναλωτή. Για ερωτήσεις ή αναφορές σχετικά με το περιεχόμενο, μπορείτε να επικοινωνήσετε στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>.</p>
+        </section>}
+
+        {currentPage === 'contact' && <section className="tech-about section-wrap">
+          <div className="section-label"><span>06</span> / ΕΠΙΚΟΙΝΩΝΙΑ</div>
+          <h1>Επικοινωνήστε <span>μαζί μας.</span></h1>
+          <p>Για ερωτήσεις, προτάσεις, παρατηρήσεις, διορθώσεις ή θέματα συνεργασίας, μπορείτε να επικοινωνήσετε με το MOSWEB μέσω email.</p>
+          <p><strong>Email επικοινωνίας:</strong> <a className="text-link" href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a></p>
         </section>}
 
         {currentPage === 'about' && <section className="tech-about section-wrap">
