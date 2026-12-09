@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     const articles = await getPublishedArticles();
     const staticPages = [
       { loc: SITE + '/', priority: '1.0', changefreq: 'weekly' },
-      { loc: SITE + '/?page=blog', priority: '0.9', changefreq: 'daily' },
+      { loc: SITE + '/?page=news', priority: '0.9', changefreq: 'daily' },
       { loc: SITE + '/?page=topics', priority: '0.6', changefreq: 'monthly' },
       { loc: SITE + '/?page=about', priority: '0.4', changefreq: 'yearly' },
       { loc: SITE + '/?page=contact', priority: '0.4', changefreq: 'yearly' },
