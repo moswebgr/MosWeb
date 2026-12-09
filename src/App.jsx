@@ -712,6 +712,9 @@ function Site() {
     if (selectedArticle?.og_image || selectedArticle?.cover_image_url) {
       setMeta('meta[property="og:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
       setMeta('meta[name="twitter:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
+    } else if (!selectedArticle && currentPage === 'home') {
+      setMeta('meta[property="og:image"]', 'content', `${baseUrl}/mosweb-favicon-share.png`)
+      setMeta('meta[name="twitter:image"]', 'content', `${baseUrl}/mosweb-favicon-share.png`)
     }
     setMeta('meta[name="twitter:title"]', 'content', selectedArticle?.og_title || title)
     setMeta('meta[name="twitter:description"]', 'content', selectedArticle?.og_description || description)
