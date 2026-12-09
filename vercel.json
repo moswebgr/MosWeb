@@ -26,6 +26,17 @@
         {
           "type": "query",
           "key": "page",
+          "value": "about"
+        }
+      ],
+      "destination": "/api/about-og"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
           "value": "article"
         },
         {
