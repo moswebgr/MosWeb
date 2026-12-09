@@ -1090,7 +1090,7 @@ function Site() {
           <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
           <p>Το MOSWEB είναι ένα ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις για υπολογιστές και λογισμικό.</p>
           <p>Η θεματολογία καλύπτει Windows, hardware, software, Android και iPhone, Internet, δίκτυα, ασφάλεια, τεχνητή νοημοσύνη και gaming. Στόχος μας είναι να εξηγούμε την τεχνολογία απλά και πρακτικά.</p>
-          <a className="text-link" href="mailto:moswebgr@gmail.com">Επικοινωνήστε μαζί μας <Arrow /></a>
+          <a className="text-link" style={{ color: "#000000" }} href="/?page=contact">Επικοινωνήστε μαζί μας <Arrow /></a>
         </section>}
 
         </>}
