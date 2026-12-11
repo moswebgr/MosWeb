@@ -463,47 +463,28 @@ function ArticleBody({ blocks = [] }) {
   })
 }
 
-function MagazinePage({ articles = [] }) {
-  const monthKey = (article) => {
-    const date = new Date(article.published_at || article.created_at || 0)
-    const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Europe/Athens' }).formatToParts(date)
-    return parts.find((part) => part.type === 'year').value + '-' + parts.find((part) => part.type === 'month').value
-  }
-  const issues = Object.values(articles.reduce((groups, article) => {
-    const key = monthKey(article)
-    if (!groups[key]) groups[key] = { key, articles: [] }
-    groups[key].articles.push(article)
-    return groups
-  }, {})).sort((left, right) => right.key.localeCompare(left.key))
+function MagazinePage({ magazines = [] }) {
+  const issues = [...magazines].filter((magazine) => magazine.status === 'published' && magazine.pdf_url)
+    .sort((left, right) => new Date(right.published_at || right.created_at) - new Date(left.published_at || left.created_at))
   const [latestIssue, ...archiveIssues] = issues
-  const pdfUrl = (key) => 'https://pzqwzmvlmovgjwpvmatf.supabase.co/functions/v1/magazine-pdf?issue=' + encodeURIComponent(key)
-  const issueLabel = (key) => new Intl.DateTimeFormat('el-GR', { month: 'long', year: 'numeric', timeZone: 'Europe/Athens' }).format(new Date(key + '-15T12:00:00+02:00'))
-  const nextMonth = (key) => {
-    const [year, month] = key.split('-').map(Number)
-    const date = new Date(Date.UTC(year, month, 1))
-    return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0')
-  }
-  const upcomingKey = latestIssue ? nextMonth(latestIssue.key) : (() => {
-    const now = new Date()
-    return now.getUTCFullYear() + '-' + String(now.getUTCMonth() + 1).padStart(2, '0')
-  })()
-  const renderArchiveIssue = (issue) => <a className="magazine-archive-card" href={pdfUrl(issue.key)} target="_blank" rel="noopener noreferrer" key={issue.key}>
-    <span className="magazine-archive-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8M8 8.5h3" /></svg></span>
-    <span className="magazine-archive-card-copy"><small>ΤΕΥΧΟΣ {issue.key}</small><strong>{issueLabel(issue.key)}</strong><em>Άνοιγμα πλήρους PDF</em></span>
+  const issueLabel = (issue) => issue.issue_number || new Intl.DateTimeFormat('el-GR', { month: 'long', year: 'numeric', timeZone: 'Europe/Athens' }).format(new Date(issue.published_at || issue.created_at))
+  const renderArchiveIssue = (issue) => <a className="magazine-archive-card" href={issue.pdf_url} target="_blank" rel="noopener noreferrer" key={issue.id}>
+    {issue.cover_image_url ? <img className="magazine-archive-cover" src={issue.cover_image_url} alt={'Εξώφυλλο ' + issue.title} loading="lazy" /> : <span className="magazine-archive-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8M8 8.5h3" /></svg></span>}
+    <span className="magazine-archive-card-copy"><small>{issue.issue_number || 'MOSWEB MAGAZINE'}</small><strong>{issue.title}</strong><em>Άνοιγμα πλήρους PDF</em></span>
     <span className="magazine-archive-card-arrow">↗</span>
   </a>
   return <section className="magazine-page section-wrap">
     <div className="magazine-masthead"><span className="section-label"><span>MOSWEB</span> / ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span><strong>100% ΔΩΡΕΑΝ · ΧΩΡΙΣ ΣΥΝΔΡΟΜΗ</strong></div>
-    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>του MOSWEB.</span></h1><p>Κάθε μήνα ένα νέο τεύχος σε PDF, με την ύλη του MOSWEB συγκεντρωμένη σε ένα κανονικό ψηφιακό περιοδικό. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
+    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>του MOSWEB.</span></h1><p>Κάθε τεύχος του MOSWEB σε PDF, με το δικό του εξώφυλλο. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
     {latestIssue ? <>
-      <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{issueLabel(latestIssue.key)}</h2><p>Πλήρες ψηφιακό τεύχος · Δωρεάν PDF</p></div><a href={pdfUrl(latestIssue.key)} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div>
-      <div className="magazine-pdf-viewer"><iframe title={'MOSWEB Magazine ' + latestIssue.key} src={pdfUrl(latestIssue.key) + '#toolbar=1&navpanes=0&view=FitH'} loading="lazy" /></div>
-      <div className="magazine-pdf-mobile-link"><a href={pdfUrl(latestIssue.key)} target="_blank" rel="noopener noreferrer">Άνοιγμα PDF σε πλήρη οθόνη <span>↗</span></a></div>
+      <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{latestIssue.title}</h2><p>{issueLabel(latestIssue)} · Πλήρες ψηφιακό τεύχος · Δωρεάν PDF</p></div><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div>
+      {latestIssue.cover_image_url && <div className="magazine-current-cover-wrap"><img className="magazine-current-cover" src={latestIssue.cover_image_url} alt={'Εξώφυλλο ' + latestIssue.title} /></div>}
+      <div className="magazine-pdf-viewer"><iframe title={latestIssue.title} src={latestIssue.pdf_url + '#toolbar=1&navpanes=0&view=FitH'} loading="lazy" /></div>
+      <div className="magazine-pdf-mobile-link"><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer">Άνοιγμα PDF σε πλήρη οθόνη <span>↗</span></a></div>
       <div className="magazine-archive-heading"><h2>Αρχείο τευχών</h2><span>{archiveIssues.length} παλαιότερα τεύχη</span></div>
-      {archiveIssues.length ? <div className="magazine-archive-grid">{archiveIssues.map(renderArchiveIssue)}</div> : <p className="magazine-no-archive">Το αρχείο θα εμπλουτίζεται αυτόματα με κάθε νέο μηνιαίο τεύχος.</p>}
-      <div className="magazine-upcoming-issue"><span className="magazine-upcoming-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8" /></svg></span><div><small>ΕΠΟΜΕΝΟ ΤΕΥΧΟΣ · ΠΡΟΣΕΧΩΣ</small><strong>{issueLabel(upcomingKey)}</strong><p>Νέο τεύχος MOSWEB, σύντομα διαθέσιμο σε PDF.</p></div><span className="magazine-coming-soon">ΠΡΟΣΕΧΩΣ</span></div>
-    </> : <p className="tech-empty">Το πρώτο τεύχος MOSWEB θα εμφανιστεί εδώ μόλις κυκλοφορήσει.</p>}
-    <div className="magazine-footer-note">MOSWEB MAGAZINE · ΚΑΘΕ ΜΗΝΑ ΝΕΟ ΔΩΡΕΑΝ PDF</div>
+      {archiveIssues.length ? <div className="magazine-archive-grid">{archiveIssues.map(renderArchiveIssue)}</div> : <p className="magazine-no-archive">Το αρχείο θα εμπλουτίζεται με κάθε νέα έκδοση.</p>}
+    </> : <p className="tech-empty">Το πρώτο τεύχος MOSWEB θα εμφανιστεί εδώ μόλις δημοσιευτεί από το διαχειριστικό.</p>}
+    <div className="magazine-footer-note">MOSWEB MAGAZINE · ΨΗΦΙΑΚΑ ΤΕΥΧΗ ΣΕ PDF</div>
   </section>
 }
 
@@ -562,6 +543,7 @@ function Site() {
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [publishedArticles, setPublishedArticles] = useState([])
+  const [publishedMagazines, setPublishedMagazines] = useState([])
   const [articlesLoading, setArticlesLoading] = useState(Boolean(supabase))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articleViews, setArticleViews] = useState(null)
@@ -665,6 +647,21 @@ function Site() {
       .then(({ data, error }) => {
         if (!active || error || !data) return
         setArticleViewCounts(Object.fromEntries(data.map((row) => [row.article_id, Number(row.view_count) || 0])))
+      })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+    supabase.from('magazines').select('*').eq('status', 'published').order('published_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          console.error('MOSWEB magazine sync failed:', error)
+          return
+        }
+        setPublishedMagazines(data || [])
       })
     return () => { active = false }
   }, [])
@@ -968,7 +965,7 @@ function Site() {
         {currentPage === 'home' && <FrontPages />}
         {currentPage === 'home' && <FootballLive />}
 
-        {currentPage === 'magazine' && <MagazinePage articles={siteArticles} />}
+        {currentPage === 'magazine' && <MagazinePage magazines={publishedMagazines} />}
 
         {currentPage === 'news' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / ΑΡΘΡΟΓΡΑΦΙΑ</div>
