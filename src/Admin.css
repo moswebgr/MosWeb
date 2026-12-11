@@ -333,3 +333,11 @@
   color: #fff !important;
   fill: #fff !important;
 }
+
+
+/* MOSWEB digital magazine manager */
+.admin-magazine-cover-preview img{display:block;width:min(260px,100%);height:auto;max-height:380px;object-fit:contain;object-position:left top;border:1px solid var(--mw-line);background:#f6f6f6}
+.admin-magazine-count{color:#777;font:11px 'DM Mono',monospace}
+.admin-magazine-table{min-width:720px}
+.admin-magazine-thumb{display:block;width:54px;height:72px;object-fit:cover;border:1px solid var(--mw-line);background:#f6f6f6}
+.admin-magazine-table td{vertical-align:middle}
