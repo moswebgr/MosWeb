@@ -3428,6 +3428,18 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 }
 
 
+/* Featured issue cover on the magazine landing page */
+.magazine-featured-issue{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:34px;align-items:center;padding:24px 0 34px;border-top:1px solid #ddd}
+.magazine-featured-issue .magazine-current-cover-wrap{width:100%;box-sizing:border-box;margin:0;padding:18px;background:#f4f4f4}
+.magazine-featured-issue .magazine-current-cover{width:auto;max-width:100%;max-height:560px;object-fit:contain}
+.magazine-featured-issue .magazine-current-heading{display:block;padding:0;border:0}
+.magazine-featured-issue .magazine-open-pdf{margin-top:22px}
+.magazine-current-cover-placeholder{min-height:390px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;box-sizing:border-box;padding:28px;background:linear-gradient(145deg,#22251e,#090a08);color:#fff;border:1px solid #383a32;box-shadow:0 12px 34px #00000018}
+.magazine-current-cover-placeholder span{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.08em}
+.magazine-current-cover-placeholder strong{font-size:18px;color:#f47721}
+.magazine-current-cover-placeholder small{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#d0d1c7}
+@media(max-width:700px){.magazine-featured-issue{grid-template-columns:1fr;gap:18px;padding:20px 0 28px}.magazine-featured-issue .magazine-current-cover-wrap{padding:12px}.magazine-featured-issue .magazine-current-cover{max-height:480px}.magazine-current-cover-placeholder{min-height:340px}.magazine-featured-issue .magazine-open-pdf{width:100%;box-sizing:border-box}}
+
 /* Uploaded MOSWEB magazine covers */
 .magazine-current-cover-wrap{display:flex;justify-content:center;align-items:center;margin:0 auto 28px;padding:22px;background:#f4f4f4}
 .magazine-current-cover{display:block;width:auto;max-width:min(100%,520px);max-height:620px;object-fit:contain;box-shadow:0 12px 34px #00000018}
