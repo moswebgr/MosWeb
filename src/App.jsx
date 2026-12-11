@@ -3,6 +3,30 @@ import Admin from './Admin.jsx'
 import { supabase } from './lib/supabase.js'
 import './App.css'
 
+async function fetchSiteDataWithCache(cacheName, ttlField, query) {
+  let cacheConfig = null
+  try {
+    const { data } = await supabase.from('site_settings').select('cache_enabled, articles_cache_ttl, magazines_cache_ttl, cache_version').eq('id', 'global').maybeSingle()
+    cacheConfig = data
+  } catch { /* If cache settings are unavailable, fetch fresh data. */ }
+  const ttlSeconds = Number(cacheConfig?.[ttlField] || 0)
+  const cacheEnabled = Boolean(cacheConfig?.cache_enabled) && ttlSeconds > 0
+  const cacheKey = cacheConfig ? `mosweb:data:${cacheName}:v${cacheConfig.cache_version}` : null
+  if (cacheEnabled && cacheKey) {
+    try {
+      const cached = JSON.parse(window.localStorage.getItem(cacheKey) || 'null')
+      if (cached?.savedAt && Date.now() - cached.savedAt < ttlSeconds * 1000 && Array.isArray(cached.data)) {
+        return { data: cached.data, error: null, fromCache: true }
+      }
+    } catch { /* Ignore malformed or unavailable browser cache. */ }
+  }
+  const result = await query()
+  if (!result.error && Array.isArray(result.data) && cacheEnabled && cacheKey) {
+    try { window.localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), data: result.data })) } catch { /* Storage quota/private mode: continue without cache. */ }
+  }
+  return result
+}
+
 
 
 // Google AdSense Privacy & Messaging is the single consent manager for this site.
@@ -656,7 +680,7 @@ function Site() {
   useEffect(() => {
     if (!supabase) return
     let active = true
-    supabase.from('magazines').select('*').eq('status', 'published').order('published_at', { ascending: false })
+    fetchSiteDataWithCache('magazines', 'magazines_cache_ttl', () => supabase.from('magazines').select('*').eq('status', 'published').order('published_at', { ascending: false }))
       .then(({ data, error }) => {
         if (!active) return
         if (error) {
@@ -674,7 +698,7 @@ function Site() {
       return
     }
     let active = true
-    supabase.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false })
+    fetchSiteDataWithCache('articles', 'articles_cache_ttl', () => supabase.from('articles').select('*').eq('status', 'published').order('published_at', { ascending: false }))
       .then(({ data, error }) => {
         if (!active) return
         if (error || !data) {
