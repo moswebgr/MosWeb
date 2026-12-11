@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
 import ArticleBlockEditor from './ArticleBlockEditor'
 import './Admin.css'
@@ -35,7 +36,7 @@ export default function Admin() {
   const [categories, setCategories] = useState([])
   const [magazines, setMagazines] = useState([])
   const [editingMagazine, setEditingMagazine] = useState(null)
-  const [magazineForm, setMagazineForm] = useState({ title: '', slug: '', description: '', issue_number: '', published_at: new Date().toISOString().slice(0, 10), pdf_url: '', cover_image_url: '', status: 'draft' })
+  const [magazineForm, setMagazineForm] = useState({ title: '', slug: '', description: '', issue_number: '', published_at: new Date().toISOString().slice(0, 10), pdf_url: '', source_pdf_url: '', cover_image_url: '', status: 'draft' })
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyArticle)
   const [busy, setBusy] = useState(false)
@@ -244,7 +245,7 @@ export default function Admin() {
     setActiveView('magazines')
     window.history.replaceState({}, '', '/admin?view=magazines')
     setEditingMagazine(null)
-    setMagazineForm({ title: '', slug: '', description: '', issue_number: '', published_at: new Date().toISOString().slice(0, 10), pdf_url: '', cover_image_url: '', status: 'draft' })
+    setMagazineForm({ title: '', slug: '', description: '', issue_number: '', published_at: new Date().toISOString().slice(0, 10), pdf_url: '', source_pdf_url: '', cover_image_url: '', status: 'draft' })
     setNotice('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -272,7 +273,7 @@ export default function Admin() {
       const { error } = await supabase.storage.from('magazine-assets').upload(path, file, { cacheControl: '3600', upsert: false, contentType: isPdf ? 'application/pdf' : file.type })
       if (error) throw error
       const { data } = supabase.storage.from('magazine-assets').getPublicUrl(path)
-      setMagazineForm((current) => ({ ...current, [isPdf ? 'pdf_url' : 'cover_image_url']: data.publicUrl }))
+      setMagazineForm((current) => ({ ...current, ...(isPdf ? { pdf_url: data.publicUrl, source_pdf_url: data.publicUrl } : { cover_image_url: data.publicUrl }) }))
       setNotice(isPdf ? 'Το PDF του περιοδικού ανέβηκε.' : 'Το εξώφυλλο του περιοδικού ανέβηκε.')
     } catch (error) {
       setNotice('Αποτυχία ανεβάσματος: ' + (error?.message || 'Άγνωστο σφάλμα'))
@@ -287,19 +288,32 @@ export default function Admin() {
       setNotice('Ο τίτλος και το αρχείο PDF είναι υποχρεωτικά.')
       return
     }
-    const payload = {
-      title: magazineForm.title.trim(),
-      slug: (magazineForm.slug.trim() || slugify(magazineForm.title)).toLowerCase(),
-      description: magazineForm.description.trim(),
-      issue_number: magazineForm.issue_number.trim() || null,
-      published_at: status === 'published' ? (magazineForm.published_at ? new Date(magazineForm.published_at + 'T12:00:00').toISOString() : new Date().toISOString()) : null,
-      pdf_url: magazineForm.pdf_url,
-      cover_image_url: magazineForm.cover_image_url || null,
-      status,
-    }
     setBusy(true)
     setNotice('')
     try {
+      const sourcePdfUrl = magazineForm.source_pdf_url || magazineForm.pdf_url
+      let finalPdfUrl = magazineForm.pdf_url
+      if (magazineForm.cover_image_url) {
+        setNotice('Δημιουργία PDF με το εξώφυλλο ως πρώτη σελίδα…')
+        const pdfBytes = await prependMagazineCover(sourcePdfUrl, magazineForm.cover_image_url)
+        const outputPath = 'magazines/' + slugify(magazineForm.slug || magazineForm.title) + '-with-cover-' + Date.now() + '.pdf'
+        const { error: uploadError } = await supabase.storage.from('magazine-assets').upload(outputPath, pdfBytes, {
+          cacheControl: '3600', upsert: false, contentType: 'application/pdf',
+        })
+        if (uploadError) throw uploadError
+        finalPdfUrl = supabase.storage.from('magazine-assets').getPublicUrl(outputPath).data.publicUrl
+      }
+      const payload = {
+        title: magazineForm.title.trim(),
+        slug: (magazineForm.slug.trim() || slugify(magazineForm.title)).toLowerCase(),
+        description: magazineForm.description.trim(),
+        issue_number: magazineForm.issue_number.trim() || null,
+        published_at: status === 'published' ? (magazineForm.published_at ? new Date(magazineForm.published_at + 'T12:00:00').toISOString() : new Date().toISOString()) : null,
+        pdf_url: finalPdfUrl,
+        source_pdf_url: sourcePdfUrl,
+        cover_image_url: magazineForm.cover_image_url || null,
+        status,
+      }
       const result = editingMagazine
         ? await supabase.from('magazines').update(payload).eq('id', editingMagazine).select().single()
         : await supabase.from('magazines').insert(payload).select().single()
@@ -307,7 +321,7 @@ export default function Admin() {
       setMagazines((current) => editingMagazine ? current.map((item) => item.id === editingMagazine ? result.data : item) : [result.data, ...current])
       setEditingMagazine(result.data.id)
       setMagazineForm({ ...result.data, published_at: result.data.published_at ? new Date(result.data.published_at).toISOString().slice(0, 10) : '' })
-      setNotice(status === 'published' ? 'Το περιοδικό δημοσιεύτηκε επιτυχώς.' : 'Το περιοδικό αποθηκεύτηκε ως πρόχειρο.')
+      setNotice(magazineForm.cover_image_url ? 'Το εξώφυλλο προστέθηκε ως πρώτη σελίδα του PDF και το τεύχος αποθηκεύτηκε.' : (status === 'published' ? 'Το περιοδικό δημοσιεύτηκε επιτυχώς.' : 'Το περιοδικό αποθηκεύτηκε ως πρόχειρο.'))
     } catch (error) {
       setNotice('Δεν αποθηκεύτηκε το περιοδικό: ' + (error?.message || 'Άγνωστο σφάλμα'))
     } finally {
@@ -386,7 +400,7 @@ export default function Admin() {
           <label>Ημερομηνία έκδοσης<input type="date" value={magazineForm.published_at || ''} onChange={(event) => setMagazineForm({ ...magazineForm, published_at: event.target.value })} /></label>
           <label className="wide">Περιγραφή<textarea rows="3" value={magazineForm.description} onChange={(event) => setMagazineForm({ ...magazineForm, description: event.target.value })} placeholder="Σύντομη περιγραφή του τεύχους…" /></label>
           <label className="wide">Αρχείο περιοδικού (PDF)<div className="admin-upload"><input type="file" accept="application/pdf,.pdf" onChange={(event) => uploadMagazineAsset(event.target.files?.[0], 'pdf')} /><span>PDF έως 50 MB.</span></div>{magazineForm.pdf_url && <a href={magazineForm.pdf_url} target="_blank" rel="noreferrer">Προβολή / άνοιγμα PDF ↗</a>}</label>
-          <label className="wide">Εξώφυλλο περιοδικού<div className="admin-upload"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => uploadMagazineAsset(event.target.files?.[0], 'cover')} /><span>JPG, PNG ή WebP · έως 5 MB.</span></div>{magazineForm.cover_image_url && <a href={magazineForm.cover_image_url} target="_blank" rel="noreferrer">Προβολή εξωφύλλου ↗</a>}</label>
+          <label className="wide">Εξώφυλλο περιοδικού<div className="admin-upload"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => uploadMagazineAsset(event.target.files?.[0], 'cover')} /><span>JPG, PNG ή WebP · έως 5 MB. Θα ενσωματωθεί αυτόματα ως πρώτη σελίδα του PDF κατά την αποθήκευση.</span></div>{magazineForm.cover_image_url && <a href={magazineForm.cover_image_url} target="_blank" rel="noreferrer">Προβολή εξωφύλλου ↗</a>}</label>
           {magazineForm.cover_image_url && <div className="wide admin-magazine-cover-preview"><img src={magazineForm.cover_image_url} alt="Προεπισκόπηση εξωφύλλου περιοδικού" /></div>}
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(event) => saveMagazine(event, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(event) => saveMagazine(event, 'published')}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση περιοδικού'} <span>↗</span></button></div>
         </form>
