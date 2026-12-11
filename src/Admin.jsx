@@ -233,7 +233,7 @@ export default function Admin() {
     try {
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
       const path = `${crypto.randomUUID()}-${safeName}`
-      const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '3600', upsert: false })
+      const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
       if (error) throw error
       const { data } = supabase.storage.from('article-images').getPublicUrl(path)
       setForm((current) => ({ ...current, cover_image_url: data.publicUrl }))
@@ -252,7 +252,7 @@ export default function Admin() {
     setBusy(true)
     const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
     const path = `${crypto.randomUUID()}-${safeName}`
-    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '3600', upsert: false })
+    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
     if (error) { setNotice(error.message); setBusy(false); return null }
     const { data } = supabase.storage.from('article-images').getPublicUrl(path)
     setBusy(false)
@@ -365,7 +365,7 @@ export default function Admin() {
     try {
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
       const path = 'magazines/' + crypto.randomUUID() + '-' + safeName
-      const { error } = await supabase.storage.from('magazine-assets').upload(path, file, { cacheControl: '3600', upsert: false, contentType: isPdf ? 'application/pdf' : file.type })
+      const { error } = await supabase.storage.from('magazine-assets').upload(path, file, { cacheControl: '31536000', upsert: false, contentType: isPdf ? 'application/pdf' : file.type })
       if (error) throw error
       const { data } = supabase.storage.from('magazine-assets').getPublicUrl(path)
       setMagazineForm((current) => ({ ...current, ...(isPdf ? { pdf_url: data.publicUrl, source_pdf_url: data.publicUrl } : { cover_image_url: data.publicUrl }) }))
@@ -393,7 +393,7 @@ export default function Admin() {
         const pdfBytes = await prependMagazineCover(sourcePdfUrl, magazineForm.cover_image_url)
         const outputPath = 'magazines/' + slugify(magazineForm.slug || magazineForm.title) + '-with-cover-' + Date.now() + '.pdf'
         const { error: uploadError } = await supabase.storage.from('magazine-assets').upload(outputPath, pdfBytes, {
-          cacheControl: '3600', upsert: false, contentType: 'application/pdf',
+          cacheControl: '31536000', upsert: false, contentType: 'application/pdf',
         })
         if (uploadError) throw uploadError
         finalPdfUrl = supabase.storage.from('magazine-assets').getPublicUrl(outputPath).data.publicUrl
