@@ -13,12 +13,6 @@
       "sizes": "400x100",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/mosweb-logo.png?v=5",
-      "sizes": "400x100",
-      "type": "image/png",
-      "purpose": "any"
     }
   ]
 }
