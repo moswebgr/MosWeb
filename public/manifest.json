@@ -9,9 +9,15 @@
   "theme_color": "#f8f8f5",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/mosweb-logo.png?v=5",
+      "sizes": "400x100",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mosweb-logo.png?v=5",
+      "sizes": "400x100",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
