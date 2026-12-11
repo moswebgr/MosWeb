@@ -463,6 +463,48 @@ function ArticleBody({ blocks = [] }) {
   })
 }
 
+function MagazinePage({ articles = [] }) {
+  const monthKey = (article) => {
+    const date = new Date(article.published_at || article.created_at || 0)
+    const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Europe/Athens' }).formatToParts(date)
+    return parts.find((part) => part.type === 'year').value + '-' + parts.find((part) => part.type === 'month').value
+  }
+  const issues = Object.values(articles.reduce((groups, article) => {
+    const key = monthKey(article)
+    if (!groups[key]) groups[key] = { key, articles: [] }
+    groups[key].articles.push(article)
+    return groups
+  }, {})).sort((left, right) => right.key.localeCompare(left.key))
+  const [latestIssue, ...archiveIssues] = issues
+  const renderIssue = (issue, featured = false) => {
+    const first = issue.articles[0]
+    const date = new Date(first.published_at || first.created_at)
+    const label = new Intl.DateTimeFormat('el-GR', { month: 'long', year: 'numeric', timeZone: 'Europe/Athens' }).format(date)
+    return <section className="magazine-issue" id={'issue-' + issue.key} key={issue.key}>
+      <div className="magazine-cover" style={first.cover_image_url ? { backgroundImage: 'linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.82)),url("' + first.cover_image_url + '")' } : undefined}>
+        <div className="magazine-cover-top"><strong>MOSWEB</strong><span>ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span></div>
+        <div className="magazine-cover-title"><small>ΤΕΥΧΟΣ {issue.key}</small><h2>{label}</h2><p>Τεχνολογία · Επιχειρήσεις · Ψηφιακός κόσμος</p></div>
+        <div className="magazine-cover-bottom"><span>{issue.articles.length} ΑΡΘΡΑ</span><span>ΔΩΡΕΑΝ ΕΚΔΟΣΗ</span></div>
+      </div>
+      <div className="magazine-issue-content">
+        <div className="magazine-issue-heading"><div><small>{featured ? 'ΤΡΕΧΟΝ ΤΕΥΧΟΣ' : 'ΑΡΧΕΙΟ ΤΕΥΧΩΝ'}</small><h2>{label}</h2></div><span>{issue.articles.length} άρθρα</span></div>
+        {issue.articles.map((article, index) => <a className="magazine-story" href={'/share/' + encodeURIComponent(article.slug)} key={article.slug}>
+          <span className="magazine-story-number">{String(index + 1).padStart(2, '0')}</span>
+          {article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span className="magazine-story-placeholder">MW</span>}
+          <span className="magazine-story-copy"><small>{article.category} · {new Date(article.published_at || article.created_at).toLocaleDateString('el-GR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/Athens' })}</small><strong>{article.title}</strong><em>{article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.'}</em></span>
+          <span aria-hidden="true">↗</span>
+        </a>)}
+      </div>
+    </section>
+  }
+  return <section className="magazine-page section-wrap">
+    <div className="magazine-masthead"><span className="section-label"><span>MOSWEB</span> / ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span><strong>100% ΔΩΡΕΑΝ · ΧΩΡΙΣ ΣΥΝΔΡΟΜΗ</strong></div>
+    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Η τεχνολογία<br/><span>σε κάθε τεύχος.</span></h1><p>Όλη η αρθρογραφία του MOSWEB σε ένα ψηφιακό περιοδικό. Κάθε μήνα ένα νέο τεύχος, με όλα τα άρθρα συγκεντρωμένα και διαθέσιμα δωρεάν.</p></div><div className="magazine-stats"><strong>{articles.length}</strong><span>ΔΗΜΟΣΙΕΥΜΕΝΑ ΑΡΘΡΑ</span><strong>{issues.length}</strong><span>ΜΗΝΙΑΙΑ ΤΕΥΧΗ</span></div></div>
+    {latestIssue ? <>{renderIssue(latestIssue, true)}{archiveIssues.length > 0 && <div className="magazine-archive-heading"><h2>Παλαιότερα τεύχη</h2><span>{archiveIssues.length} τεύχη</span></div>}{archiveIssues.map((issue) => renderIssue(issue))}</> : <p className="tech-empty">Δεν υπάρχουν ακόμη δημοσιευμένα άρθρα.</p>}
+    <div className="magazine-footer-note">MOSWEB MAGAZINE · ΟΛΑ ΤΑ ΤΕΥΧΗ ΔΙΑΘΕΣΙΜΑ ΔΩΡΕΑΝ</div>
+  </section>
+}
+
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Smartphones', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις']
 
 function App() {
@@ -539,7 +581,7 @@ function Site() {
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
   const selectedCategory = params.get('category')
   const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'news', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
+  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
   const isNotFound = !articlesLoading && !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
@@ -665,6 +707,7 @@ function Site() {
     const pageTitles = {
       home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
       news: 'Τεχνολογικά νέα, άρθρα και πρακτικοί οδηγοί',
+      magazine: 'MOSWEB Magazine — Ψηφιακό τεχνολογικό περιοδικό',
       topics: 'Τεχνολογικά Νέα - Κατηγορίες',
       privacy: 'Πολιτική Απορρήτου και Cookies',
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
@@ -675,6 +718,7 @@ function Site() {
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
       news: 'Διαβάστε τεχνολογικά νέα, άρθρα, πρακτικούς οδηγούς και αναλύσεις για υπολογιστές, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
+      magazine: 'Ξεφυλλίστε δωρεάν τα μηνιαία ψηφιακά τεύχη του MOSWEB με όλα τα δημοσιευμένα άρθρα, οργανωμένα ανά μήνα.',
       topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.',
       privacy: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.',
       gdpr: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.',
@@ -698,7 +742,7 @@ function Site() {
       ? (selectedArticle.canonical_url || `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`)
       : currentPage === 'news' && selectedCategory
         ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
-        : ['news', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
+        : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
           ? `${baseUrl}?page=${currentPage}`
           : baseUrl
     const setMeta = (selector, attribute, value) => {
@@ -818,6 +862,7 @@ function Site() {
         >
           <span /><span />
         </button>
+        <a className={`magazine-toggle ${currentPage === 'magazine' ? 'is-active' : ''}`} href='/?page=magazine' aria-label='Άνοιγμα MOSWEB Magazine' title='MOSWEB Magazine'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 4.5h16v15H4zM8 4.5v15M11 8h6M11 11h6M11 14h6' /></svg><span>Magazine</span></a>
         <button
           className={`push-toggle ${pushState === 'active' ? 'is-active' : ''}`}
           type="button"
@@ -862,6 +907,7 @@ function Site() {
           <nav className="fullscreen-menu-links" aria-label="Main navigation">
             <a href="/" onClick={closeMenu}><span>01</span> Αρχική <Arrow /></a>
             <a href="/?page=news" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
+            <a href="/?page=magazine" onClick={closeMenu}><span>03</span> Magazine <Arrow /></a>
             <a href="/?page=topics" onClick={closeMenu}><span>03</span> Κατηγορίες <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
             <a href="/?page=contact" onClick={closeMenu}><span>05</span> Επικοινωνία <Arrow /></a>
@@ -920,6 +966,8 @@ function Site() {
         {currentPage === 'home' && <WeatherLive />}
         {currentPage === 'home' && <FrontPages />}
         {currentPage === 'home' && <FootballLive />}
+
+        {currentPage === 'magazine' && <MagazinePage articles={siteArticles} />}
 
         {currentPage === 'news' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / ΑΡΘΡΟΓΡΑΦΙΑ</div>
