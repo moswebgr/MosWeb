@@ -3334,3 +3334,55 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .magazine-archive-heading{border-top-color:#ddd}
 .magazine-footer-note{border-top-color:#ddd;color:#777}
 @media(max-width:700px){.magazine-page{padding:25px 16px 40px}}
+
+
+/* Monthly magazine PDF editions */
+.magazine-pdf-button{border:1px solid #222;background:#222;color:#fff;border-radius:3px;padding:11px 14px;font:700 10px Arial,sans-serif;letter-spacing:.04em;white-space:nowrap;cursor:pointer}
+.magazine-pdf-button:hover{background:#f47721;border-color:#f47721}
+.magazine-print-edition{display:none}
+@media(max-width:700px){.magazine-issue-heading{flex-wrap:wrap}.magazine-pdf-button{width:100%;padding:13px}}
+@page{size:A4;margin:16mm}
+@media print{
+  body *{visibility:hidden!important}
+  body[data-magazine-print-issue] .magazine-print-edition,
+  body[data-magazine-print-issue] .magazine-print-edition *{visibility:visible!important}
+  body[data-magazine-print-issue] .magazine-print-edition{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;color:#171717!important;background:#fff!important;font-family:Arial,sans-serif!important}
+  body[data-magazine-print-issue] .magazine-issue{display:block!important}
+  .magazine-pdf-cover{height:255mm;min-height:255mm;box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18mm 15mm;background:#171914!important;color:#fff!important;break-after:page;page-break-after:always;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .magazine-pdf-brand{font-size:27pt;font-weight:900;letter-spacing:-.07em}
+  .magazine-pdf-subtitle{font-size:8pt;letter-spacing:.16em;margin-top:5mm;color:#d9d9d1}
+  .magazine-pdf-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;z-index:0}
+  .magazine-pdf-brand,.magazine-pdf-subtitle,.magazine-pdf-cover-title,.magazine-pdf-cover-foot{position:relative;z-index:1}
+  .magazine-pdf-cover-title{margin-top:auto;margin-bottom:auto}
+  .magazine-pdf-cover-title>span{font-size:9pt;letter-spacing:.15em}
+  .magazine-pdf-cover-title h1{font-size:38pt;line-height:1.04;letter-spacing:-.06em;margin:8mm 0}
+  .magazine-pdf-cover-title p{font-size:11pt}
+  .magazine-pdf-cover-foot{font-size:8pt;letter-spacing:.12em;border-top:1px solid #ffffff80;padding-top:6mm}
+  .magazine-pdf-contents{min-height:245mm;break-after:page;page-break-after:always}
+  .magazine-pdf-contents>.magazine-pdf-brand{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #f47721;padding-bottom:5mm}
+  .magazine-pdf-contents>.magazine-pdf-brand span{font-size:9pt;letter-spacing:.12em}
+  .magazine-pdf-contents>h1{font-size:28pt;letter-spacing:-.05em;margin:16mm 0 10mm}
+  .magazine-pdf-content-row{display:grid;grid-template-columns:12mm 1fr;gap:5mm;padding:7mm 0;border-bottom:1px solid #ddd;break-inside:avoid}
+  .magazine-pdf-content-row>span{font-size:13pt;color:#f47721;font-weight:700}
+  .magazine-pdf-content-row>div{display:flex;flex-direction:column;gap:2mm}
+  .magazine-pdf-content-row strong{font-size:12pt;line-height:1.35}
+  .magazine-pdf-content-row small{font-size:8pt;color:#666}
+  .magazine-pdf-article{display:block;position:relative;min-height:240mm;padding-bottom:18mm;break-before:page;page-break-before:always;break-inside:auto}
+  .magazine-pdf-article-meta{font-size:8pt;letter-spacing:.1em;color:#777;border-bottom:2px solid #f47721;padding-bottom:4mm;margin-bottom:10mm}
+  .magazine-pdf-article h1{font-size:26pt;line-height:1.12;letter-spacing:-.045em;margin:0 0 6mm;color:#171717}
+  .magazine-pdf-excerpt{font-size:12pt;line-height:1.55;color:#555;margin:0 0 8mm}
+  .magazine-pdf-article-cover{display:block;width:100%;max-height:105mm;object-fit:contain;margin:0 auto 8mm;break-inside:avoid}
+  .magazine-pdf-body{font-size:10.5pt;line-height:1.75;color:#222}
+  .magazine-pdf-body h2{font-size:17pt;line-height:1.25;margin:9mm 0 3mm;break-after:avoid}
+  .magazine-pdf-body h3{font-size:13pt;margin:7mm 0 2mm;break-after:avoid}
+  .magazine-pdf-body p{margin:0 0 4mm}
+  .magazine-pdf-body ul{padding-left:7mm;margin:3mm 0 5mm}
+  .magazine-pdf-body li{margin-bottom:2mm}
+  .magazine-pdf-body blockquote{margin:5mm 0;padding:3mm 5mm;border-left:3px solid #f47721;color:#555;background:#f7f7f7}
+  .magazine-pdf-body figure{margin:6mm 0;break-inside:avoid}
+  .magazine-pdf-body figure img{display:block;max-width:100%;max-height:115mm;margin:auto;object-fit:contain}
+  .magazine-pdf-body figcaption{font-size:8pt;color:#666;text-align:center;margin-top:2mm}
+  .magazine-pdf-source{font-size:8pt;color:#555;overflow-wrap:anywhere;margin-top:8mm}
+  .magazine-pdf-footer{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #ddd;padding-top:4mm;font-size:8pt;color:#777;letter-spacing:.08em}
+  a{color:inherit;text-decoration:none}
+}
