@@ -3311,3 +3311,26 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
  .magazine-issue-heading h2{font-size:22px}
 }
 @media(max-width:390px){.magazine-toggle span{display:none}.magazine-toggle{width:36px;padding:0}}
+
+/* Match the current MOSWEB white-and-orange publication theme. */
+.magazine-page{background:#fff;color:#171717;padding:34px 28px 60px;border-radius:3px}
+.magazine-masthead{border-bottom-color:#ddd}
+.magazine-masthead>strong,.magazine-kicker{color:#777}
+.magazine-intro h1{color:#111}
+.magazine-intro h1 span{color:#f47721}
+.magazine-intro p{color:#555}
+.magazine-stats{border-left-color:#ddd}
+.magazine-stats span{color:#777}
+.magazine-issue{border-top-color:#ddd}
+.magazine-issue-heading h2,.magazine-archive-heading h2{color:#171717}
+.magazine-issue-heading small{color:#777}
+.magazine-issue-heading>span,.magazine-archive-heading>span{color:#777}
+.magazine-story{border-top-color:#e5e5e5}
+.magazine-story-number,.magazine-story-copy small{color:#777}
+.magazine-story-copy strong{color:#171717}
+.magazine-story-copy em{color:#666}
+.magazine-story>span:last-child{color:#f47721}
+.magazine-story:hover .magazine-story-copy strong{color:#d96513}
+.magazine-archive-heading{border-top-color:#ddd}
+.magazine-footer-note{border-top-color:#ddd;color:#777}
+@media(max-width:700px){.magazine-page{padding:25px 16px 40px}}
