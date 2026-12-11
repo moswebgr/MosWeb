@@ -588,6 +588,15 @@ function Site() {
   const sharePathMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/)
   const currentPage = params.get('page') || (sharePathMatch ? 'article' : 'home')
 
+  if (params.get('page') === 'blog') {
+    params.set('page', 'news')
+    const query = params.toString()
+    window.history.replaceState({}, '', `${window.location.pathname}?${query}${window.location.hash}`)
+  }
+  const currentSlug = params.get('slug') || (sharePathMatch ? decodeURIComponent(sharePathMatch[1]) : null)
+  const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
+  const selectedCategory = params.get('category')
+
   useEffect(() => {
     if (!supabase || window.location.pathname === '/admin' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return
     let sessionId
@@ -611,14 +620,6 @@ function Site() {
       if (error) console.warn('MOSWEB analytics event was not recorded:', error.message)
     })
   }, [currentPage, currentSlug, selectedCategory])
-  if (params.get('page') === 'blog') {
-    params.set('page', 'news')
-    const query = params.toString()
-    window.history.replaceState({}, '', `${window.location.pathname}?${query}${window.location.hash}`)
-  }
-  const currentSlug = params.get('slug') || (sharePathMatch ? decodeURIComponent(sharePathMatch[1]) : null)
-  const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
-  const selectedCategory = params.get('category')
   const currentSearch = params.get('search') || ''
   const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
