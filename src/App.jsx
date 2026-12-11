@@ -3,26 +3,31 @@ import Admin from './Admin.jsx'
 import { supabase } from './lib/supabase.js'
 import './App.css'
 
+let siteCacheConfigPromise = null
+
 async function fetchSiteDataWithCache(cacheName, ttlField, query) {
-  let cacheConfig = null
-  try {
-    const { data } = await supabase.from('site_settings').select('cache_enabled, articles_cache_ttl, magazines_cache_ttl, cache_version').eq('id', 'global').maybeSingle()
-    cacheConfig = data
-  } catch { /* If cache settings are unavailable, fetch fresh data. */ }
+  if (!siteCacheConfigPromise) {
+    siteCacheConfigPromise = supabase.from('site_settings')
+      .select('cache_enabled, articles_cache_ttl, magazines_cache_ttl, cache_version')
+      .eq('id', 'global').maybeSingle()
+      .then(({ data, error }) => error ? null : data)
+      .catch(() => null)
+  }
+  const cacheConfig = await siteCacheConfigPromise
   const ttlSeconds = Number(cacheConfig?.[ttlField] || 0)
   const cacheEnabled = Boolean(cacheConfig?.cache_enabled) && ttlSeconds > 0
-  const cacheKey = cacheConfig ? `mosweb:data:${cacheName}:v${cacheConfig.cache_version}` : null
+  const cacheKey = cacheConfig ? `mosweb:data:${cacheName}` : null
   if (cacheEnabled && cacheKey) {
     try {
       const cached = JSON.parse(window.localStorage.getItem(cacheKey) || 'null')
-      if (cached?.savedAt && Date.now() - cached.savedAt < ttlSeconds * 1000 && Array.isArray(cached.data)) {
+      if (cached?.version === Number(cacheConfig.cache_version) && cached?.savedAt && Date.now() - cached.savedAt < ttlSeconds * 1000 && Array.isArray(cached.data)) {
         return { data: cached.data, error: null, fromCache: true }
       }
     } catch { /* Ignore malformed or unavailable browser cache. */ }
   }
   const result = await query()
   if (!result.error && Array.isArray(result.data) && cacheEnabled && cacheKey) {
-    try { window.localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), data: result.data })) } catch { /* Storage quota/private mode: continue without cache. */ }
+    try { window.localStorage.setItem(cacheKey, JSON.stringify({ version: Number(cacheConfig.cache_version), savedAt: Date.now(), data: result.data })) } catch { /* Storage quota/private mode: continue without cache. */ }
   }
   return result
 }
