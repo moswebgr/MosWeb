@@ -84,11 +84,13 @@ export default function Admin() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
-  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines'].includes(view) ? view : 'articles' })
+  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache'].includes(view) ? view : 'articles' })
   const [securityLogs, setSecurityLogs] = useState([])
   const [securitySearch, setSecuritySearch] = useState('')
   const [securityLoading, setSecurityLoading] = useState(false)
   const [securityRefresh, setSecurityRefresh] = useState(0)
+  const [cacheSettings, setCacheSettings] = useState({ cache_enabled: true, articles_cache_ttl: 300, magazines_cache_ttl: 900, cache_version: 1 })
+  const [cacheLoading, setCacheLoading] = useState(false)
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return }
@@ -139,6 +141,56 @@ export default function Admin() {
       })
     return () => { alive = false }
   }, [authorized, activeView, securityRefresh])
+
+  useEffect(() => {
+    if (!authorized || activeView !== 'cache' || !supabase) return
+    let alive = true
+    setCacheLoading(true)
+    supabase.from('site_settings').select('cache_enabled, articles_cache_ttl, magazines_cache_ttl, cache_version').eq('id', 'global').single()
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) setNotice('Δεν ήταν δυνατή η φόρτωση ρυθμίσεων cache: ' + error.message)
+        else setCacheSettings(data)
+        setCacheLoading(false)
+      })
+    return () => { alive = false }
+  }, [authorized, activeView])
+
+  const bumpSiteCache = async () => {
+    const { data, error } = await supabase.from('site_settings').select('cache_version').eq('id', 'global').single()
+    if (error) throw error
+    const { error: updateError } = await supabase.from('site_settings').update({ cache_version: Number(data.cache_version || 0) + 1, updated_at: new Date().toISOString() }).eq('id', 'global')
+    if (updateError) throw updateError
+  }
+
+  const saveCacheSettings = async (event) => {
+    event?.preventDefault()
+    setBusy(true)
+    setNotice('')
+    try {
+      const payload = { cache_enabled: cacheSettings.cache_enabled, articles_cache_ttl: Number(cacheSettings.articles_cache_ttl), magazines_cache_ttl: Number(cacheSettings.magazines_cache_ttl), cache_version: Number(cacheSettings.cache_version || 0) + 1, updated_at: new Date().toISOString() }
+      const { data, error } = await supabase.from('site_settings').update(payload).eq('id', 'global').select().single()
+      if (error) throw error
+      setCacheSettings(data)
+      setNotice('Οι ρυθμίσεις cache αποθηκεύτηκαν και η cache ανανεώθηκε.')
+    } catch (error) {
+      setNotice('Δεν αποθηκεύτηκαν οι ρυθμίσεις cache: ' + (error?.message || 'Άγνωστο σφάλμα'))
+    } finally { setBusy(false) }
+  }
+
+  const clearSiteCache = async () => {
+    setBusy(true)
+    setNotice('')
+    try {
+      await bumpSiteCache()
+      const { data, error } = await supabase.from('site_settings').select('cache_enabled, articles_cache_ttl, magazines_cache_ttl, cache_version').eq('id', 'global').single()
+      if (error) throw error
+      setCacheSettings(data)
+      setNotice('Η cache ακυρώθηκε. Οι επισκέπτες θα φορτώσουν την πιο πρόσφατη έκδοση περιεχομένου.')
+    } catch (error) {
+      setNotice('Δεν ήταν δυνατή η εκκαθάριση cache: ' + (error?.message || 'Άγνωστο σφάλμα'))
+    } finally { setBusy(false) }
+  }
 
   const counts = useMemo(() => ({
     all: articles.length,
@@ -252,6 +304,7 @@ export default function Admin() {
         ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
         : await supabase.from('articles').insert(payload).select().single()
       if (result.error) throw result.error
+      await bumpSiteCache()
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
       setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', '), secondary_keywords: (result.data.secondary_keywords || []).join(', ') })
@@ -280,7 +333,7 @@ export default function Admin() {
     if (!window.confirm(`Delete “${article.title}”? This cannot be undone.`)) return
     const { error } = await supabase.from('articles').delete().eq('id', article.id)
     if (error) setNotice(error.message)
-    else { setArticles((current) => current.filter((a) => a.id !== article.id)); if (editing === article.id) startNew(); setNotice('Το άρθρο διαγράφηκε.') }
+    else { await bumpSiteCache(); setArticles((current) => current.filter((a) => a.id !== article.id)); if (editing === article.id) startNew(); setNotice('Το άρθρο διαγράφηκε.') }
   }
 
   const startNewMagazine = () => {
@@ -360,6 +413,7 @@ export default function Admin() {
         ? await supabase.from('magazines').update(payload).eq('id', editingMagazine).select().single()
         : await supabase.from('magazines').insert(payload).select().single()
       if (result.error) throw result.error
+      await bumpSiteCache()
       setMagazines((current) => editingMagazine ? current.map((item) => item.id === editingMagazine ? result.data : item) : [result.data, ...current])
       setEditingMagazine(result.data.id)
       setMagazineForm({ ...result.data, published_at: result.data.published_at ? new Date(result.data.published_at).toISOString().slice(0, 10) : '' })
@@ -376,6 +430,7 @@ export default function Admin() {
     const { error } = await supabase.from('magazines').delete().eq('id', magazine.id)
     if (error) setNotice(error.message)
     else {
+      await bumpSiteCache()
       setMagazines((current) => current.filter((item) => item.id !== magazine.id))
       if (editingMagazine === magazine.id) startNewMagazine()
       setNotice('Το περιοδικό διαγράφηκε.')
@@ -399,9 +454,9 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : activeView !== 'security' && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
       {notice && <p className="admin-notice">{notice}</p>}
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
@@ -449,6 +504,16 @@ export default function Admin() {
       </section>}
       {activeView === 'magazines' && <section className="admin-article-list admin-magazine-list"><div className="admin-section-title"><div><p className="admin-eyebrow">MOSWEB DIGITAL EDITIONS</p><h2>Όλα τα περιοδικά.</h2></div><span className="admin-magazine-count">{magazines.length} εκδόσεις</span></div>
         {magazines.length === 0 ? <p className="admin-empty">Δεν υπάρχουν ακόμη περιοδικά. Δημιούργησε την πρώτη ψηφιακή έκδοση.</p> : <div className="admin-table-wrap"><table className="admin-table admin-magazine-table"><thead><tr><th>Εξώφυλλο</th><th>Περιοδικό</th><th>Ημερομηνία</th><th>Κατάσταση</th><th /></tr></thead><tbody>{magazines.map((magazine) => <tr key={magazine.id}><td>{magazine.cover_image_url ? <img className="admin-magazine-thumb" src={magazine.cover_image_url} alt="" /> : '—'}</td><td><strong>{magazine.title}</strong><small>{magazine.issue_number || magazine.slug}</small></td><td>{magazine.published_at ? new Date(magazine.published_at).toLocaleDateString('el-GR') : '—'}</td><td><span className={'admin-status ' + magazine.status}>{magazine.status === 'published' ? 'Δημοσιευμένο' : 'Πρόχειρο'}</span></td><td className="admin-row-actions"><button onClick={() => startEditMagazine(magazine)}>Επεξεργασία</button><button onClick={() => deleteMagazine(magazine)}>Διαγραφή</button></td></tr>)}</tbody></table></div>}
+      </section>}
+      {activeView === 'cache' && <section className="admin-editor admin-cache-settings">
+        <div className="admin-section-title"><div><p className="admin-eyebrow">PERFORMANCE / DELIVERY</p><h2>Ταχύτητα και προσωρινή αποθήκευση.</h2><p className="admin-cache-description">Ρυθμίσεις cache για τα δημοσιευμένα άρθρα και τα ψηφιακά περιοδικά.</p></div><span className="admin-cache-version">Έκδοση cache: {cacheSettings.cache_version}</span></div>
+        {cacheLoading ? <p className="admin-empty">Φόρτωση ρυθμίσεων…</p> : <form className="admin-form" onSubmit={saveCacheSettings}>
+          <label className="wide admin-cache-toggle"><span><strong>Ενεργοποίηση cache περιεχομένου</strong><small>Αποθήκευση άρθρων και περιοδικών στον browser για ταχύτερη επόμενη φόρτωση.</small></span><input type="checkbox" checked={Boolean(cacheSettings.cache_enabled)} onChange={(event) => setCacheSettings((current) => ({ ...current, cache_enabled: event.target.checked }))} /></label>
+          <label>Cache άρθρων<select value={cacheSettings.articles_cache_ttl} onChange={(event) => setCacheSettings((current) => ({ ...current, articles_cache_ttl: Number(event.target.value) }))}><option value={60}>1 λεπτό</option><option value={300}>5 λεπτά</option><option value={900}>15 λεπτά</option><option value={1800}>30 λεπτά</option><option value={3600}>1 ώρα</option><option value={21600}>6 ώρες</option><option value={86400}>24 ώρες</option><option value={0}>Χωρίς cache</option></select></label>
+          <label>Cache περιοδικών<select value={cacheSettings.magazines_cache_ttl} onChange={(event) => setCacheSettings((current) => ({ ...current, magazines_cache_ttl: Number(event.target.value) }))}><option value={60}>1 λεπτό</option><option value={300}>5 λεπτά</option><option value={900}>15 λεπτά</option><option value={1800}>30 λεπτά</option><option value={3600}>1 ώρα</option><option value={21600}>6 ώρες</option><option value={86400}>24 ώρες</option><option value={0}>Χωρίς cache</option></select></label>
+          <div className="wide admin-cache-note">Η cache ακυρώνεται αυτόματα όταν αποθηκεύεις, δημοσιεύεις ή διαγράφεις άρθρο ή περιοδικό. Η αλλαγή έκδοσης αναγκάζει τους επισκέπτες να λάβουν τα νέα δεδομένα.</div>
+          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={clearSiteCache}>↻ Εκκαθάριση Cache τώρα</button><button type="submit" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ρυθμίσεων'} <span>↗</span></button></div>
+        </form>}
       </section>}
       {activeView === 'security' && <section className="admin-security">
         <div className="admin-section-title">
