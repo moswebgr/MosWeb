@@ -84,13 +84,17 @@ export default function Admin() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
-  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache'].includes(view) ? view : 'articles' })
+  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics'].includes(view) ? view : 'articles' })
   const [securityLogs, setSecurityLogs] = useState([])
   const [securitySearch, setSecuritySearch] = useState('')
   const [securityLoading, setSecurityLoading] = useState(false)
   const [securityRefresh, setSecurityRefresh] = useState(0)
   const [cacheSettings, setCacheSettings] = useState({ cache_enabled: true, articles_cache_ttl: 300, magazines_cache_ttl: 900, cache_version: 1 })
   const [cacheLoading, setCacheLoading] = useState(false)
+  const [analyticsData, setAnalyticsData] = useState(null)
+  const [analyticsDays, setAnalyticsDays] = useState(30)
+  const [analyticsLoading, setAnalyticsLoading] = useState(false)
+  const [analyticsRefresh, setAnalyticsRefresh] = useState(0)
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return }
@@ -155,6 +159,19 @@ export default function Admin() {
       })
     return () => { alive = false }
   }, [authorized, activeView])
+
+  useEffect(() => {
+    if (!authorized || activeView !== 'analytics' || !supabase) return
+    let alive = true
+    setAnalyticsLoading(true)
+    supabase.rpc('get_site_analytics', { p_days: analyticsDays }).then(({ data, error }) => {
+      if (!alive) return
+      if (error) setNotice('Δεν ήταν δυνατή η φόρτωση των Analytics: ' + error.message)
+      else setAnalyticsData(data)
+      setAnalyticsLoading(false)
+    })
+    return () => { alive = false }
+  }, [authorized, activeView, analyticsDays, analyticsRefresh])
 
   const bumpSiteCache = async () => {
     const { data, error } = await supabase.from('site_settings').select('cache_version').eq('id', 'global').single()
@@ -454,9 +471,9 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
       {notice && <p className="admin-notice">{notice}</p>}
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
@@ -504,6 +521,37 @@ export default function Admin() {
       </section>}
       {activeView === 'magazines' && <section className="admin-article-list admin-magazine-list"><div className="admin-section-title"><div><p className="admin-eyebrow">MOSWEB DIGITAL EDITIONS</p><h2>Όλα τα περιοδικά.</h2></div><span className="admin-magazine-count">{magazines.length} εκδόσεις</span></div>
         {magazines.length === 0 ? <p className="admin-empty">Δεν υπάρχουν ακόμη περιοδικά. Δημιούργησε την πρώτη ψηφιακή έκδοση.</p> : <div className="admin-table-wrap"><table className="admin-table admin-magazine-table"><thead><tr><th>Εξώφυλλο</th><th>Περιοδικό</th><th>Ημερομηνία</th><th>Κατάσταση</th><th /></tr></thead><tbody>{magazines.map((magazine) => <tr key={magazine.id}><td>{magazine.cover_image_url ? <img className="admin-magazine-thumb" src={magazine.cover_image_url} alt="" /> : '—'}</td><td><strong>{magazine.title}</strong><small>{magazine.issue_number || magazine.slug}</small></td><td>{magazine.published_at ? new Date(magazine.published_at).toLocaleDateString('el-GR') : '—'}</td><td><span className={'admin-status ' + magazine.status}>{magazine.status === 'published' ? 'Δημοσιευμένο' : 'Πρόχειρο'}</span></td><td className="admin-row-actions"><button onClick={() => startEditMagazine(magazine)}>Επεξεργασία</button><button onClick={() => deleteMagazine(magazine)}>Διαγραφή</button></td></tr>)}</tbody></table></div>}
+      </section>}
+      {activeView === 'analytics' && <section className="admin-analytics">
+        <div className="admin-section-title">
+          <div><p className="admin-eyebrow">AUDIENCE / PERFORMANCE</p><h2>Η επισκεψιμότητα του MOSWEB.</h2><p className="admin-cache-description">Συγκεντρωτικά στατιστικά χωρίς αποθήκευση διευθύνσεων IP ή πλήρων URLs παραπομπής.</p></div>
+          <div className="admin-analytics-actions">
+            <select aria-label="Περίοδος Analytics" value={analyticsDays} onChange={(event) => setAnalyticsDays(Number(event.target.value))}><option value={7}>Τελευταίες 7 ημέρες</option><option value={30}>Τελευταίες 30 ημέρες</option><option value={90}>Τελευταίες 90 ημέρες</option></select>
+            <button className="admin-secondary" onClick={() => setAnalyticsRefresh((value) => value + 1)} disabled={analyticsLoading}>{analyticsLoading ? 'Φόρτωση…' : '↻ Ανανέωση'}</button>
+          </div>
+        </div>
+        {analyticsLoading && !analyticsData ? <p className="admin-empty">Φόρτωση Analytics…</p> : analyticsData ? <>
+          <div className="admin-analytics-kpis">
+            <div><span>Προβολές σελίδων</span><strong>{Number(analyticsData.pageviews || 0).toLocaleString('el-GR')}</strong><small>Page views</small></div>
+            <div><span>Επισκέψεις / sessions</span><strong>{Number(analyticsData.sessions || 0).toLocaleString('el-GR')}</strong><small>Μοναδικές συνεδρίες περιήγησης</small></div>
+            <div><span>Μέσες προβολές ανά συνεδρία</span><strong>{analyticsData.sessions ? (Number(analyticsData.pageviews || 0) / Number(analyticsData.sessions)).toLocaleString('el-GR', { maximumFractionDigits: 2 }) : '0'}</strong><small>Page views / sessions</small></div>
+          </div>
+          <div className="admin-analytics-grid">
+            <section className="admin-analytics-panel admin-analytics-wide"><div className="admin-analytics-panel-heading"><h3>Επισκέψεις ανά ημέρα</h3><span>Τελευταίες {analyticsDays} ημέρες</span></div>
+              <div className="admin-analytics-bars">{(analyticsData.daily || []).map((day) => { const max = Math.max(1, ...(analyticsData.daily || []).map((item) => Number(item.pageviews || 0))); const value = Number(day.pageviews || 0); return <div className="admin-analytics-bar-column" key={day.day} title={new Date(day.day + 'T12:00:00').toLocaleDateString('el-GR') + ': ' + value + ' προβολές'}><div className="admin-analytics-bar-track"><span style={{ height: Math.max(value ? 3 : 0, value / max * 100) + '%' }} /></div><small>{new Date(day.day + 'T12:00:00').toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' })}</small></div> })}</div>
+            </section>
+            <section className="admin-analytics-panel"><div className="admin-analytics-panel-heading"><h3>Δημοφιλέστερες σελίδες</h3><span>Top 10</span></div>
+              {(analyticsData.top_pages || []).length ? <div className="admin-analytics-list">{analyticsData.top_pages.map((item) => <div className="admin-analytics-list-row" key={item.name}><span title={item.name}>{item.name}</span><strong>{Number(item.value).toLocaleString('el-GR')}</strong></div>)}</div> : <p className="admin-empty">Δεν υπάρχουν ακόμη δεδομένα.</p>}
+            </section>
+            <section className="admin-analytics-panel"><div className="admin-analytics-panel-heading"><h3>Πηγές επισκεψιμότητας</h3><span>Referrers</span></div>
+              {(analyticsData.referrers || []).length ? <div className="admin-analytics-list">{analyticsData.referrers.map((item) => <div className="admin-analytics-list-row" key={item.name}><span>{item.name}</span><strong>{Number(item.value).toLocaleString('el-GR')}</strong></div>)}</div> : <p className="admin-empty">Δεν υπάρχουν ακόμη δεδομένα.</p>}
+            </section>
+            <section className="admin-analytics-panel"><div className="admin-analytics-panel-heading"><h3>Συσκευές</h3><span>Device type</span></div>
+              {(analyticsData.devices || []).length ? <div className="admin-analytics-list">{analyticsData.devices.map((item) => <div className="admin-analytics-list-row" key={item.name}><span>{({mobile:'Κινητά',desktop:'Υπολογιστές',tablet:'Tablet',unknown:'Άγνωστη'})[item.name] || item.name}</span><strong>{Number(item.value).toLocaleString('el-GR')}</strong></div>)}</div> : <p className="admin-empty">Δεν υπάρχουν ακόμη δεδομένα.</p>}
+            </section>
+          </div>
+          <p className="admin-analytics-footnote">Τα Analytics αρχίζουν να συλλέγουν δεδομένα από την ενεργοποίηση αυτής της έκδοσης. Δεν υπάρχουν αναδρομικά στατιστικά για παλαιότερες επισκέψεις.</p>
+        </> : <p className="admin-empty">Δεν ήταν δυνατή η φόρτωση των δεδομένων.</p>}
       </section>}
       {activeView === 'cache' && <section className="admin-editor admin-cache-settings">
         <div className="admin-section-title"><div><p className="admin-eyebrow">PERFORMANCE / DELIVERY</p><h2>Ταχύτητα και προσωρινή αποθήκευση.</h2><p className="admin-cache-description">Ρυθμίσεις cache για τα δημοσιευμένα άρθρα και τα ψηφιακά περιοδικά.</p></div><span className="admin-cache-version">Έκδοση cache: {cacheSettings.cache_version}</span></div>
