@@ -3386,3 +3386,43 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
   .magazine-pdf-footer{position:absolute;bottom:0;left:0;right:0;border-top:1px solid #ddd;padding-top:4mm;font-size:8pt;color:#777;letter-spacing:.08em}
   a{color:inherit;text-decoration:none}
 }
+
+
+/* Real PDF-first MOSWEB Magazine */
+.magazine-current-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;padding:24px 0 16px;border-top:1px solid #ddd}
+.magazine-current-heading small{font:9px 'DM Mono',monospace;letter-spacing:.14em;color:#f47721}
+.magazine-current-heading h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.05em;margin:7px 0;color:#171717;text-transform:capitalize}
+.magazine-current-heading p{font-size:12px;color:#666;margin:0}
+.magazine-open-pdf{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;background:#f47721;color:#fff;text-decoration:none;font:700 10px Arial,sans-serif;letter-spacing:.08em;border-radius:3px;white-space:nowrap}
+.magazine-open-pdf:hover{background:#d96513}
+.magazine-pdf-viewer{width:100%;height:min(78vh,1000px);min-height:580px;background:#e8e8e8;border:1px solid #d5d5d5;overflow:hidden}
+.magazine-pdf-viewer iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.magazine-pdf-mobile-link{display:none;padding:12px 14px;background:#f4f4f2;border:1px solid #ddd;border-top:0}
+.magazine-pdf-mobile-link a{display:flex;justify-content:space-between;align-items:center;color:#171717;text-decoration:none;font-size:12px;font-weight:700}
+.magazine-pdf-mobile-link span{color:#f47721;font-size:18px}
+.magazine-archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.magazine-archive-card{display:flex;align-items:center;gap:14px;min-width:0;padding:17px;border:1px solid #deded9;background:#fff;color:#171717;text-decoration:none;transition:border-color .2s,transform .2s}
+.magazine-archive-card:hover{border-color:#f47721;transform:translateY(-2px)}
+.magazine-archive-card-icon,.magazine-upcoming-icon{width:44px;height:54px;display:grid;place-items:center;flex:none;background:#f6eee8;color:#f47721}
+.magazine-archive-card-icon svg,.magazine-upcoming-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.magazine-archive-card-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.magazine-archive-card-copy small,.magazine-upcoming-issue small{font:9px 'DM Mono',monospace;letter-spacing:.07em;color:#777}
+.magazine-archive-card-copy strong,.magazine-upcoming-issue strong{font-size:15px;text-transform:capitalize}
+.magazine-archive-card-copy em{font-size:11px;color:#f47721;font-style:normal}
+.magazine-archive-card-arrow{margin-left:auto;color:#f47721;font-size:20px}
+.magazine-no-archive{font-size:12px;color:#777;padding:16px 0}
+.magazine-upcoming-issue{display:flex;align-items:center;gap:15px;padding:19px;margin-top:18px;background:#f7f7f5;border:1px dashed #d1d1cb}
+.magazine-upcoming-issue>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.magazine-upcoming-issue p{font-size:11px;color:#666;margin:0;line-height:1.5}
+.magazine-coming-soon{margin-left:auto;font:9px 'DM Mono',monospace;color:#999;white-space:nowrap}
+@media(max-width:700px){
+ .magazine-current-heading{align-items:flex-start;flex-direction:column}
+ .magazine-open-pdf{width:100%;box-sizing:border-box}
+ .magazine-pdf-viewer{height:68vh;min-height:430px}
+ .magazine-pdf-mobile-link{display:block}
+ .magazine-archive-grid{grid-template-columns:1fr}
+ .magazine-archive-card{padding:14px}
+ .magazine-upcoming-issue{align-items:flex-start;padding:14px}
+ .magazine-upcoming-icon{width:38px;height:46px}
+ .magazine-coming-soon{font-size:8px}
+}
