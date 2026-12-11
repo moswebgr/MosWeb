@@ -17,6 +17,48 @@ const slugify = (value) => value.toLowerCase().trim()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 
+async function prependMagazineCover(sourcePdfUrl, coverImageUrl) {
+  const [pdfResponse, coverResponse] = await Promise.all([fetch(sourcePdfUrl), fetch(coverImageUrl)])
+  if (!pdfResponse.ok || !coverResponse.ok) throw new Error('Δεν ήταν δυνατή η λήψη του PDF ή του εξώφυλλου.')
+  const sourcePdf = await PDFDocument.load(await pdfResponse.arrayBuffer())
+  const outputPdf = await PDFDocument.create()
+  const coverBytes = await coverResponse.arrayBuffer()
+  const contentType = coverResponse.headers.get('content-type') || ''
+  const isPng = contentType.includes('png') || /\\.png($|\\?)/i.test(coverImageUrl)
+  const isJpeg = contentType.includes('jpeg') || contentType.includes('jpg') || /\\.jpe?g($|\\?)/i.test(coverImageUrl)
+  let coverImage
+  if (isPng) {
+    coverImage = await outputPdf.embedPng(coverBytes)
+  } else if (isJpeg) {
+    coverImage = await outputPdf.embedJpg(coverBytes)
+  } else {
+    const bitmap = await createImageBitmap(new Blob([coverBytes], { type: contentType }))
+    const canvas = document.createElement('canvas')
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    canvas.getContext('2d').drawImage(bitmap, 0, 0)
+    bitmap.close()
+    const jpegBlob = await new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Δεν ήταν δυνατή η μετατροπή της εικόνας.')), 'image/jpeg', 0.94))
+    coverImage = await outputPdf.embedJpg(await jpegBlob.arrayBuffer())
+  }
+  const pageWidth = 595.28
+  const pageHeight = 841.89
+  const scale = Math.max(pageWidth / coverImage.width, pageHeight / coverImage.height)
+  const drawWidth = coverImage.width * scale
+  const drawHeight = coverImage.height * scale
+  const coverPage = outputPdf.addPage([pageWidth, pageHeight])
+  coverPage.drawImage(coverImage, {
+    x: (pageWidth - drawWidth) / 2,
+    y: (pageHeight - drawHeight) / 2,
+    width: drawWidth,
+    height: drawHeight,
+  })
+  const originalPages = await outputPdf.copyPages(sourcePdf, sourcePdf.getPageIndices())
+  originalPages.forEach((page) => outputPdf.addPage(page))
+  return outputPdf.save()
+}
+
+
 const countryName = (code) => {
   if (!code || !/^[A-Z]{2}$/.test(code)) return 'Άγνωστη'
   try {
