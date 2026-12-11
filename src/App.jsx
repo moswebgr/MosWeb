@@ -587,6 +587,30 @@ function Site() {
   const params = new URLSearchParams(window.location.search)
   const sharePathMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/)
   const currentPage = params.get('page') || (sharePathMatch ? 'article' : 'home')
+
+  useEffect(() => {
+    if (!supabase || window.location.pathname === '/admin' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return
+    let sessionId
+    try {
+      sessionId = window.sessionStorage.getItem('mosweb_analytics_session')
+      if (!sessionId) {
+        sessionId = crypto.randomUUID()
+        window.sessionStorage.setItem('mosweb_analytics_session', sessionId)
+      }
+    } catch { sessionId = crypto.randomUUID() }
+    const allowedParams = new URLSearchParams()
+    allowedParams.set('page', currentPage)
+    if (selectedCategory) allowedParams.set('category', selectedCategory.slice(0, 120))
+    if (currentSlug) allowedParams.set('slug', currentSlug.slice(0, 180))
+    const pagePath = `${window.location.pathname}?${allowedParams.toString()}`.slice(0, 500)
+    let referrerDomain = null
+    try { if (document.referrer) referrerDomain = new URL(document.referrer).hostname.slice(0, 255) } catch { /* Ignore malformed referrers. */ }
+    const width = window.innerWidth
+    const deviceType = width <= 767 ? 'mobile' : width <= 1024 ? 'tablet' : 'desktop'
+    supabase.from('site_analytics_pageviews').insert({ session_id: sessionId, page_path: pagePath, referrer_domain: referrerDomain, device_type: deviceType }).then(({ error }) => {
+      if (error) console.warn('MOSWEB analytics event was not recorded:', error.message)
+    })
+  }, [currentPage, currentSlug, selectedCategory])
   if (params.get('page') === 'blog') {
     params.set('page', 'news')
     const query = params.toString()
