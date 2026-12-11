@@ -489,20 +489,20 @@ function MagazinePage({ articles = [] }) {
   })()
   const renderArchiveIssue = (issue) => <a className="magazine-archive-card" href={pdfUrl(issue.key)} target="_blank" rel="noopener noreferrer" key={issue.key}>
     <span className="magazine-archive-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8M8 8.5h3" /></svg></span>
-    <span className="magazine-archive-card-copy"><small>ΤΕΥΧΟΣ {issue.key} · {issue.articles.length} ΑΡΘΡΑ</small><strong>{issueLabel(issue.key)}</strong><em>Άνοιγμα πλήρους PDF</em></span>
+    <span className="magazine-archive-card-copy"><small>ΤΕΥΧΟΣ {issue.key}</small><strong>{issueLabel(issue.key)}</strong><em>Άνοιγμα πλήρους PDF</em></span>
     <span className="magazine-archive-card-arrow">↗</span>
   </a>
   return <section className="magazine-page section-wrap">
     <div className="magazine-masthead"><span className="section-label"><span>MOSWEB</span> / ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span><strong>100% ΔΩΡΕΑΝ · ΧΩΡΙΣ ΣΥΝΔΡΟΜΗ</strong></div>
-    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>του MOSWEB.</span></h1><p>Κάθε μήνα ένα νέο τεύχος σε PDF, με την αρθρογραφία του MOSWEB συγκεντρωμένη σε ένα κανονικό ψηφιακό περιοδικό. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{articles.length}</strong><span>ΔΗΜΟΣΙΕΥΜΕΝΑ ΑΡΘΡΑ</span><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
+    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>του MOSWEB.</span></h1><p>Κάθε μήνα ένα νέο τεύχος σε PDF, με την ύλη του MOSWEB συγκεντρωμένη σε ένα κανονικό ψηφιακό περιοδικό. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
     {latestIssue ? <>
-      <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{issueLabel(latestIssue.key)}</h2><p>{latestIssue.articles.length} άρθρα · Δωρεάν PDF περιοδικό</p></div><a href={pdfUrl(latestIssue.key)} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div>
+      <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{issueLabel(latestIssue.key)}</h2><p>Πλήρες ψηφιακό τεύχος · Δωρεάν PDF</p></div><a href={pdfUrl(latestIssue.key)} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div>
       <div className="magazine-pdf-viewer"><iframe title={'MOSWEB Magazine ' + latestIssue.key} src={pdfUrl(latestIssue.key) + '#toolbar=1&navpanes=0&view=FitH'} loading="lazy" /></div>
       <div className="magazine-pdf-mobile-link"><a href={pdfUrl(latestIssue.key)} target="_blank" rel="noopener noreferrer">Άνοιγμα PDF σε πλήρη οθόνη <span>↗</span></a></div>
       <div className="magazine-archive-heading"><h2>Αρχείο τευχών</h2><span>{archiveIssues.length} παλαιότερα τεύχη</span></div>
       {archiveIssues.length ? <div className="magazine-archive-grid">{archiveIssues.map(renderArchiveIssue)}</div> : <p className="magazine-no-archive">Το αρχείο θα εμπλουτίζεται αυτόματα με κάθε νέο μηνιαίο τεύχος.</p>}
-      <div className="magazine-upcoming-issue"><span className="magazine-upcoming-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8" /></svg></span><div><small>ΕΠΟΜΕΝΟ ΤΕΥΧΟΣ · ΠΡΟΣΕΧΩΣ</small><strong>{issueLabel(upcomingKey)}</strong><p>Θα κυκλοφορήσει με τα άρθρα που θα δημοσιευτούν μέσα στον μήνα.</p></div><span className="magazine-coming-soon">ΠΡΟΣΕΧΩΣ</span></div>
-    </> : <p className="tech-empty">Δεν υπάρχουν ακόμη δημοσιευμένα άρθρα για να δημιουργηθεί το πρώτο τεύχος.</p>}
+      <div className="magazine-upcoming-issue"><span className="magazine-upcoming-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8" /></svg></span><div><small>ΕΠΟΜΕΝΟ ΤΕΥΧΟΣ · ΠΡΟΣΕΧΩΣ</small><strong>{issueLabel(upcomingKey)}</strong><p>Νέο τεύχος MOSWEB, σύντομα διαθέσιμο σε PDF.</p></div><span className="magazine-coming-soon">ΠΡΟΣΕΧΩΣ</span></div>
+    </> : <p className="tech-empty">Το πρώτο τεύχος MOSWEB θα εμφανιστεί εδώ μόλις κυκλοφορήσει.</p>}
     <div className="magazine-footer-note">MOSWEB MAGAZINE · ΚΑΘΕ ΜΗΝΑ ΝΕΟ ΔΩΡΕΑΝ PDF</div>
   </section>
 }
