@@ -3445,3 +3445,27 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
 .magazine-current-cover{display:block;width:auto;max-width:min(100%,520px);max-height:620px;object-fit:contain;box-shadow:0 12px 34px #00000018}
 .magazine-archive-cover{display:block;width:76px;height:104px;flex:0 0 76px;object-fit:cover;border:1px solid #ddd;background:#f4f4f4}
 @media(max-width:600px){.magazine-current-cover-wrap{padding:12px;margin-bottom:18px}.magazine-current-cover{max-height:480px}.magazine-archive-cover{width:60px;height:84px;flex-basis:60px}}
+
+
+/* Make the full-screen navigation independently scrollable on short screens. */
+.fullscreen-menu {
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  align-items: flex-start;
+}
+
+.fullscreen-menu-inner {
+  flex: 0 0 auto;
+  margin-block: auto;
+  min-height: min(690px, calc(100dvh - 165px));
+}
+
+@media (max-width: 700px) {
+  .fullscreen-menu-inner {
+    min-height: min(690px, calc(100dvh - 118px));
+  }
+}
