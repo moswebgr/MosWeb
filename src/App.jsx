@@ -670,7 +670,7 @@ function Site() {
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
       terms: 'Όροι Χρήσης',
       about: 'Σχετικά με το MOSWEB | Τεχνολογία με απλά βήματα',
-      contact: 'Επικοινωνία | MOSWEB',
+      contact: 'Επικοινωνία',
     }
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
