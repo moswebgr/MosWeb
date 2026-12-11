@@ -341,3 +341,15 @@
 .admin-magazine-table{min-width:720px}
 .admin-magazine-thumb{display:block;width:54px;height:72px;object-fit:cover;border:1px solid var(--mw-line);background:#f6f6f6}
 .admin-magazine-table td{vertical-align:middle}
+
+
+/* MOSWEB cache settings */
+.admin-cache-description{margin:8px 0 0;color:#666;font-size:12px;line-height:1.6}
+.admin-cache-version{padding:8px 10px;border:1px solid var(--mw-line);color:#777;font:10px 'DM Mono',monospace;white-space:nowrap}
+.admin-cache-toggle{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--mw-line);background:#fafafa}
+.admin-cache-toggle>span{display:flex;flex-direction:column;gap:6px}
+.admin-cache-toggle strong{color:#171717;font-size:13px}
+.admin-cache-toggle small{color:#666;font-size:11px;font-weight:400}
+.admin-cache-toggle input{width:20px!important;height:20px;accent-color:var(--mw-accent)}
+.admin-cache-note{padding:14px;border-left:3px solid var(--mw-accent);background:#fff6ef;color:#75401e;font-size:11px;line-height:1.7}
+@media(max-width:600px){.admin-cache-version{white-space:normal}.admin-cache-toggle{align-items:flex-start!important;gap:12px}.admin-cache-toggle input{flex:none}}
