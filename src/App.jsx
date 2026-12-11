@@ -665,7 +665,7 @@ function Site() {
     const pageTitles = {
       home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
       news: 'Τεχνολογικά νέα, άρθρα και πρακτικοί οδηγοί',
-      topics: 'Κατηγορίες τεχνολογίας',
+      topics: 'Τεχνολογικά Νέα - Κατηγορίες',
       privacy: 'Πολιτική Απορρήτου και Cookies',
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
       terms: 'Όροι Χρήσης',
@@ -688,8 +688,8 @@ function Site() {
         ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
         : currentPage === 'news' && selectedCategory
           ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
-          : currentPage === 'about'
-            ? pageTitles.about
+          : currentPage === 'about' || currentPage === 'topics'
+            ? pageTitles[currentPage]
             : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
     const description = isNotFound
       ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
