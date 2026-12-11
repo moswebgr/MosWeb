@@ -487,13 +487,34 @@ function MagazinePage({ articles = [] }) {
         <div className="magazine-cover-bottom"><span>{issue.articles.length} ΑΡΘΡΑ</span><span>ΔΩΡΕΑΝ ΕΚΔΟΣΗ</span></div>
       </div>
       <div className="magazine-issue-content">
-        <div className="magazine-issue-heading"><div><small>{featured ? 'ΤΡΕΧΟΝ ΤΕΥΧΟΣ' : 'ΑΡΧΕΙΟ ΤΕΥΧΩΝ'}</small><h2>{label}</h2></div><span>{issue.articles.length} άρθρα</span></div>
+        <div className="magazine-issue-heading"><div><small>{featured ? 'ΤΡΕΧΟΝ ΤΕΥΧΟΣ' : 'ΑΡΧΕΙΟ ΤΕΥΧΩΝ'}</small><h2>{label}</h2></div><span>{issue.articles.length} άρθρα</span><button className="magazine-pdf-button" type="button" onClick={() => { document.body.dataset.magazinePrintIssue = issue.key; const cleanup = () => { delete document.body.dataset.magazinePrintIssue }; window.addEventListener('afterprint', cleanup, { once: true }); window.print(); }}>↓ ΑΠΟΘΗΚΕΥΣΗ PDF</button></div>
         {issue.articles.map((article, index) => <a className="magazine-story" href={'/share/' + encodeURIComponent(article.slug)} key={article.slug}>
           <span className="magazine-story-number">{String(index + 1).padStart(2, '0')}</span>
           {article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span className="magazine-story-placeholder">MW</span>}
           <span className="magazine-story-copy"><small>{article.category} · {new Date(article.published_at || article.created_at).toLocaleDateString('el-GR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/Athens' })}</small><strong>{article.title}</strong><em>{article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.'}</em></span>
           <span aria-hidden="true">↗</span>
         </a>)}
+      </div>
+      <div className="magazine-print-edition">
+        <div className="magazine-pdf-cover">
+          <div className="magazine-pdf-brand">MOSWEB</div><div className="magazine-pdf-subtitle">ΤΕΧΝΟΛΟΓΙΚΟ ΠΕΡΙΟΔΙΚΟ · ΔΩΡΕΑΝ ΕΚΔΟΣΗ</div>
+          {first.cover_image_url && <img src={first.cover_image_url} alt="" />}
+          <div className="magazine-pdf-cover-title"><span>ΤΕΥΧΟΣ {issue.key}</span><h1>{label}</h1><p>Τεχνολογία · Επιχειρήσεις · Ψηφιακός κόσμος</p></div>
+          <div className="magazine-pdf-cover-foot">{issue.articles.length} ΑΡΘΡΑ · WWW.MOSWEB.GR</div>
+        </div>
+        <div className="magazine-pdf-contents">
+          <div className="magazine-pdf-brand">MOSWEB <span>ΠΕΡΙΕΧΟΜΕΝΑ</span></div><h1>Σε αυτό το τεύχος</h1>
+          {issue.articles.map((article, index) => <div className="magazine-pdf-content-row" key={article.slug}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{article.title}</strong><small>{article.category || 'MOSWEB'}</small></div></div>)}
+        </div>
+        {issue.articles.map((article, index) => <article className="magazine-pdf-article" key={article.slug}>
+          <div className="magazine-pdf-article-meta">MOSWEB MAGAZINE · {article.category || 'ΤΕΧΝΟΛΟΓΙΑ'} · ΑΡΘΡΟ {index + 1}</div>
+          <h1>{article.title}</h1>
+          <p className="magazine-pdf-excerpt">{article.excerpt}</p>
+          {article.cover_image_url && <img className="magazine-pdf-article-cover" src={article.cover_image_url} alt={article.title} />}
+          <div className="magazine-pdf-body"><ArticleBody blocks={article.body || []} /></div>
+          {article.source && <p className="magazine-pdf-source">Πηγή: {article.source}</p>}
+          <div className="magazine-pdf-footer">MOSWEB.GR · {label}</div>
+        </article>)}
       </div>
     </section>
   }
@@ -862,7 +883,6 @@ function Site() {
         >
           <span /><span />
         </button>
-        <a className={`magazine-toggle ${currentPage === 'magazine' ? 'is-active' : ''}`} href='/?page=magazine' aria-label='Άνοιγμα MOSWEB Magazine' title='MOSWEB Magazine'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 4.5h16v15H4zM8 4.5v15M11 8h6M11 11h6M11 14h6' /></svg><span>Magazine</span></a>
         <button
           className={`push-toggle ${pushState === 'active' ? 'is-active' : ''}`}
           type="button"
