@@ -477,8 +477,10 @@ function MagazinePage({ magazines = [] }) {
     <div className="magazine-masthead"><span className="section-label"><span>MOSWEB</span> / ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span><strong>100% ΔΩΡΕΑΝ · ΧΩΡΙΣ ΣΥΝΔΡΟΜΗ</strong></div>
     <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>του MOSWEB.</span></h1><p>Κάθε τεύχος του MOSWEB σε PDF, με το δικό του εξώφυλλο. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
     {latestIssue ? <>
-      <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{latestIssue.title}</h2><p>{issueLabel(latestIssue)} · Πλήρες ψηφιακό τεύχος · Δωρεάν PDF</p></div><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div>
-      {latestIssue.cover_image_url && <div className="magazine-current-cover-wrap"><img className="magazine-current-cover" src={latestIssue.cover_image_url} alt={'Εξώφυλλο ' + latestIssue.title} /></div>}
+      <div className="magazine-featured-issue">
+        {latestIssue.cover_image_url ? <div className="magazine-current-cover-wrap"><img className="magazine-current-cover" src={latestIssue.cover_image_url} alt={'Εξώφυλλο ' + latestIssue.title} /></div> : <div className="magazine-current-cover-placeholder"><span>MOSWEB</span><strong>{issueLabel(latestIssue)}</strong><small>ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</small></div>}
+        <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{latestIssue.title}</h2><p>{issueLabel(latestIssue)} · Πλήρες ψηφιακό τεύχος · Δωρεάν PDF</p><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div></div>
+      </div>
       <div className="magazine-pdf-viewer"><iframe title={latestIssue.title} src={latestIssue.pdf_url + '#toolbar=1&navpanes=0&view=FitH'} loading="lazy" /></div>
       <div className="magazine-pdf-mobile-link"><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer">Άνοιγμα PDF σε πλήρη οθόνη <span>↗</span></a></div>
       <div className="magazine-archive-heading"><h2>Αρχείο τευχών</h2><span>{archiveIssues.length} παλαιότερα τεύχη</span></div>
