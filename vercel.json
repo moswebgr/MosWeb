@@ -37,6 +37,33 @@
         {
           "type": "query",
           "key": "page",
+          "value": "news|blog"
+        },
+        {
+          "type": "query",
+          "key": "category",
+          "value": "(?<category>.+)"
+        }
+      ],
+      "destination": "/api/page-og?page=news&category=:category"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "(?<page>news|blog|topics|contact|privacy|gdpr|terms)"
+        }
+      ],
+      "destination": "/api/page-og?page=:page"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
           "value": "article"
         },
         {
