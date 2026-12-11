@@ -15,15 +15,20 @@ create table if not exists public.magazines (
 create index if not exists magazines_publication_idx on public.magazines(status, published_at desc);
 alter table public.magazines enable row level security;
 
+drop policy if exists "Public can read published magazines" on public.magazines;
 create policy "Public can read published magazines" on public.magazines
 for select to anon, authenticated using (status = 'published');
+drop policy if exists "MosWeb admins can read all magazines" on public.magazines;
 create policy "MosWeb admins can read all magazines" on public.magazines
 for select to authenticated using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "MosWeb admins can insert magazines" on public.magazines;
 create policy "MosWeb admins can insert magazines" on public.magazines
 for insert to authenticated with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "MosWeb admins can update magazines" on public.magazines;
 create policy "MosWeb admins can update magazines" on public.magazines
 for update to authenticated using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
 with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "MosWeb admins can delete magazines" on public.magazines;
 create policy "MosWeb admins can delete magazines" on public.magazines
 for delete to authenticated using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 grant select on public.magazines to anon, authenticated;
@@ -36,6 +41,7 @@ begin
   return new;
 end;
 $$;
+drop trigger if exists magazines_updated_at on public.magazines;
 create trigger magazines_updated_at before update on public.magazines
 for each row execute function public.set_magazine_updated_at();
 
@@ -43,12 +49,16 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('magazine-assets', 'magazine-assets', true, 52428800, array['application/pdf','image/jpeg','image/png','image/webp'])
 on conflict (id) do update set public = true, file_size_limit = 52428800,
   allowed_mime_types = array['application/pdf','image/jpeg','image/png','image/webp'];
+drop policy if exists "Public can view magazine assets" on storage.objects;
 create policy "Public can view magazine assets" on storage.objects
 for select to anon, authenticated using (bucket_id = 'magazine-assets');
+drop policy if exists "MosWeb admins can upload magazine assets" on storage.objects;
 create policy "MosWeb admins can upload magazine assets" on storage.objects
 for insert to authenticated with check (bucket_id = 'magazine-assets' and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "MosWeb admins can update magazine assets" on storage.objects;
 create policy "MosWeb admins can update magazine assets" on storage.objects
 for update to authenticated using (bucket_id = 'magazine-assets' and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
 with check (bucket_id = 'magazine-assets' and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "MosWeb admins can delete magazine assets" on storage.objects;
 create policy "MosWeb admins can delete magazine assets" on storage.objects
 for delete to authenticated using (bucket_id = 'magazine-assets' and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
