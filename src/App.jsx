@@ -530,6 +530,18 @@ function Site() {
   const [pushState, setPushState] = useState('checking')
   const [pushBusy, setPushBusy] = useState(false)
   const [pushMessage, setPushMessage] = useState('')
+  const [siteSeoSettings, setSiteSeoSettings] = useState({})
+
+  useEffect(() => {
+    let active = true
+    if (!supabase) return
+    supabase.from('site_settings').select('seo_settings').eq('id', 'global').maybeSingle()
+      .then(({ data, error }) => {
+        if (!active || error) return
+        setSiteSeoSettings(data?.seo_settings || {})
+      })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -781,7 +793,8 @@ function Site() {
       about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.',
       contact: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
     }
-    const title = isNotFound
+    const pageSeo = !selectedArticle && !currentSearch && !isNotFound ? (siteSeoSettings[currentPage] || {}) : {}
+    const baseTitle = isNotFound
       ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
       : selectedArticle
         ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
@@ -794,16 +807,19 @@ function Site() {
               : currentPage === 'home'
                 ? pageTitles.home
                 : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
-    const description = isNotFound
+    const title = pageSeo.title?.trim() || baseTitle
+    const baseDescription = isNotFound
       ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
-    const canonicalUrl = selectedArticle
+    const description = pageSeo.description?.trim() || baseDescription
+    const defaultCanonicalUrl = selectedArticle
       ? (selectedArticle.canonical_url || `${baseUrl}?page=article&slug=${encodeURIComponent(selectedArticle.slug)}`)
       : currentPage === 'news' && selectedCategory
         ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
         : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
           ? `${baseUrl}?page=${currentPage}`
           : baseUrl
+    const canonicalUrl = /^https:\/\//i.test(pageSeo.canonical_url || '') ? pageSeo.canonical_url.trim() : defaultCanonicalUrl
     const setMeta = (selector, attribute, value) => {
       let element = document.head.querySelector(selector)
       if (!element) {
@@ -822,6 +838,9 @@ function Site() {
     if (selectedArticle?.og_image || selectedArticle?.cover_image_url) {
       setMeta('meta[property="og:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
       setMeta('meta[name="twitter:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
+    } else if (pageSeo.og_image?.trim()) {
+      setMeta('meta[property="og:image"]', 'content', pageSeo.og_image.trim())
+      setMeta('meta[name="twitter:image"]', 'content', pageSeo.og_image.trim())
     } else if (!selectedArticle && currentPage === 'home') {
       setMeta('meta[property="og:image"]', 'content', `${baseUrl}/mosweb-favicon-share.png`)
       setMeta('meta[name="twitter:image"]', 'content', `${baseUrl}/mosweb-favicon-share.png`)
@@ -831,7 +850,7 @@ function Site() {
     if (selectedArticle?.focus_keyword || selectedArticle?.secondary_keywords?.length) {
       setMeta('meta[name="keywords"]', 'content', [selectedArticle.focus_keyword, ...(selectedArticle.secondary_keywords || [])].filter(Boolean).join(', '))
     }
-    setMeta('meta[name="robots"]', 'content', isNotFound || currentSearch ? 'noindex,follow' : (selectedArticle?.robots || 'index,follow,max-image-preview:large'))
+    setMeta('meta[name="robots"]', 'content', isNotFound || currentSearch ? 'noindex,follow' : (pageSeo.robots || selectedArticle?.robots || 'index,follow,max-image-preview:large'))
     let canonical = document.head.querySelector('link[rel="canonical"]')
     if (!canonical) {
       canonical = document.createElement('link')
@@ -858,7 +877,7 @@ function Site() {
       name: siteName,
       url: baseUrl,
       inLanguage: 'el-GR',
-      description: pageDescriptions.home,
+      description: pageSeo.description || pageDescriptions.home,
       publisher: { '@type': 'Organization', name: siteName, url: baseUrl },
     }
     let schema = document.getElementById('mosweb-page-schema')
@@ -870,7 +889,7 @@ function Site() {
     }
     if (structuredData) schema.textContent = JSON.stringify(structuredData)
     else schema.remove()
-  }, [currentPage, currentSlug, selectedArticle, selectedCategory, currentSearch, isNotFound])
+  }, [currentPage, currentSlug, selectedArticle, selectedCategory, currentSearch, isNotFound, siteSeoSettings])
 
   useEffect(() => {
     const updateProgress = () => {
