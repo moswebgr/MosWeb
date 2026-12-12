@@ -1,4 +1,46 @@
 {
+  "routes": [
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "about" }],
+      "dest": "/api/about-og"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "topics" }],
+      "dest": "/api/page-og?page=topics"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "news" }],
+      "dest": "/api/page-og?page=news"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "blog" }],
+      "dest": "/api/page-og?page=blog"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "contact" }],
+      "dest": "/api/page-og?page=contact"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "privacy" }],
+      "dest": "/api/page-og?page=privacy"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "gdpr" }],
+      "dest": "/api/page-og?page=gdpr"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "terms" }],
+      "dest": "/api/page-og?page=terms"
+    }
+  ],
   "rewrites": [
     {
       "source": "/rss.xml",
