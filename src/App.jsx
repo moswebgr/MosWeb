@@ -761,7 +761,7 @@ function Site() {
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
       home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
-      news: 'Τεχνολογικά νέα, άρθρα και πρακτικοί οδηγοί',
+      news: 'ΆΡΘΡΑ',
       magazine: 'MOSWEB Magazine — Ψηφιακό τεχνολογικό περιοδικό',
       topics: 'Τεχνολογικά Νέα - Κατηγορίες',
       privacy: 'Πολιτική Απορρήτου και Cookies',
@@ -787,9 +787,11 @@ function Site() {
         ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
         : currentPage === 'news' && selectedCategory
           ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
-          : currentPage === 'about' || currentPage === 'topics'
-            ? pageTitles[currentPage]
-            : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
+          : currentPage === 'news'
+            ? 'ΆΡΘΡΑ'
+            : currentPage === 'about' || currentPage === 'topics'
+              ? pageTitles[currentPage]
+              : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
     const description = isNotFound
       ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
