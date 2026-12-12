@@ -16,7 +16,7 @@ function setMeta(html, attribute, name, content) {
 
 const pages = {
   home: {
-    title: 'Όλες οι Ειδήσεις Στην Οθόνη Σου',
+    title: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση',
     description: 'Όλες οι ειδήσεις και οι εξελίξεις από τον κόσμο της τεχνολογίας, συγκεντρωμένες στην οθόνη σου από το MOSWEB.',
   },
   news: {
