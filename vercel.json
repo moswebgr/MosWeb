@@ -44,6 +44,10 @@
       "src": "^/$",
       "has": [{ "type": "query", "key": "page", "value": "terms" }],
       "dest": "/api/page-og?page=terms"
+    },
+    {
+      "src": "^/$",
+      "dest": "/api/page-og?page=home"
     }
   ],
   "rewrites": [
