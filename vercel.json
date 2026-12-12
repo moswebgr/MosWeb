@@ -12,6 +12,14 @@
     },
     {
       "src": "^/$",
+      "has": [
+        { "type": "query", "key": "page", "value": "(?<page>news|blog)" },
+        { "type": "query", "key": "category", "value": "(?<category>.+)" }
+      ],
+      "dest": "/api/page-og?page=news&category=:category"
+    },
+    {
+      "src": "^/$",
       "has": [{ "type": "query", "key": "page", "value": "news" }],
       "dest": "/api/page-og?page=news"
     },
