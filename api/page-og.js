@@ -27,6 +27,10 @@ const pages = {
     title: 'Τεχνολογικά Νέα - Κατηγορίες',
     description: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, smartphones, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.',
   },
+  about: {
+    title: 'Λίγα Πράγματα Για το MosWeb',
+    description: 'Μάθετε περισσότερα για το MOSWEB, την ανεξάρτητη ελληνική ιστοσελίδα τεχνολογικής ενημέρωσης.',
+  },
   contact: {
     title: 'Επικοινωνία | MOSWEB',
     description: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
