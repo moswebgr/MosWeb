@@ -761,7 +761,7 @@ function Site() {
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
       home: 'Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.',
-      news: 'ΆΡΘΡΑ',
+      news: 'Νέα - Ειδήσεις Από Τον Κόσμο Της Τεχνολογίας',
       magazine: 'MOSWEB Magazine — Ψηφιακό τεχνολογικό περιοδικό',
       topics: 'Τεχνολογικά Νέα - Κατηγορίες',
       privacy: 'Πολιτική Απορρήτου και Cookies',
