@@ -65,7 +65,8 @@ export default async function handler(req, res) {
         description: 'Διαβάστε άρθρα, ειδήσεις, οδηγούς και αναλύσεις για ' + category + ' στο MOSWEB.',
       }
     : pages[page];
-  const canonicalUrl = SITE + '/?page=' + encodeURIComponent(page) +
+  const canonicalPage = rawPage === 'blog' ? 'blog' : page;
+  const canonicalUrl = SITE + '/?page=' + encodeURIComponent(canonicalPage) +
     (category ? '&category=' + encodeURIComponent(category) : '');
 
   try {
