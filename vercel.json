@@ -3,7 +3,7 @@
     {
       "src": "^/$",
       "has": [{ "type": "query", "key": "page", "value": "about" }],
-      "dest": "/api/about-og"
+      "dest": "/api/page-og?page=about"
     },
     {
       "src": "^/$",
@@ -59,7 +59,7 @@
     {
       "source": "/",
       "has": [{ "type": "query", "key": "page", "value": "about" }],
-      "destination": "/api/about-og"
+      "destination": "/api/page-og?page=about"
     },
     {
       "source": "/",
