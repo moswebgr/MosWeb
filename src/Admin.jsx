@@ -68,6 +68,18 @@ const countryName = (code) => {
   }
 }
 
+const defaultSeoSettings = {
+  home: { title: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση', description: 'Όλες οι ειδήσεις και οι εξελίξεις από τον κόσμο της τεχνολογίας, συγκεντρωμένες στην οθόνη σου από το MOSWEB.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  news: { title: 'Νέα - Ειδήσεις Από Τον Κόσμο Της Τεχνολογίας', description: 'Διαβάστε τεχνολογικά νέα, άρθρα, πρακτικούς οδηγούς και αναλύσεις για υπολογιστές, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  magazine: { title: 'Το περιοδικό του MOSWEB', description: 'Διαβάστε δωρεάν τα ψηφιακά τεύχη του περιοδικού MOSWEB και ανακαλύψτε το αρχείο των προηγούμενων εκδόσεων.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  topics: { title: 'Τεχνολογικά Νέα - Κατηγορίες', description: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, smartphones, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  about: { title: 'Λίγα Πράγματα Για το MosWeb', description: 'Μάθετε περισσότερα για το MOSWEB, την ανεξάρτητη ελληνική ιστοσελίδα τεχνολογικής ενημέρωσης.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  contact: { title: 'Επικοινωνία | MOSWEB', description: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  privacy: { title: 'Πολιτική Απορρήτου και Cookies | MOSWEB', description: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  gdpr: { title: 'GDPR — Δικαιώματα Προστασίας Δεδομένων | MOSWEB', description: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  terms: { title: 'Όροι Χρήσης | MOSWEB', description: 'Διαβάστε τους όρους χρήσης του MOSWEB σχετικά με το περιεχόμενο, την πνευματική ιδιοκτησία και την ευθύνη χρήσης της ιστοσελίδας.', canonical_url: '', og_image: '', robots: 'index,follow' },
+}
+
 export default function Admin() {
   const [session, setSession] = useState(null)
   const [checking, setChecking] = useState(true)
@@ -91,7 +103,7 @@ export default function Admin() {
   const [securityRefresh, setSecurityRefresh] = useState(0)
   const [cacheSettings, setCacheSettings] = useState({ cache_enabled: true, articles_cache_ttl: 300, magazines_cache_ttl: 900, cache_version: 1 })
   const [cacheLoading, setCacheLoading] = useState(false)
-  const [seoSettings, setSeoSettings] = useState({})
+  const [seoSettings, setSeoSettings] = useState(defaultSeoSettings)
   const [seoLoading, setSeoLoading] = useState(false)
   const [analyticsData, setAnalyticsData] = useState(null)
   const [analyticsDays, setAnalyticsDays] = useState(30)
@@ -170,7 +182,7 @@ export default function Admin() {
       .then(({ data, error }) => {
         if (!alive) return
         if (error) setNotice('Δεν ήταν δυνατή η φόρτωση των SEO settings: ' + error.message)
-        else setSeoSettings(data?.seo_settings || {})
+        else setSeoSettings(Object.fromEntries(Object.entries(defaultSeoSettings).map(([key, defaults]) => [key, { ...defaults, ...(data?.seo_settings?.[key] || {}) }])))
         setSeoLoading(false)
       })
     return () => { alive = false }
