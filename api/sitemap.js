@@ -21,7 +21,7 @@ async function getPublishedArticles() {
   for (let offset = 0; ; offset += pageSize) {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'slug,published_at,updated_at,canonical_url',
+      select: 'slug,published_at,updated_at,canonical_url,category',
       status: 'eq.published',
       order: 'published_at.desc',
       limit: String(pageSize),
@@ -44,9 +44,13 @@ export default async function handler(req, res) {
     const staticPages = [
       { loc: SITE + '/', priority: '1.0', changefreq: 'weekly' },
       { loc: SITE + '/?page=news', priority: '0.9', changefreq: 'daily' },
-      { loc: SITE + '/?page=topics', priority: '0.6', changefreq: 'monthly' },
+      { loc: SITE + '/?page=magazine', priority: '0.7', changefreq: 'weekly' },
+      { loc: SITE + '/?page=topics', priority: '0.7', changefreq: 'weekly' },
       { loc: SITE + '/?page=about', priority: '0.4', changefreq: 'yearly' },
       { loc: SITE + '/?page=contact', priority: '0.4', changefreq: 'yearly' },
+      { loc: SITE + '/?page=privacy', priority: '0.2', changefreq: 'yearly' },
+      { loc: SITE + '/?page=gdpr', priority: '0.2', changefreq: 'yearly' },
+      { loc: SITE + '/?page=terms', priority: '0.2', changefreq: 'yearly' },
     ];
     const articleUrls = articles
       .filter((article) => typeof article.slug === 'string' && article.slug.length > 0)
@@ -54,8 +58,13 @@ export default async function handler(req, res) {
         loc: article.canonical_url || SITE + '/?page=article&slug=' + encodeURIComponent(article.slug),
         lastmod: isoDate(article.updated_at || article.published_at),
       }));
+    const categories = [...new Set(articles.map((article) => String(article.category || '').trim()).filter(Boolean))];
+    const categoryUrls = categories.map((category) => ({
+      loc: SITE + '/?page=blog&category=' + encodeURIComponent(category),
+    }));
     const urls = [
       ...staticPages.map((page) => '<url><loc>' + xmlEscape(page.loc) + '</loc><changefreq>' + page.changefreq + '</changefreq><priority>' + page.priority + '</priority></url>'),
+      ...categoryUrls.map((category) => '<url><loc>' + xmlEscape(category.loc) + '</loc></url>'),
       ...articleUrls.map((article) => '<url><loc>' + xmlEscape(article.loc) + '</loc>' + (article.lastmod ? '<lastmod>' + article.lastmod + '</lastmod>' : '') + '</url>'),
     ];
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');

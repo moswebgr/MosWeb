@@ -3,7 +3,7 @@
     {
       "src": "^/$",
       "has": [{ "type": "query", "key": "page", "value": "about" }],
-      "dest": "/api/about-og"
+      "dest": "/api/page-og?page=about"
     },
     {
       "src": "^/$",
@@ -19,6 +19,11 @@
       "src": "^/$",
       "has": [{ "type": "query", "key": "page", "value": "blog" }],
       "dest": "/api/page-og?page=blog"
+    },
+    {
+      "src": "^/$",
+      "has": [{ "type": "query", "key": "page", "value": "magazine" }],
+      "dest": "/api/page-og?page=magazine"
     },
     {
       "src": "^/$",
@@ -39,86 +44,44 @@
       "src": "^/$",
       "has": [{ "type": "query", "key": "page", "value": "terms" }],
       "dest": "/api/page-og?page=terms"
+    },
+    {
+      "src": "^/$",
+      "dest": "/api/page-og?page=home"
     }
   ],
   "rewrites": [
+    { "source": "/rss.xml", "destination": "/api/rss" },
+    { "source": "/feed.xml", "destination": "/api/rss" },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/news-sitemap.xml", "destination": "/api/news-sitemap" },
+    { "source": "/share/:slug", "destination": "/api/article-og?slug=:slug" },
     {
-      "source": "/rss.xml",
-      "destination": "/api/rss"
-    },
-    {
-      "source": "/feed.xml",
-      "destination": "/api/rss"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
-    },
-    {
-      "source": "/news-sitemap.xml",
-      "destination": "/api/news-sitemap"
-    },
-    {
-      "source": "/share/:slug",
-      "destination": "/api/article-og?slug=:slug"
+      "source": "/",
+      "has": [{ "type": "query", "key": "page", "value": "about" }],
+      "destination": "/api/page-og?page=about"
     },
     {
       "source": "/",
       "has": [
-        {
-          "type": "query",
-          "key": "page",
-          "value": "about"
-        }
+        { "type": "query", "key": "page", "value": "(?<page>news|blog)" },
+        { "type": "query", "key": "category", "value": "(?<category>.+)" }
       ],
-      "destination": "/api/about-og"
+      "destination": "/api/page-og?page=:page&category=:category"
     },
     {
       "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "page",
-          "value": "(?<page>news|blog)"
-        },
-        {
-          "type": "query",
-          "key": "category",
-          "value": "(?<category>.+)"
-        }
-      ],
-      "destination": "/api/page-og?page=news&category=:category"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "page",
-          "value": "(?<page>news|blog|topics|contact|privacy|gdpr|terms)"
-        }
-      ],
+      "has": [{ "type": "query", "key": "page", "value": "(?<page>news|blog|magazine|topics|contact|privacy|gdpr|terms)" }],
       "destination": "/api/page-og?page=:page"
     },
     {
       "source": "/",
       "has": [
-        {
-          "type": "query",
-          "key": "page",
-          "value": "article"
-        },
-        {
-          "type": "query",
-          "key": "slug",
-          "value": "(?<slug>[^&]+)"
-        }
+        { "type": "query", "key": "page", "value": "article" },
+        { "type": "query", "key": "slug", "value": "(?<slug>[^&]+)" }
       ],
       "destination": "/api/article-og?slug=:slug"
     },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

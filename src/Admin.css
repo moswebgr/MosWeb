@@ -382,3 +382,13 @@
 .admin-analytics-list-row strong{flex:none;font-family:'DM Mono',monospace;font-size:11px;color:#222}
 .admin-analytics-footnote{margin:0;color:#888;font-size:10px;line-height:1.7}
 @media(max-width:700px){.admin-analytics-kpis{grid-template-columns:1fr}.admin-analytics-kpis>div{padding:15px}.admin-analytics-kpis strong{font-size:25px}.admin-analytics-grid{grid-template-columns:1fr}.admin-analytics-wide{grid-column:auto}.admin-analytics-actions{width:100%;flex-wrap:wrap}.admin-analytics-actions select{flex:1;min-width:0}.admin-section-title:has(.admin-analytics-actions){align-items:flex-start;flex-direction:column}}
+
+
+/* MOSWEB per-page SEO settings */
+.admin-seo-page{min-width:0;margin:8px 0 12px;padding:18px;border:1px solid var(--mw-line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-seo-page legend{padding:0 8px;color:#171717;font-size:14px;font-weight:800}
+.admin-seo-page label{display:flex;flex-direction:column;gap:7px;min-width:0;color:#555;font-size:11px}
+.admin-seo-page label.wide{grid-column:1/-1}
+.admin-seo-page input,.admin-seo-page textarea,.admin-seo-page select{box-sizing:border-box;width:100%;min-width:0;padding:11px 12px;border:1px solid var(--mw-line);background:#fff;color:#222;font:13px Manrope,Arial,sans-serif}
+.admin-seo-page textarea{resize:vertical;line-height:1.6}
+@media(max-width:600px){.admin-seo-page{grid-template-columns:1fr;padding:13px}.admin-seo-page label.wide{grid-column:auto}}

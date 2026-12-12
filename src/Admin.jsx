@@ -68,6 +68,18 @@ const countryName = (code) => {
   }
 }
 
+const defaultSeoSettings = {
+  home: { title: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση', description: 'Όλες οι ειδήσεις και οι εξελίξεις από τον κόσμο της τεχνολογίας, συγκεντρωμένες στην οθόνη σου από το MOSWEB.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  news: { title: 'Νέα - Ειδήσεις Από Τον Κόσμο Της Τεχνολογίας', description: 'Διαβάστε τεχνολογικά νέα, άρθρα, πρακτικούς οδηγούς και αναλύσεις για υπολογιστές, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  magazine: { title: 'Το περιοδικό του MOSWEB', description: 'Διαβάστε δωρεάν τα ψηφιακά τεύχη του περιοδικού MOSWEB και ανακαλύψτε το αρχείο των προηγούμενων εκδόσεων.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  topics: { title: 'Τεχνολογικά Νέα - Κατηγορίες', description: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, smartphones, Internet, κυβερνοασφάλεια, AI, gaming και επιχειρήσεις.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  about: { title: 'Λίγα Πράγματα Για το MosWeb', description: 'Μάθετε περισσότερα για το MOSWEB, την ανεξάρτητη ελληνική ιστοσελίδα τεχνολογικής ενημέρωσης.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  contact: { title: 'Επικοινωνία | MOSWEB', description: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  privacy: { title: 'Πολιτική Απορρήτου και Cookies | MOSWEB', description: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  gdpr: { title: 'GDPR — Δικαιώματα Προστασίας Δεδομένων | MOSWEB', description: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.', canonical_url: '', og_image: '', robots: 'index,follow' },
+  terms: { title: 'Όροι Χρήσης | MOSWEB', description: 'Διαβάστε τους όρους χρήσης του MOSWEB σχετικά με το περιεχόμενο, την πνευματική ιδιοκτησία και την ευθύνη χρήσης της ιστοσελίδας.', canonical_url: '', og_image: '', robots: 'index,follow' },
+}
+
 export default function Admin() {
   const [session, setSession] = useState(null)
   const [checking, setChecking] = useState(true)
@@ -84,13 +96,15 @@ export default function Admin() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
-  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics'].includes(view) ? view : 'articles' })
+  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics', 'seo'].includes(view) ? view : 'articles' })
   const [securityLogs, setSecurityLogs] = useState([])
   const [securitySearch, setSecuritySearch] = useState('')
   const [securityLoading, setSecurityLoading] = useState(false)
   const [securityRefresh, setSecurityRefresh] = useState(0)
   const [cacheSettings, setCacheSettings] = useState({ cache_enabled: true, articles_cache_ttl: 300, magazines_cache_ttl: 900, cache_version: 1 })
   const [cacheLoading, setCacheLoading] = useState(false)
+  const [seoSettings, setSeoSettings] = useState(defaultSeoSettings)
+  const [seoLoading, setSeoLoading] = useState(false)
   const [analyticsData, setAnalyticsData] = useState(null)
   const [analyticsDays, setAnalyticsDays] = useState(30)
   const [analyticsLoading, setAnalyticsLoading] = useState(false)
@@ -159,6 +173,36 @@ export default function Admin() {
       })
     return () => { alive = false }
   }, [authorized, activeView])
+
+  useEffect(() => {
+    if (!authorized || activeView !== 'seo' || !supabase) return
+    let alive = true
+    setSeoLoading(true)
+    supabase.from('site_settings').select('seo_settings').eq('id', 'global').single()
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) setNotice('Δεν ήταν δυνατή η φόρτωση των SEO settings: ' + error.message)
+        else setSeoSettings(Object.fromEntries(Object.entries(defaultSeoSettings).map(([key, defaults]) => [key, { ...defaults, ...(data?.seo_settings?.[key] || {}) }])))
+        setSeoLoading(false)
+      })
+    return () => { alive = false }
+  }, [authorized, activeView])
+
+  const saveSeoSettings = async (event) => {
+    event?.preventDefault()
+    if (!supabase) return
+    setBusy(true)
+    setNotice('')
+    try {
+      const { error } = await supabase.from('site_settings')
+        .update({ seo_settings: seoSettings, updated_at: new Date().toISOString() })
+        .eq('id', 'global')
+      if (error) throw error
+      setNotice('Οι ρυθμίσεις SEO αποθηκεύτηκαν. Τα νέα metadata θα εμφανιστούν μετά την ανανέωση της cache.')
+    } catch (error) {
+      setNotice('Δεν αποθηκεύτηκαν οι ρυθμίσεις SEO: ' + (error?.message || 'Άγνωστο σφάλμα'))
+    } finally { setBusy(false) }
+  }
 
   useEffect(() => {
     if (!authorized || activeView !== 'analytics' || !supabase) return
@@ -471,9 +515,9 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={activeView === 'seo' ? 'admin-nav active' : 'admin-nav'} href="/admin?view=seo">⌕ &nbsp; SEO Settings</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'seo' ? 'SEO Settings' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics', 'seo'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
       {notice && <p className="admin-notice">{notice}</p>}
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
@@ -561,6 +605,23 @@ export default function Admin() {
           <label>Cache περιοδικών<select value={cacheSettings.magazines_cache_ttl} onChange={(event) => setCacheSettings((current) => ({ ...current, magazines_cache_ttl: Number(event.target.value) }))}><option value={60}>1 λεπτό</option><option value={300}>5 λεπτά</option><option value={900}>15 λεπτά</option><option value={1800}>30 λεπτά</option><option value={3600}>1 ώρα</option><option value={21600}>6 ώρες</option><option value={86400}>24 ώρες</option><option value={0}>Χωρίς cache</option></select></label>
           <div className="wide admin-cache-note">Η cache ακυρώνεται αυτόματα όταν αποθηκεύεις, δημοσιεύεις ή διαγράφεις άρθρο ή περιοδικό. Η αλλαγή έκδοσης αναγκάζει τους επισκέπτες να λάβουν τα νέα δεδομένα.</div>
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={clearSiteCache}>↻ Εκκαθάριση Cache τώρα</button><button type="submit" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ρυθμίσεων'} <span>↗</span></button></div>
+        </form>}
+      </section>}
+      {activeView === 'seo' && <section className="admin-editor admin-seo-settings">
+        <div className="admin-section-title"><div><p className="admin-eyebrow">SEARCH ENGINE OPTIMIZATION</p><h2>SEO σελίδων.</h2><p className="admin-cache-description">Διαχειρίσου τίτλους, περιγραφές, canonical URL, εικόνες κοινοποίησης και οδηγίες ευρετηρίασης για κάθε βασική σελίδα.</p></div></div>
+        {seoLoading ? <p className="admin-empty">Φόρτωση SEO ρυθμίσεων…</p> : <form className="admin-form" onSubmit={saveSeoSettings}>
+          {[
+            ['home','Αρχική σελίδα'],['news','Άρθρα / Νέα'],['magazine','Magazine'],['topics','Κατηγορίες'],['about','Σχετικά'],['contact','Επικοινωνία'],['privacy','Πολιτική Απορρήτου'],['gdpr','GDPR'],['terms','Όροι Χρήσης']
+          ].map(([key, label]) => <fieldset className="wide admin-seo-page" key={key}>
+            <legend>{label}</legend>
+            <label className="wide">SEO Title<input maxLength={70} value={seoSettings[key]?.title || ''} onChange={(event) => setSeoSettings((current) => ({ ...current, [key]: { ...(current[key] || {}), title: event.target.value } }))} placeholder="Τίτλος για Google και κοινοποιήσεις" /></label>
+            <label className="wide">Meta Description<textarea rows="2" maxLength={180} value={seoSettings[key]?.description || ''} onChange={(event) => setSeoSettings((current) => ({ ...current, [key]: { ...(current[key] || {}), description: event.target.value } }))} placeholder="Σύντομη περιγραφή της σελίδας" /></label>
+            <label className="wide">Canonical URL<input type="url" value={seoSettings[key]?.canonical_url || ''} onChange={(event) => setSeoSettings((current) => ({ ...current, [key]: { ...(current[key] || {}), canonical_url: event.target.value } }))} placeholder="Αυτόματο αν μείνει κενό" /></label>
+            <label className="wide">Open Graph Image URL<input type="url" value={seoSettings[key]?.og_image || ''} onChange={(event) => setSeoSettings((current) => ({ ...current, [key]: { ...(current[key] || {}), og_image: event.target.value } }))} placeholder="Αυτόματο λογότυπο αν μείνει κενό" /></label>
+            <label>Robots<select value={seoSettings[key]?.robots || 'index,follow'} onChange={(event) => setSeoSettings((current) => ({ ...current, [key]: { ...(current[key] || {}), robots: event.target.value } }))}><option value="index,follow">index, follow</option><option value="noindex,follow">noindex, follow</option><option value="noindex,nofollow">noindex, nofollow</option></select></label>
+          </fieldset>)}
+          <div className="wide admin-cache-note">Οι αλλαγές επηρεάζουν τα server-side metadata των βασικών σελίδων. Η Google και οι πλατφόρμες κοινωνικής δικτύωσης ανανεώνουν τα αποθηκευμένα αποτελέσματα με δικό τους χρόνο.</div>
+          <div className="admin-form-actions"><button type="submit" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση SEO Settings'} <span>↗</span></button></div>
         </form>}
       </section>}
       {activeView === 'security' && <section className="admin-security">

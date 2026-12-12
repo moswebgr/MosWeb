@@ -65,30 +65,65 @@ export default async function handler(req, res) {
         description: 'Διαβάστε άρθρα, ειδήσεις, οδηγούς και αναλύσεις για ' + category + ' στο MOSWEB.',
       }
     : pages[page];
-  const canonicalUrl = SITE + '/?page=' + encodeURIComponent(page) +
-    (category ? '&category=' + encodeURIComponent(category) : '');
+  let seoSettings = {}
+  try {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL
+    const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    if (supabaseUrl && publishableKey) {
+      const settingsUrl = new URL('/rest/v1/site_settings', supabaseUrl)
+      settingsUrl.search = new URLSearchParams({ select: 'seo_settings', id: 'eq.global' }).toString()
+      const settingsResponse = await fetch(settingsUrl, {
+        headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey, Accept: 'application/json' },
+      })
+      if (settingsResponse.ok) {
+        const rows = await settingsResponse.json()
+        seoSettings = rows?.[0]?.seo_settings || {}
+      }
+    }
+  } catch (error) {
+    console.error('MOSWEB SEO settings unavailable:', error)
+  }
+
+  const pageSettings = category ? {} : (seoSettings[page] || {})
+  const effectivePageInfo = {
+    ...pageInfo,
+    title: typeof pageSettings.title === 'string' && pageSettings.title.trim() ? pageSettings.title.trim() : pageInfo.title,
+    description: typeof pageSettings.description === 'string' && pageSettings.description.trim() ? pageSettings.description.trim() : pageInfo.description,
+  }
+  const canonicalPage = rawPage === 'blog' ? 'blog' : page;
+  const defaultCanonical = page === 'home'
+    ? SITE + '/'
+    : SITE + '/?page=' + encodeURIComponent(canonicalPage) + (category ? '&category=' + encodeURIComponent(category) : '');
+  const customCanonical = typeof pageSettings.canonical_url === 'string' ? pageSettings.canonical_url.trim() : '';
+  const canonicalUrl = /^https:\/\//i.test(customCanonical) ? customCanonical : defaultCanonical;
+  const ogImage = typeof pageSettings.og_image === 'string' && /^https:\/\//i.test(pageSettings.og_image.trim())
+    ? pageSettings.og_image.trim()
+    : DEFAULT_IMAGE;
+  const robots = ['index,follow', 'noindex,follow', 'noindex,nofollow'].includes(pageSettings.robots)
+    ? pageSettings.robots
+    : 'index,follow';
 
   try {
-    const siteResponse = await fetch(SITE + '/', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
+    const siteResponse = await fetch(SITE + '/index.html', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
 
-    html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(pageInfo.title) + '</title>');
-    html = setMeta(html, 'name', 'description', pageInfo.description);
-    html = setMeta(html, 'name', 'robots', 'index,follow,max-image-preview:large');
+    html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(effectivePageInfo.title) + '</title>');
+    html = setMeta(html, 'name', 'description', effectivePageInfo.description);
+    html = setMeta(html, 'name', 'robots', robots + ',max-image-preview:large');
     html = setMeta(html, 'property', 'og:type', 'website');
     html = setMeta(html, 'property', 'og:site_name', 'MOSWEB');
-    html = setMeta(html, 'property', 'og:title', pageInfo.title);
-    html = setMeta(html, 'property', 'og:description', pageInfo.description);
+    html = setMeta(html, 'property', 'og:title', effectivePageInfo.title);
+    html = setMeta(html, 'property', 'og:description', effectivePageInfo.description);
     html = setMeta(html, 'property', 'og:url', canonicalUrl);
-    html = setMeta(html, 'property', 'og:image', DEFAULT_IMAGE);
-    html = setMeta(html, 'property', 'og:image:secure_url', DEFAULT_IMAGE);
+    html = setMeta(html, 'property', 'og:image', ogImage);
+    html = setMeta(html, 'property', 'og:image:secure_url', ogImage);
     html = setMeta(html, 'property', 'og:image:type', 'image/png');
     html = setMeta(html, 'property', 'og:image:alt', 'MOSWEB — Λογότυπο');
     html = setMeta(html, 'name', 'twitter:card', 'summary_large_image');
-    html = setMeta(html, 'name', 'twitter:title', pageInfo.title);
-    html = setMeta(html, 'name', 'twitter:description', pageInfo.description);
-    html = setMeta(html, 'name', 'twitter:image', DEFAULT_IMAGE);
+    html = setMeta(html, 'name', 'twitter:title', effectivePageInfo.title);
+    html = setMeta(html, 'name', 'twitter:description', effectivePageInfo.description);
+    html = setMeta(html, 'name', 'twitter:image', ogImage);
 
     const canonicalTag = '<link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />';
     if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
@@ -100,8 +135,8 @@ export default async function handler(req, res) {
     const schema = '<script id="mosweb-page-schema" type="application/ld+json">' + JSON.stringify({
       '@context': 'https://schema.org',
       '@type': page === 'contact' ? 'ContactPage' : page === 'topics' ? 'CollectionPage' : 'WebPage',
-      name: pageInfo.title,
-      description: pageInfo.description,
+      name: effectivePageInfo.title,
+      description: effectivePageInfo.description,
       url: canonicalUrl,
       isPartOf: { '@type': 'WebSite', name: 'MOSWEB', url: SITE + '/' },
     }).replace(/</g, '\\u003c') + '</script>';
