@@ -762,7 +762,7 @@ function Site() {
     const pageTitles = {
       home: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση',
       news: 'Νέα - Ειδήσεις Από Τον Κόσμο Της Τεχνολογίας',
-      magazine: 'MOSWEB Magazine — Ψηφιακό τεχνολογικό περιοδικό',
+      magazine: 'Το περιοδικό του MOSWEB',
       topics: 'Τεχνολογικά Νέα - Κατηγορίες',
       privacy: 'Πολιτική Απορρήτου και Cookies',
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
