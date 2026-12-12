@@ -788,7 +788,7 @@ function Site() {
         : currentPage === 'news' && selectedCategory
           ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
           : currentPage === 'news'
-            ? 'ΆΡΘΡΑ'
+            ? pageTitles.news
             : currentPage === 'about' || currentPage === 'topics'
               ? pageTitles[currentPage]
               : currentPage === 'home'
