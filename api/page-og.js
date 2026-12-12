@@ -104,7 +104,7 @@ export default async function handler(req, res) {
     : 'index,follow';
 
   try {
-    const siteResponse = await fetch(SITE + (page === 'home' ? '/index.html' : '/'), { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
+    const siteResponse = await fetch(SITE + '/index.html', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
 
