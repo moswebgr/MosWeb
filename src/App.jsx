@@ -767,7 +767,7 @@ function Site() {
       privacy: 'Πολιτική Απορρήτου και Cookies',
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
       terms: 'Όροι Χρήσης',
-      about: 'Σχετικά με το MOSWEB | Τεχνολογία με απλά βήματα',
+      about: 'Λίγα Πράγματα Για το MosWeb',
       contact: 'Επικοινωνία',
     }
     const pageDescriptions = {
