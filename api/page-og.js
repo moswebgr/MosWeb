@@ -95,8 +95,8 @@ export default async function handler(req, res) {
     ? SITE + '/'
     : SITE + '/?page=' + encodeURIComponent(canonicalPage) + (category ? '&category=' + encodeURIComponent(category) : '');
   const customCanonical = typeof pageSettings.canonical_url === 'string' ? pageSettings.canonical_url.trim() : '';
-  const canonicalUrl = /^https:\\/\\//i.test(customCanonical) ? customCanonical : defaultCanonical;
-  const ogImage = typeof pageSettings.og_image === 'string' && /^https:\\/\\//i.test(pageSettings.og_image.trim())
+  const canonicalUrl = /^https:\/\//i.test(customCanonical) ? customCanonical : defaultCanonical;
+  const ogImage = typeof pageSettings.og_image === 'string' && /^https:\/\//i.test(pageSettings.og_image.trim())
     ? pageSettings.og_image.trim()
     : DEFAULT_IMAGE;
   const robots = ['index,follow', 'noindex,follow', 'noindex,nofollow'].includes(pageSettings.robots)
