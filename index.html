@@ -32,6 +32,8 @@
     <title>MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2523292135756091" crossorigin="anonymous"></script>
     <style id="mosweb-article-layout-critical">
+      /* Prevent mobile browsers from inflating article text before app CSS loads. */
+      html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       /* Lock article geometry before the application stylesheet is available. */
       .tech-article-page.section-wrap {
         display: block !important;
