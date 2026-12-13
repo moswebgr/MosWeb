@@ -17,6 +17,17 @@
         {
           "type": "query",
           "key": "page",
+          "value": "magazine"
+        }
+      ],
+      "dest": "/api/page-og?page=magazine"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
           "value": "topics"
         }
       ],
@@ -147,7 +158,7 @@
         {
           "type": "query",
           "key": "page",
-          "value": "(?<page>news|blog|topics|contact|privacy|gdpr|terms)"
+          "value": "(?<page>news|blog|magazine|topics|contact|privacy|gdpr|terms)"
         }
       ],
       "destination": "/api/page-og?page=:page"
@@ -169,8 +180,23 @@
       "destination": "/api/article-og?slug=:slug"
     },
     {
-      "source": "/(.*)",
+      "source": "/admin",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/api/not-found"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "magazine"
+        }
+      ],
+      "destination": "/api/page-og?page=magazine"
     }
   ],
   "redirects": [
