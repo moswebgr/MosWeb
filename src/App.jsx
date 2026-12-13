@@ -684,7 +684,7 @@ function Site() {
       (articleResolution.key === articleRouteKey && articleResolution.status === 'found')
     if (!articleIsReady) return
 
-    const timer = window.setTimeout(() => setArticleTransitionLoading(false), 260)
+    const timer = window.setTimeout(() => setArticleTransitionLoading(false), 500)
     return () => window.clearTimeout(timer)
   }, [currentPage, currentSlug, selectedArticle?.id, articleResolution.key, articleResolution.status, articleRouteKey])
 
