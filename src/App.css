@@ -3476,3 +3476,34 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+
+
+/* Stabilize article heading geometry and keep titles readable on every viewport. */
+.tech-article-page.section-wrap {
+  width: min(900px, calc(100% - 32px)) !important;
+  max-width: 900px !important;
+  min-width: 0 !important;
+}
+.tech-article-page .tech-article-header {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+.tech-article-page .tech-article-header h1 {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: clamp(30px, 4.2vw, 48px) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.04em !important;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .tech-article-page .tech-article-header h1 {
+    font-size: clamp(28px, 8vw, 36px) !important;
+  }
+}
