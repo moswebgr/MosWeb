@@ -670,6 +670,11 @@ function Site() {
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug && (!articlePathMatch || Number(article.article_number) === Number(articlePathMatch[2])))
   const selectedCategory = params.get('category')
 
+  // Define the route key before effects reference it in their dependency arrays.
+  const articleRouteKey = currentPage === 'article' && currentSlug
+    ? `${window.location.pathname}|${currentSlug}`
+    : null
+
   useEffect(() => {
     if (currentPage !== 'article') {
       setArticleTransitionLoading(false)
@@ -724,10 +729,6 @@ function Site() {
 
   // A global article-list request is not proof that this particular URL is missing.
   // Resolve the current article route independently before ever showing a 404.
-  const articleRouteKey = currentPage === 'article' && currentSlug
-    ? `${window.location.pathname}|${currentSlug}`
-    : null
-
   useEffect(() => {
     if (currentPage !== 'article' || !currentSlug) return
     if (!supabase) {
