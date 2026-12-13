@@ -16,6 +16,7 @@ export function categorySlug(category) {
 }
 
 export function articleUrl(article) {
-  if (!article?.article_number || !article?.slug) return '/';
+  if (!article?.slug) return '/';
+  if (!article?.article_number) return '/share/' + encodeURIComponent(article.slug);
   return '/' + categorySlug(article.category) + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug);
 }
