@@ -107,6 +107,10 @@
       "destination": "/api/news-sitemap"
     },
     {
+      "source": "/:category/article/:article_number/:slug",
+      "destination": "/api/article-og?category=:category&article_number=:article_number&slug=:slug"
+    },
+    {
       "source": "/share/:slug",
       "destination": "/api/article-og?slug=:slug"
     },
