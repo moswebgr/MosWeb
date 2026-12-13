@@ -32,22 +32,30 @@
     <title>MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2523292135756091" crossorigin="anonymous"></script>
     <style id="mosweb-article-layout-critical">
-      /* Prevent mobile browsers from inflating article text before app CSS loads. */
+      /* Apply the final article layout before React mounts or any external CSS loads. */
       html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-      /* Lock article geometry before the application stylesheet is available. */
       .tech-article-page.section-wrap {
-        display: block !important;
+        display: block;
+        box-sizing: border-box;
         width: min(900px, calc(100% - 32px)) !important;
         max-width: 900px !important;
         min-width: 0 !important;
         margin-left: auto !important;
         margin-right: auto !important;
       }
-      .tech-article-page .tech-article-header {
+      .tech-article-page > *,
+      .tech-article-page .tech-article-header,
+      .tech-article-page .tech-article-content,
+      .tech-article-page .tech-article-reference {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .tech-article-page .tech-article-header,
+      .tech-article-page .tech-article-content {
         display: block;
         width: 100%;
         max-width: 720px;
-        min-width: 0;
         margin-left: auto;
         margin-right: auto;
       }
@@ -61,25 +69,29 @@
         letter-spacing: -.04em;
         overflow-wrap: anywhere;
       }
+      .tech-article-page .tech-article-content { overflow-wrap: anywhere; }
+      .tech-article-page .tech-article-content img,
+      .tech-article-page .tech-article-cover,
+      .tech-article-page .tech-article-content video,
+      .tech-article-page .tech-article-content iframe,
+      .tech-article-page .tech-article-content table,
+      .tech-article-page .tech-article-content pre {
+        box-sizing: border-box;
+        max-width: 100%;
+      }
+      .tech-article-page .tech-article-content figure {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin-left: 0;
+        margin-right: 0;
+      }
       @media (max-width: 700px) {
+        .tech-article-page.section-wrap { width: calc(100% - 32px) !important; }
         .tech-article-page .tech-article-header h1 {
           font-size: clamp(28px, 8vw, 36px);
         }
-      }
-      .tech-article-page .tech-article-content {
-        display: block !important;
-        width: 100% !important;
-        max-width: 720px !important;
-        min-width: 0 !important;
-        overflow-wrap: anywhere;
-      }
-      .tech-article-page .tech-article-content > * {
-        max-width: 100%;
-        min-width: 0;
-      }
-      .tech-article-page img {
-        max-width: 100%;
-        height: auto;
       }
     </style>
     <link rel="alternate" type="application/rss+xml" title="MOSWEB RSS Feed" href="https://www.mosweb.gr/rss.xml" />
