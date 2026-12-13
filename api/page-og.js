@@ -57,7 +57,12 @@ export default async function handler(req, res) {
   const rawPage = typeof req.query.page === 'string' ? req.query.page : '';
   const page = rawPage === 'blog' ? 'news' : rawPage;
   const category = typeof req.query.category === 'string' ? req.query.category.trim().slice(0, 120) : '';
-  if (!pages[page] || (category && page !== 'news')) return res.status(400).send('Invalid page');
+  if (rawPage === 'blog') {
+    const destination = SITE + '/?page=news' + (category ? '&category=' + encodeURIComponent(category) : '');
+    res.setHeader('Location', destination);
+    return res.status(301).end();
+  }
+  if (!pages[page] || (category && page !== 'news')) return res.status(404).send('Page not found');
 
   const pageInfo = category
     ? {
@@ -65,8 +70,9 @@ export default async function handler(req, res) {
         description: 'Διαβάστε άρθρα, ειδήσεις, οδηγούς και αναλύσεις για ' + category + ' στο MOSWEB.',
       }
     : pages[page];
+  const hasSearchQuery = typeof req.query.search === 'string' && req.query.search.trim().length > 0;
   const canonicalUrl = SITE + '/?page=' + encodeURIComponent(page) +
-    (category ? '&category=' + encodeURIComponent(category) : '');
+    (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
     const siteResponse = await fetch(SITE + '/', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
@@ -75,7 +81,7 @@ export default async function handler(req, res) {
 
     html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(pageInfo.title) + '</title>');
     html = setMeta(html, 'name', 'description', pageInfo.description);
-    html = setMeta(html, 'name', 'robots', 'index,follow,max-image-preview:large');
+    html = setMeta(html, 'name', 'robots', hasSearchQuery ? 'noindex,follow' : 'index,follow,max-image-preview:large');
     html = setMeta(html, 'property', 'og:type', 'website');
     html = setMeta(html, 'property', 'og:site_name', 'MOSWEB');
     html = setMeta(html, 'property', 'og:title', pageInfo.title);
