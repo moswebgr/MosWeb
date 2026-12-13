@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     // Social crawlers must keep the clean share URL as og:url. The legacy query URL
     // currently serves the SPA shell to crawlers, so pointing og:url there breaks previews.
     const pageUrl = 'https://www.mosweb.gr/share/' + encodeURIComponent(article.slug);
-    const canonicalUrl = article.canonical_url || ('https://www.mosweb.gr/?page=article&slug=' + encodeURIComponent(article.slug));
+    const canonicalUrl = article.canonical_url || pageUrl;
     const title = article.seo_title || article.title;
     const description = article.meta_description || article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.gr.';
     const socialTitle = article.og_title || title;
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
     html = setMeta(html, 'property', 'og:type', 'article');
     html = setMeta(html, 'property', 'og:title', socialTitle);
     html = setMeta(html, 'property', 'og:description', socialDescription);
-    html = setMeta(html, 'property', 'og:url', pageUrl);
+    html = setMeta(html, 'property', 'og:url', canonicalUrl);
     html = setMeta(html, 'property', 'og:image', safeImage);
     html = setMeta(html, 'property', 'og:image:secure_url', safeImage);
     html = setMeta(html, 'property', 'og:image:alt', article.title);
@@ -90,7 +90,7 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:title', socialTitle);
     html = setMeta(html, 'name', 'twitter:description', socialDescription);
     html = setMeta(html, 'name', 'twitter:image', safeImage);
-    const canonicalTag = '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />';
+    const canonicalTag = '<link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />';
     if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
       html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
     } else {
@@ -105,7 +105,7 @@ export default async function handler(req, res) {
       image: safeImage ? [safeImage] : undefined,
       datePublished: article.published_at || undefined,
       dateModified: article.updated_at || article.published_at || undefined,
-      mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
       author: { '@type': 'Person', name: 'Vasilis Moskofidis' },
       publisher: { '@type': 'Organization', name: 'MOSWEB' },
       articleSection: article.category || undefined,
