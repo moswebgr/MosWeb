@@ -764,6 +764,8 @@ function Site() {
           read: article.reading_time,
           sourceLabel: article.source_label,
         })))
+        // Keep a local copy so returning visitors see published articles immediately, even when the optional site cache is disabled.
+        try { window.localStorage.setItem('mosweb:data:articles', JSON.stringify({ savedAt: Date.now(), data })) } catch { /* Continue if browser storage is unavailable. */ }
         setArticlesLoadError(false)
         setArticlesLoading(false)
         setArticlesResolved(true)
