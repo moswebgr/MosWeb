@@ -12,6 +12,30 @@ function setMeta(html, attribute, name, content) {
   return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\n  </head>');
 }
 
+function renderArticleBody(blocks) {
+  if (!Array.isArray(blocks)) return '';
+  return blocks.map((block) => {
+    if (typeof block === 'string') return '<p>' + escapeHtml(block) + '</p>';
+    if (!block || typeof block !== 'object') return '';
+    const content = escapeHtml(block.content || '');
+    switch (block.type) {
+      case 'heading': return content ? '<h2>' + content + '</h2>' : '';
+      case 'subheading': return content ? '<h3>' + content + '</h3>' : '';
+      case 'quote': return content ? '<blockquote>' + content + '</blockquote>' : '';
+      case 'list': {
+        const items = String(block.content || '').split('\\n').filter(Boolean);
+        return items.length ? '<ul>' + items.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>' : '';
+      }
+      case 'image': {
+        const url = typeof block.url === 'string' && (/^https:\\/\\//i.test(block.url) || block.url.startsWith('/')) ? block.url : '';
+        return url ? '<figure><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(block.alt || '') + '" loading="lazy" />' + (block.caption ? '<figcaption>' + escapeHtml(block.caption) + '</figcaption>' : '') + '</figure>' : '';
+      }
+      case 'separator': return '<hr />';
+      default: return content ? '<p>' + content + '</p>' : '';
+    }
+  }).join('\\n');
+}
+
 export default async function handler(req, res) {
   const slug = typeof req.query.slug === 'string' ? req.query.slug.trim() : '';
   if (!slug || slug.length > 200 || !/^[a-zA-Z0-9._~-]+$/.test(slug)) return res.status(400).send('Invalid article slug');
@@ -23,7 +47,7 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'title,excerpt,slug,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,canonical_url,og_title,og_description,og_image,robots',
+      select: 'title,excerpt,slug,body,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,canonical_url,og_title,og_description,og_image,robots,source,source_label',
       slug: 'eq.' + slug,
       status: 'eq.published',
       limit: '1',
@@ -88,6 +112,13 @@ export default async function handler(req, res) {
       keywords: [...new Set([article.focus_keyword, ...(Array.isArray(article.secondary_keywords) ? article.secondary_keywords : []), ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ') || undefined,
     };
     const schema = '<script id="mosweb-page-schema" type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g, '\\u003c') + '</script>';
+
+    // Include the complete article in the initial HTML response, not only after the SPA runs.
+    const articleMarkup = '<article class="mosweb-crawler-article"><header><p>' + escapeHtml(article.category || 'MOSWEB') + '</p><h1>' + escapeHtml(article.title) + '</h1>' +
+      (article.published_at ? '<time datetime="' + escapeHtml(article.published_at) + '">' + escapeHtml(article.published_at) + '</time>' : '') +
+      (safeImage ? '<img src="' + escapeHtml(safeImage) + '" alt="' + escapeHtml(article.title) + '" />' : '') +
+      (article.excerpt ? '<p>' + escapeHtml(article.excerpt) + '</p>' : '') + '</header><div class="mosweb-crawler-article-body">' + renderArticleBody(article.body) + '</div></article>';
+    html = html.replace('<div id="root"></div>', '<div id="root">' + articleMarkup + '</div>');
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
