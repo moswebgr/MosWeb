@@ -186,17 +186,6 @@
     {
       "source": "/(.*)",
       "destination": "/api/not-found"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "page",
-          "value": "magazine"
-        }
-      ],
-      "destination": "/api/page-og?page=magazine"
     }
   ],
   "redirects": [
