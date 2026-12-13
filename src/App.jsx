@@ -553,7 +553,12 @@ function App() {
 function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [, setRouteVersion] = useState(0)
-  const [articleTransitionLoading, setArticleTransitionLoading] = useState(false)
+  const [articleTransitionLoading, setArticleTransitionLoading] = useState(() => {
+    const initialParams = new URLSearchParams(window.location.search)
+    return initialParams.get('page') === 'article' ||
+      Boolean(initialParams.get('slug')) ||
+      /^\/[^/]+\/article\/\d+\/[^/]+\/?$/.test(window.location.pathname)
+  })
 
   // Keep article-to-article navigation inside the SPA. This updates the URL and
   // SEO metadata without a document reload (and therefore without a tab spinner).
