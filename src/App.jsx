@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import Admin from './Admin.jsx'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { supabase } from './lib/supabase.js'
 import './App.css'
+
+const Admin = lazy(() => import('./Admin.jsx'))
 
 let siteCacheConfigPromise = null
 
@@ -539,7 +540,9 @@ function MagazinePage({ magazines = [] }) {
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Smartphones', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις']
 
 function App() {
-  return window.location.pathname === '/admin' ? <Admin /> : <Site />
+  return window.location.pathname === '/admin'
+    ? <Suspense fallback={<div className="admin-loading" role="status">Φόρτωση διαχείρισης…</div>}><Admin /></Suspense>
+    : <Site />
 }
 
 function Site() {
