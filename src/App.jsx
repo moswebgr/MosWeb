@@ -1041,7 +1041,7 @@ function Site() {
               <a href={`/?page=news&category=${encodeURIComponent(section.category)}`}>ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a>
             </div>
             <div className="tech-article-grid category-home-grid">
-              {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
+              {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={articleUrl(article)} key={article.slug}>
                 <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
                 <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
                 <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
@@ -1060,7 +1060,7 @@ function Site() {
           <div className="tech-page-heading"><h1>{currentSearch ? `Αναζήτηση: ${currentSearch}` : selectedCategory || 'Όλα τα άρθρα'}<span>.</span></h1><p>Οδηγοί, συμβουλές και αναλύσεις τεχνολογίας από το MosWeb.</p></div>
           <div className="tech-filter-row"><a className={!selectedCategory ? 'active' : ''} href="/?page=news">Όλες οι κατηγορίες</a>{topics.map((topic) => <a className={selectedCategory === topic ? 'active' : ''} key={topic} href={`/?page=news&category=${encodeURIComponent(topic)}`}>{topic}</a>)}</div>
           <div className="tech-article-grid archive-grid">
-            {filteredArticles.map((article, index) => <a className="tech-article-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
+            {filteredArticles.map((article, index) => <a className="tech-article-card" href={articleUrl(article)} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
               <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
