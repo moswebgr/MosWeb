@@ -52,7 +52,7 @@ async function getPublishedArticles() {
 
   const endpoint = new URL('/rest/v1/articles', supabaseUrl);
   endpoint.search = new URLSearchParams({
-    select: 'article_number,title,slug,excerpt,body,category,tags,cover_image_url,canonical_url,published_at,updated_at',
+    select: 'article_number,title,slug,excerpt,body,category,tags,cover_image_url,published_at,updated_at',
     status: 'eq.published',
     order: 'published_at.desc',
     limit: '50',
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
     const items = articles
       .filter((article) => article.slug && article.title)
       .map((article) => {
-        const link = article.canonical_url || articleUrl(article);
+        const link = articleUrl(article);
         const published = validDate(article.published_at || article.updated_at);
         const description = article.excerpt || '';
         const content = bodyToHtml(article.body);
