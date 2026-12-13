@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { supabase } from './lib/supabase.js'
+import { articleUrl, categorySlug } from './article-url.js'
 import './App.css'
 
 const Admin = lazy(() => import('./Admin.jsx'))
@@ -79,7 +80,7 @@ function ShareIcon({ name }) {
 
 function ArticleShare({ article }) {
   const [copied, setCopied] = useState(false)
-  const url = `https://www.mosweb.gr/share/${encodeURIComponent(article.slug)}`
+  const url = 'https://www.mosweb.gr' + articleUrl(article)
   const shareText = article.title + ' — MOSWEB.gr'
   const encodedUrl = encodeURIComponent(url)
   const encodedText = encodeURIComponent(shareText)
@@ -201,7 +202,7 @@ function NewsTicker({ articles = [] }) {
       <div className="news-ticker-window">
         {items.length > 0 ? <div className="news-ticker-track">
           {items.map((article, index) => (
-            <a className="news-ticker-item" href={'/share/' + encodeURIComponent(article.slug)} key={article.slug + '-' + index}>
+            <a className="news-ticker-item" href={articleUrl(article)} key={article.slug + '-' + index}>
               <span className="news-ticker-category">{article.category || 'MOSWEB'}</span>
               <strong>{article.title}</strong>
               <span className="news-ticker-arrow" aria-hidden="true">↗</span>
@@ -606,16 +607,16 @@ function Site() {
     .filter((section) => section.articles.length > 0)
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
-  const sharePathMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/)
-  const currentPage = params.get('page') || (sharePathMatch ? 'article' : 'home')
+  const articlePathMatch = window.location.pathname.match(/^\/([^/]+)\/article\/(\d+)\/([^/]+)\/?$/)
+  const currentPage = params.get('page') || (articlePathMatch ? 'article' : 'home')
 
   if (params.get('page') === 'blog') {
     params.set('page', 'news')
     const query = params.toString()
     window.history.replaceState({}, '', `${window.location.pathname}?${query}${window.location.hash}`)
   }
-  const currentSlug = params.get('slug') || (sharePathMatch ? decodeURIComponent(sharePathMatch[1]) : null)
-  const selectedArticle = siteArticles.find((article) => article.slug === currentSlug)
+  const currentSlug = params.get('slug') || (articlePathMatch ? decodeURIComponent(articlePathMatch[3]) : null)
+  const selectedArticle = siteArticles.find((article) => article.slug === currentSlug && (!articlePathMatch || Number(article.article_number) === Number(articlePathMatch[2])))
   const selectedCategory = params.get('category')
 
   useEffect(() => {
@@ -643,7 +644,7 @@ function Site() {
   }, [currentPage, currentSlug, selectedCategory])
   const currentSearch = params.get('search') || ''
   const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
-  const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
+  const isKnownPath = window.location.pathname === '/' || Boolean(articlePathMatch)
   const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articlesResolved && !selectedArticle))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
   const filteredArticles = siteArticles.filter((article) => {
@@ -825,7 +826,7 @@ function Site() {
       ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
-      ? (selectedArticle.canonical_url || `${baseUrl}/share/${encodeURIComponent(selectedArticle.slug)}`)
+      ? (selectedArticle.canonical_url || `${baseUrl}${articleUrl(selectedArticle)}`)
       : currentPage === 'news' && selectedCategory
         ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
         : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
@@ -845,7 +846,7 @@ function Site() {
     setMeta('meta[name="description"]', 'content', description)
     setMeta('meta[property="og:title"]', 'content', selectedArticle?.og_title || title)
     setMeta('meta[property="og:description"]', 'content', selectedArticle?.og_description || description)
-    setMeta('meta[property="og:url"]', 'content', sharePathMatch && selectedArticle ? `${baseUrl}/share/${encodeURIComponent(selectedArticle.slug)}` : canonicalUrl)
+    setMeta('meta[property="og:url"]', 'content', articlePathMatch && selectedArticle ? `${baseUrl}${articleUrl(selectedArticle)}` : canonicalUrl)
     if (selectedArticle?.og_image || selectedArticle?.cover_image_url) {
       setMeta('meta[property="og:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
       setMeta('meta[name="twitter:image"]', 'content', selectedArticle.og_image || selectedArticle.cover_image_url)
@@ -1019,7 +1020,7 @@ function Site() {
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=news">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
             <div className="tech-home-lead">
-              <a className="tech-home-feature" href={`/share/${encodeURIComponent(siteArticles[0].slug)}`}>
+              <a className="tech-home-feature" href={articleUrl(siteArticles[0])}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
                   <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticlePublishedDate article={siteArticles[0]} /><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
@@ -1028,7 +1029,7 @@ function Site() {
               </a>
             </div>
             {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
-              {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={`/share/${encodeURIComponent(article.slug)}`} key={article.slug}>
+              {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={articleUrl(article)} key={article.slug}>
                 <div className="tech-home-rail-image">{article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span>{String(index + 2).padStart(2, '0')}</span>}</div>
                 <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
               </a>)}
