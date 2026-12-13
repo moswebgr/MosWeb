@@ -1,3 +1,4 @@
+const SITE = 'https://www.mosweb.gr';
 const CATEGORY_SLUGS = {
   'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
   'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
