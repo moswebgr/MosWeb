@@ -599,6 +599,7 @@ function Site() {
   const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articlesResolved, setArticlesResolved] = useState(false)
+  const [articleResolution, setArticleResolution] = useState({ key: null, status: 'idle' })
   const [articleViews, setArticleViews] = useState(null)
   const [articleViewCounts, setArticleViewCounts] = useState({})
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
@@ -618,6 +619,74 @@ function Site() {
   const currentSlug = params.get('slug') || (articlePathMatch ? decodeURIComponent(articlePathMatch[3]) : null)
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug && (!articlePathMatch || Number(article.article_number) === Number(articlePathMatch[2])))
   const selectedCategory = params.get('category')
+
+  // A global article-list request is not proof that this particular URL is missing.
+  // Resolve the current article route independently before ever showing a 404.
+  const articleRouteKey = currentPage === 'article' && currentSlug
+    ? `${window.location.pathname}|${currentSlug}`
+    : null
+
+  useEffect(() => {
+    if (currentPage !== 'article' || !currentSlug) return
+    if (selectedArticle) {
+      setArticleResolution({ key: articleRouteKey, status: 'found' })
+      return
+    }
+    if (!supabase) {
+      setArticleResolution({ key: articleRouteKey, status: 'unavailable' })
+      return
+    }
+
+    let active = true
+    setArticleResolution({ key: articleRouteKey, status: 'loading' })
+    let query = supabase.from('articles')
+      .select('*')
+      .eq('status', 'published')
+      .limit(1)
+
+    if (articlePathMatch) {
+      query = query
+        .eq('article_number', Number(articlePathMatch[2]))
+        .eq('slug', currentSlug)
+    } else {
+      query = query.eq('slug', currentSlug)
+    }
+
+    query.maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          console.error('MOSWEB article route lookup failed:', error)
+          setArticleResolution({ key: articleRouteKey, status: 'unavailable' })
+          return
+        }
+        if (!data) {
+          setArticleResolution({ key: articleRouteKey, status: 'not-found' })
+          return
+        }
+
+        const normalizedArticle = {
+          ...data,
+          category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(data.category) ? 'Smartphones' : data.category,
+          type: data.article_type,
+          read: data.reading_time,
+          sourceLabel: data.source_label,
+        }
+        setPublishedArticles((previous) => {
+          const index = previous.findIndex((article) => article.id === data.id || article.slug === data.slug)
+          if (index < 0) return [normalizedArticle, ...previous]
+          return previous.map((article, itemIndex) => itemIndex === index ? normalizedArticle : article)
+        })
+        setArticleResolution({ key: articleRouteKey, status: 'found' })
+      })
+      .catch((error) => {
+        if (!active) return
+        console.error('MOSWEB article route lookup failed:', error)
+        setArticleResolution({ key: articleRouteKey, status: 'unavailable' })
+      })
+
+    return () => { active = false }
+  }, [currentPage, currentSlug, articlePathMatch?.[2], selectedArticle?.id])
 
   useEffect(() => {
     if (!supabase || window.location.pathname === '/admin' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return
@@ -645,7 +714,8 @@ function Site() {
   const currentSearch = params.get('search') || ''
   const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(articlePathMatch)
-  const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articlesResolved && !selectedArticle))
+  const articleConfirmedMissing = articleRouteKey && articleResolution.key === articleRouteKey && articleResolution.status === 'not-found'
+  const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articleConfirmedMissing))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
   const filteredArticles = siteArticles.filter((article) => {
     const matchesCategory = !selectedCategory || article.category === selectedCategory
