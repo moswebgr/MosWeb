@@ -855,6 +855,8 @@ function Site() {
   }, [])
 
   useEffect(() => {
+    // Article URLs are server-rendered by /api/article-og. Preserve their correct metadata while client data loads.
+    if (currentPage === 'article' && !selectedArticle && !articleConfirmedMissing) return
     const siteName = 'MOSWEB'
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
@@ -896,9 +898,9 @@ function Site() {
       ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
-      ? (selectedArticle.canonical_url || `${baseUrl}${articleUrl(selectedArticle)}`)
+      ? `${baseUrl}${articleUrl(selectedArticle)}`
       : currentPage === 'news' && selectedCategory
-        ? `${baseUrl}?page=blog&category=${encodeURIComponent(selectedCategory)}`
+        ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
         : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
           ? `${baseUrl}?page=${currentPage}`
           : baseUrl
@@ -1149,7 +1151,7 @@ function Site() {
           <a className="tech-back-link bottom" href="/?page=news">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
         
-         {currentPage === 'article' && !selectedArticle && articlesResolved && !articlesLoadError && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a></section>}
+         {currentPage === 'article' && !selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'unavailable' && !articlesLoadError && <section className="tech-listing section-wrap" role="status"><h1>Δεν ήταν δυνατή η επαλήθευση του άρθρου.</h1><p>Η σύνδεση με τη βάση περιεχομένου δεν είναι προσωρινά διαθέσιμη. Δοκιμάστε ξανά σε λίγο.</p><a href={window.location.href}>Δοκιμάστε ξανά <Arrow /></a></section>}
 
         {currentPage === 'topics' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>03</span> / ΚΑΤΗΓΟΡΙΕΣ</div><div className="tech-page-heading"><h1>Εξερευνήστε <span>κατηγορίες.</span></h1><p>Ανακαλύψτε τις θεματικές ενότητες του τεχνολογικού blog MosWeb.</p></div>
