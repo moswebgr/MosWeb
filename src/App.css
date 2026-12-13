@@ -1754,6 +1754,50 @@ body, #root, .site-shell {
   font-size: 14px;
   text-decoration: none;
 }
+.article-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+  margin: 28px 0 8px;
+}
+.article-navigation-card {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #383838;
+  border-radius: 10px;
+  background: #111;
+  color: #f2f2ee;
+  text-decoration: none;
+  transition: border-color .2s, background .2s;
+}
+.article-navigation-card:hover {
+  border-color: #888;
+  background: #171717;
+}
+.article-navigation-card.next { text-align: right; }
+.article-navigation-card > span {
+  color: #a9a9a2;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .1em;
+}
+.article-navigation-card strong {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.article-navigation-spacer { flex: 1 1 0; }
+@media (max-width: 700px) {
+  .article-navigation { flex-direction: column; gap: 10px; }
+  .article-navigation-card { flex-basis: auto; padding: 17px; }
+  .article-navigation-card.next { text-align: left; }
+  .article-navigation-spacer { display: none; }
+}
 .tech-back-link.bottom { margin: 28px 0 0; }
 .tech-topic-directory { border-top: 1px solid #333; }
 .tech-topic-directory a {
