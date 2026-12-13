@@ -1171,7 +1171,7 @@ function Site() {
       </header>
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
-      {currentPage === 'article' && (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) && <LoadingScreen />}
+      {((currentPage === 'article' && (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading'))) || (currentPage === 'home' && articlesLoading)) && <LoadingScreen />}
       {articleTransitionLoading && <div className="article-route-progress" role="status" aria-label="Φόρτωση άρθρου"><span /></div>}
       <CryptoTicker />
       <div
