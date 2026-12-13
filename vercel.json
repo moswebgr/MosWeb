@@ -98,6 +98,17 @@
         }
       ],
       "dest": "/api/page-og?page=terms"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "(?<page>.+)"
+        }
+      ],
+      "dest": "/api/page-og?page=:page"
     }
   ],
   "rewrites": [
@@ -189,7 +200,7 @@
         {
           "type": "query",
           "key": "page",
-          "value": "(?<page>[^&]+)"
+          "value": "(?<page>.+)"
         }
       ],
       "destination": "/api/page-og?page=:page"
