@@ -1030,7 +1030,7 @@ function Site() {
                 <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
               </a>)}
             </div>}
-          </> : {!articlesLoading && <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}}
+          </> : (!articlesLoading ? <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p> : null)}
           {categorySections.map((section, sectionIndex) => <section className="tech-home-category-section" key={section.category}>
             <div className="tech-section-heading">
               <div><div className="section-label"><span>{String(sectionIndex + 2).padStart(2, '0')}</span> / ΚΑΤΗΓΟΡΙΑ</div><h2>{section.category}<span>.</span></h2></div>
