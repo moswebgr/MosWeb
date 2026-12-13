@@ -51,7 +51,7 @@ function renderArticleBody(blocks) {
 
 export default async function handler(req, res) {
   const slug = typeof req.query.slug === 'string' ? req.query.slug.trim() : '';
-  const articleNumber = /^\\d+$/.test(String(req.query.article_number || '')) ? String(req.query.article_number) : '';
+  const articleNumber = /^\d+$/.test(String(req.query.article_number || '')) ? String(req.query.article_number) : '';
   const requestedCategory = typeof req.query.category === 'string' ? req.query.category : '';
   if ((!slug && !articleNumber) || slug.length > 200 || (slug && !/^[a-zA-Z0-9._~-]+$/.test(slug))) return res.status(400).send('Invalid article URL');
 
