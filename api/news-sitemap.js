@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'article_number,title,slug,category,published_at,tags,canonical_url',
+      select: 'article_number,title,slug,category,published_at,tags',
       status: 'eq.published',
       published_at: 'gte.' + new Date(Date.now() - NEWS_WINDOW_MS).toISOString(),
       order: 'published_at.desc',
@@ -39,9 +39,9 @@ export default async function handler(req, res) {
     if (!response.ok) throw new Error('Recent article query failed: ' + response.status);
     const articles = await response.json();
     const entries = (Array.isArray(articles) ? articles : [])
-      .filter((article) => article.slug && article.title && article.published_at)
+      .filter((article) => article.slug && article.title && article.published_at && Number.isInteger(Number(article.article_number)) && Number(article.article_number) > 0)
       .map((article) => {
-        const loc = article.canonical_url || articleUrl(article);
+        const loc = articleUrl(article);
         const keywords = [...new Set([article.category, ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ');
         return '<url><loc>' + xmlEscape(loc) + '</loc><news:news><news:publication><news:name>MOSWEB</news:name><news:language>el</news:language></news:publication><news:publication_date>' + xmlEscape(new Date(article.published_at).toISOString()) + '</news:publication_date><news:title>' + xmlEscape(article.title) + '</news:title>' + (keywords ? '<news:keywords>' + xmlEscape(keywords) + '</news:keywords>' : '') + '</news:news></url>';
       });
