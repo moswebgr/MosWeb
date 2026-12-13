@@ -23,17 +23,17 @@ function renderArticleBody(blocks) {
       case 'subheading': return content ? '<h3>' + content + '</h3>' : '';
       case 'quote': return content ? '<blockquote>' + content + '</blockquote>' : '';
       case 'list': {
-        const items = String(block.content || '').split('\\n').filter(Boolean);
+        const items = String(block.content || '').split('\n').filter(Boolean);
         return items.length ? '<ul>' + items.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul>' : '';
       }
       case 'image': {
-        const url = typeof block.url === 'string' && (/^https:\\/\\//i.test(block.url) || block.url.startsWith('/')) ? block.url : '';
+        const url = typeof block.url === 'string' && (/^https:\/\//i.test(block.url) || block.url.startsWith('/')) ? block.url : '';
         return url ? '<figure><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(block.alt || '') + '" loading="lazy" />' + (block.caption ? '<figcaption>' + escapeHtml(block.caption) + '</figcaption>' : '') + '</figure>' : '';
       }
       case 'separator': return '<hr />';
       default: return content ? '<p>' + content + '</p>' : '';
     }
-  }).join('\\n');
+  }).join('\n');
 }
 
 export default async function handler(req, res) {
