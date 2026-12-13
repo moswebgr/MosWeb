@@ -999,7 +999,7 @@ function Site() {
       </div>
 
       <main id="top">
-        {articlesLoading ? <section className="mosweb-404 section-wrap" aria-live="polite"><div className="section-label"><span>MOSWEB</span> / ΣΥΓΧΡΟΝΙΣΜΟΣ</div><h1>Φορτώνουμε τα άρθρα…</h1><p>Γίνεται σύνδεση με τη βάση περιεχομένου. Η σελίδα θα εμφανιστεί μόλις ολοκληρωθεί ο έλεγχος.</p></section> : articlesLoadError ? <section className="mosweb-404 section-wrap" role="alert"><div className="section-label"><span>MOSWEB</span> / ΠΡΟΣΩΡΙΝΟ ΠΡΟΒΛΗΜΑ</div><h1>Δεν ήταν δυνατή η φόρτωση των άρθρων.</h1><p>Η σύνδεση με τη βάση περιεχομένου απέτυχε προσωρινά. Δεν πρόκειται να εμφανίσουμε λανθασμένα τη σελίδα ως 404.</p><div className="mosweb-404-actions"><a className="button button-dark" href={window.location.href}>Δοκιμάστε ξανά <Arrow /></a><a className="mosweb-404-secondary" href="/">Επιστροφή στην αρχική <Arrow /></a></div></section> : isNotFound ? <section className="mosweb-404 section-wrap" aria-labelledby="not-found-title">
+        {articlesLoadError ? <section className="mosweb-404 section-wrap" role="alert"><div className="section-label"><span>MOSWEB</span> / ΠΡΟΣΩΡΙΝΟ ΠΡΟΒΛΗΜΑ</div><h1>Δεν ήταν δυνατή η φόρτωση των άρθρων.</h1><p>Η σύνδεση με τη βάση περιεχομένου απέτυχε προσωρινά. Δεν πρόκειται να εμφανίσουμε λανθασμένα τη σελίδα ως 404.</p><div className="mosweb-404-actions"><a className="button button-dark" href={window.location.href}>Δοκιμάστε ξανά <Arrow /></a><a className="mosweb-404-secondary" href="/">Επιστροφή στην αρχική <Arrow /></a></div></section> : isNotFound ? <section className="mosweb-404 section-wrap" aria-labelledby="not-found-title">
           <div className="mosweb-404-code" aria-hidden="true">404</div>
           <div className="section-label"><span>MOSWEB</span> / ΣΦΑΛΜΑ 404</div>
           <h1 id="not-found-title">Ωχ! Χαθήκαμε <span>στο διαδίκτυο.</span></h1>
@@ -1028,7 +1028,7 @@ function Site() {
                 <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
               </a>)}
             </div>}
-          </> : <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}
+          </> : {!articlesLoading && <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p>}}
           {categorySections.map((section, sectionIndex) => <section className="tech-home-category-section" key={section.category}>
             <div className="tech-section-heading">
               <div><div className="section-label"><span>{String(sectionIndex + 2).padStart(2, '0')}</span> / ΚΑΤΗΓΟΡΙΑ</div><h2>{section.category}<span>.</span></h2></div>
@@ -1060,7 +1060,7 @@ function Site() {
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
-          {filteredArticles.length === 0 && <p className="tech-empty">{currentSearch ? 'Δεν βρέθηκαν άρθρα που να ταιριάζουν στην αναζήτησή σας.' : 'Δεν υπάρχουν ακόμη άρθρα σε αυτή την κατηγορία.'}</p>}
+          {filteredArticles.length === 0 && !articlesLoading && <p className="tech-empty">{currentSearch ? 'Δεν βρέθηκαν άρθρα που να ταιριάζουν στην αναζήτησή σας.' : 'Δεν υπάρχουν ακόμη άρθρα σε αυτή την κατηγορία.'}</p>}
         </section>}
 
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
@@ -1072,7 +1072,7 @@ function Site() {
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
           <a className="tech-back-link bottom" href="/?page=news">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
-        {currentPage === 'article' && !selectedArticle && articlesLoading && <section className="tech-listing section-wrap" aria-live="polite"><h1>Φορτώνουμε το άρθρο…</h1><p>Γίνεται έλεγχος του δημοσιευμένου περιεχομένου.</p></section>}
+        
          {currentPage === 'article' && !selectedArticle && articlesResolved && !articlesLoadError && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a></section>}
 
         {currentPage === 'topics' && <section className="tech-listing section-wrap">
