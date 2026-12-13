@@ -594,6 +594,7 @@ function Site() {
   const [publishedMagazines, setPublishedMagazines] = useState([])
   const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
+  const [articlesResolved, setArticlesResolved] = useState(false)
   const [articleViews, setArticleViews] = useState(null)
   const [articleViewCounts, setArticleViewCounts] = useState({})
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
@@ -640,7 +641,7 @@ function Site() {
   const currentSearch = params.get('search') || ''
   const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(sharePathMatch)
-  const isNotFound = !articlesLoading && !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && !selectedArticle))
+  const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articlesResolved && !selectedArticle))
   const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
   const filteredArticles = siteArticles.filter((article) => {
     const matchesCategory = !selectedCategory || article.category === selectedCategory
@@ -742,6 +743,7 @@ function Site() {
   useEffect(() => {
     if (!supabase) {
       setArticlesLoading(false)
+      setArticlesResolved(true)
       return
     }
     let active = true
@@ -752,6 +754,7 @@ function Site() {
           console.error('MOSWEB article sync failed:', error)
           setArticlesLoadError(true)
           setArticlesLoading(false)
+          setArticlesResolved(true)
           return
         }
         setPublishedArticles(data.map((article) => ({
@@ -763,12 +766,14 @@ function Site() {
         })))
         setArticlesLoadError(false)
         setArticlesLoading(false)
+        setArticlesResolved(true)
       })
       .catch((error) => {
         if (!active) return
         console.error('MOSWEB article sync failed:', error)
         setArticlesLoadError(true)
         setArticlesLoading(false)
+        setArticlesResolved(true)
       })
     return () => { active = false }
   }, [])
@@ -1067,7 +1072,8 @@ function Site() {
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
           <a className="tech-back-link bottom" href="/?page=news">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
-        {currentPage === 'article' && !selectedArticle && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a></section>}
+        {currentPage === 'article' && !selectedArticle && articlesLoading && <section className="tech-listing section-wrap" aria-live="polite"><h1>Φορτώνουμε το άρθρο…</h1><p>Γίνεται έλεγχος του δημοσιευμένου περιεχομένου.</p></section>}
+         {currentPage === 'article' && !selectedArticle && articlesResolved && !articlesLoadError && <section className="tech-listing section-wrap"><h1>Το άρθρο δεν βρέθηκε.</h1><a href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a></section>}
 
         {currentPage === 'topics' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>03</span> / ΚΑΤΗΓΟΡΙΕΣ</div><div className="tech-page-heading"><h1>Εξερευνήστε <span>κατηγορίες.</span></h1><p>Ανακαλύψτε τις θεματικές ενότητες του τεχνολογικού blog MosWeb.</p></div>

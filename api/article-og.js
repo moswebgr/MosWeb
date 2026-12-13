@@ -66,7 +66,12 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'twitter:title', socialTitle);
     html = setMeta(html, 'name', 'twitter:description', socialDescription);
     html = setMeta(html, 'name', 'twitter:image', safeImage);
-    html = html.replace(/<link\\s+rel=[\"']canonical[\"'][^>]*>/i, '<link rel=\"canonical\" href=\"' + escapeHtml(pageUrl) + '\" />');
+    const canonicalTag = '<link rel="canonical" href="' + escapeHtml(pageUrl) + '" />';
+    if (/<link\s+rel=["']canonical["'][^>]*>/i.test(html)) {
+      html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, canonicalTag);
+    } else {
+      html = html.replace('</head>', '  ' + canonicalTag + '\n  </head>');
+    }
 
     const structuredData = {
       '@context': 'https://schema.org',
