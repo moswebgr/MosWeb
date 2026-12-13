@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     const articleUrls = articles
       .filter((article) => typeof article.slug === 'string' && article.slug.length > 0)
       .map((article) => ({
-        loc: article.canonical_url || SITE + '/?page=article&slug=' + encodeURIComponent(article.slug),
+        loc: article.canonical_url || SITE + '/share/' + encodeURIComponent(article.slug),
         lastmod: isoDate(article.updated_at || article.published_at),
       }));
     const urls = [
