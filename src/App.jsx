@@ -9,10 +9,6 @@ let siteCacheConfigPromise = null
 
 function readCachedArticles() {
   try {
-    const params = new URLSearchParams(window.location.search)
-    const isArticleRoute = params.get('page') === 'article' || /^\/[^/]+\/article\/\d+\/[^/]+\/?$/.test(window.location.pathname)
-    // Article pages must resolve against the current published record, never stale local data.
-    if (isArticleRoute) return []
     const cached = JSON.parse(window.localStorage.getItem('mosweb:data:articles') || 'null')
     // Only use the versioned cache, and keep the first-paint copy aligned with the 60-second site TTL.
     if (Number.isFinite(Number(cached?.version)) && cached?.savedAt && Date.now() - cached.savedAt < 60 * 1000 && Array.isArray(cached.data)) {
@@ -634,17 +630,14 @@ function Site() {
 
   useEffect(() => {
     if (currentPage !== 'article' || !currentSlug) return
-    if (selectedArticle) {
-      setArticleResolution({ key: articleRouteKey, status: 'found' })
-      return
-    }
     if (!supabase) {
-      setArticleResolution({ key: articleRouteKey, status: 'unavailable' })
+      setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'unavailable' })
       return
     }
 
     let active = true
-    setArticleResolution({ key: articleRouteKey, status: 'loading' })
+    // Keep a fresh cached article visible immediately while checking the published record in the background.
+    setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'loading' })
     let query = supabase.from('articles')
       .select('*')
       .eq('status', 'published')
@@ -667,7 +660,7 @@ function Site() {
           return
         }
         if (!data) {
-          setArticleResolution({ key: articleRouteKey, status: 'not-found' })
+          setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'not-found' })
           return
         }
 
@@ -688,7 +681,7 @@ function Site() {
       .catch((error) => {
         if (!active) return
         console.error('MOSWEB article route lookup failed:', error)
-        setArticleResolution({ key: articleRouteKey, status: 'unavailable' })
+        setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'unavailable' })
       })
 
     return () => { active = false }
@@ -793,7 +786,7 @@ function Site() {
   }, [currentPage, selectedArticle?.id, articleViewCounts])
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase || currentPage === 'article') return
     let active = true
     // Read aggregate counters through a narrowly scoped RPC. The article_views
     // table is intentionally not directly readable by anonymous visitors.
@@ -806,7 +799,7 @@ function Site() {
   }, [])
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase || currentPage === 'article') return
     let active = true
     fetchSiteDataWithCache('magazines', 'magazines_cache_ttl', () => supabase.from('magazines').select('*').eq('status', 'published').order('published_at', { ascending: false }))
       .then(({ data, error }) => {
@@ -821,6 +814,11 @@ function Site() {
   }, [])
 
   useEffect(() => {
+    if (currentPage === 'article') {
+      setArticlesLoading(false)
+      setArticlesResolved(true)
+      return
+    }
     if (!supabase) {
       setArticlesLoading(false)
       setArticlesResolved(true)
