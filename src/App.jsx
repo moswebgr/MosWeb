@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { supabase } from './lib/supabase.js'
-import { articleUrl, categorySlug } from './article-url.js'
+import { articleUrl } from './article-url.js'
 import './App.css'
 
 const Admin = lazy(() => import('./Admin.jsx'))
