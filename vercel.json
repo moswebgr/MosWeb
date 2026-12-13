@@ -161,7 +161,7 @@
           "value": "(?<category>.+)"
         }
       ],
-      "destination": "/api/page-og?page=news&category=:category"
+      "destination": "/api/page-og?page=:page&category=:category"
     },
     {
       "source": "/",
