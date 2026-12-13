@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     const items = articles
       .filter((article) => article.slug && article.title)
       .map((article) => {
-        const link = article.canonical_url || SITE + '/?page=article&slug=' + encodeURIComponent(article.slug);
+        const link = article.canonical_url || SITE + '/share/' + encodeURIComponent(article.slug);
         const published = validDate(article.published_at || article.updated_at);
         const description = article.excerpt || '';
         const content = bodyToHtml(article.body);
