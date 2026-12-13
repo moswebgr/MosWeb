@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+/* Use system fonts so external font loading cannot shift article geometry. */
 
 :root{font-family:'Manrope',Arial,sans-serif;color:#181917;background:#f8f8f5;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-optical-sizing:auto;font-weight:400;scroll-behavior:smooth}
 *{box-sizing:border-box}
@@ -3507,3 +3507,55 @@ html {
     font-size: clamp(28px, 8vw, 36px) !important;
   }
 }
+
+/* Canonical article geometry: identical before and after the app stylesheet loads. */
+.tech-article-page.section-wrap {
+  display: block;
+  box-sizing: border-box;
+  width: min(900px, calc(100% - 32px)) !important;
+  max-width: 900px !important;
+  min-width: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.tech-article-page > *,
+.tech-article-page .tech-article-header,
+.tech-article-page .tech-article-content,
+.tech-article-page .tech-article-reference {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.tech-article-page .tech-article-header,
+.tech-article-page .tech-article-content {
+  width: 100%;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.tech-article-page .tech-article-content {
+  overflow-wrap: anywhere;
+}
+.tech-article-page .tech-article-content img,
+.tech-article-page .tech-article-cover,
+.tech-article-page .tech-article-content video,
+.tech-article-page .tech-article-content iframe,
+.tech-article-page .tech-article-content table,
+.tech-article-page .tech-article-content pre {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.tech-article-page .tech-article-content figure {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+@media (max-width: 700px) {
+  .tech-article-page.section-wrap {
+    width: calc(100% - 32px) !important;
+  }
+}
+
