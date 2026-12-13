@@ -185,6 +185,17 @@
     },
     {
       "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "(?<page>[^&]+)"
+        }
+      ],
+      "destination": "/api/page-og?page=:page"
+    },
+    {
+      "source": "/",
       "destination": "/index.html"
     },
     {
