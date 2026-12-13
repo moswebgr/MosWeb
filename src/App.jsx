@@ -594,6 +594,8 @@ function Site() {
   }
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
+  // Server-rendered HTML already contains the authoritative SEO for the first page load.
+  const initialDocumentMetadataRef = useRef(true)
   const [publishedArticles, setPublishedArticles] = useState(readCachedArticles)
   const [publishedMagazines, setPublishedMagazines] = useState([])
   const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
@@ -855,6 +857,12 @@ function Site() {
   }, [])
 
   useEffect(() => {
+    // Keep the server-rendered title/canonical/OG tags untouched during initial hydration.
+    // This prevents cached article data or the SPA shell from briefly restoring older SEO.
+    if (initialDocumentMetadataRef.current) {
+      initialDocumentMetadataRef.current = false
+      return
+    }
     // Article URLs are server-rendered by /api/article-og. Preserve their correct metadata while client data loads.
     if (currentPage === 'article' && !selectedArticle && !articleConfirmedMissing) return
     const siteName = 'MOSWEB'
