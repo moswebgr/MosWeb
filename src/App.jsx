@@ -10,8 +10,11 @@ let siteCacheConfigPromise = null
 function readCachedArticles() {
   try {
     const cached = JSON.parse(window.localStorage.getItem('mosweb:data:articles') || 'null')
-    // Only use the versioned cache, and keep the first-paint copy aligned with the 60-second site TTL.
-    if (Number.isFinite(Number(cached?.version)) && cached?.savedAt && Date.now() - cached.savedAt < 60 * 1000 && Array.isArray(cached.data)) {
+    // Keep a recent versioned snapshot available for instant first paint.
+    // The live article query below revalidates it in the background, so a short
+    // network/cache TTL must not force readers to wait for Supabase on every visit.
+    const cacheAge = Date.now() - Number(cached?.savedAt || 0)
+    if (Number.isFinite(Number(cached?.version)) && Number.isFinite(cacheAge) && cacheAge >= 0 && cacheAge < 24 * 60 * 60 * 1000 && Array.isArray(cached.data)) {
       return cached.data.map((article) => ({
         ...article,
         category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(article.category) ? 'Smartphones' : article.category,
