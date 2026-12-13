@@ -1,4 +1,16 @@
 const SITE = 'https://www.mosweb.gr';
+const CATEGORY_SLUGS = {
+  'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
+  'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
+  'Επιχειρήσεις': 'epicheiriseis', 'Κρυπτονομίσματα': 'kryptonomismata',
+  'Κυβερνο-ασφάλεια': 'kyverno-asfaleia', 'Λειτουργικά Συστήματα': 'leitourgika-systimata',
+  'Λογισμικό': 'logismiko', 'Υλικό Υπολογιστών': 'yliko-ypologiston',
+};
+function articleUrl(article) {
+  const category = CATEGORY_SLUGS[article.category] || 'articles';
+  return SITE + '/' + category + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug);
+}
+
 
 function xmlEscape(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -21,7 +33,7 @@ async function getPublishedArticles() {
   for (let offset = 0; ; offset += pageSize) {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'slug,published_at,updated_at,canonical_url',
+      select: 'article_number,slug,category,published_at,updated_at,canonical_url',
       status: 'eq.published',
       order: 'published_at.desc',
       limit: String(pageSize),
@@ -51,7 +63,7 @@ export default async function handler(req, res) {
     const articleUrls = articles
       .filter((article) => typeof article.slug === 'string' && article.slug.length > 0)
       .map((article) => ({
-        loc: article.canonical_url || SITE + '/share/' + encodeURIComponent(article.slug),
+        loc: article.canonical_url || articleUrl(article),
         lastmod: isoDate(article.updated_at || article.published_at),
       }));
     const urls = [
