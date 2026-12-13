@@ -598,6 +598,7 @@ function Site() {
   const initialDocumentMetadataRef = useRef(true)
   const [publishedArticles, setPublishedArticles] = useState(readCachedArticles)
   const [publishedMagazines, setPublishedMagazines] = useState([])
+  const [homeWidgetsReady, setHomeWidgetsReady] = useState(false)
   const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articlesResolved, setArticlesResolved] = useState(false)
@@ -784,6 +785,16 @@ function Site() {
     const latestCount = articleViewCounts[selectedArticle.id]
     if (typeof latestCount === 'number') setArticleViews(latestCount)
   }, [currentPage, selectedArticle?.id, articleViewCounts])
+
+  useEffect(() => {
+    if (currentPage !== 'home') {
+      setHomeWidgetsReady(false)
+      return
+    }
+    // Let the headline and article feed paint before starting non-critical live widgets.
+    const timer = window.setTimeout(() => setHomeWidgetsReady(true), 1200)
+    return () => window.clearTimeout(timer)
+  }, [currentPage])
 
   useEffect(() => {
     if (!supabase || currentPage === 'article') return
@@ -1129,9 +1140,9 @@ function Site() {
             </div>
           </section>)}
         </section>}
-        {currentPage === 'home' && <WeatherLive />}
-        {currentPage === 'home' && <FrontPages />}
-        {currentPage === 'home' && <FootballLive />}
+        {currentPage === 'home' && homeWidgetsReady && <WeatherLive />}
+        {currentPage === 'home' && homeWidgetsReady && <FrontPages />}
+        {currentPage === 'home' && homeWidgetsReady && <FootballLive />}
 
         {currentPage === 'magazine' && <MagazinePage magazines={publishedMagazines} />}
 
