@@ -304,7 +304,7 @@ export default function Admin() {
       meta_description: form.meta_description.trim() || form.excerpt.trim(),
       focus_keyword: form.focus_keyword.trim() || (form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)[0] || null),
       secondary_keywords: form.secondary_keywords.split(',').map((tag) => tag.trim()).filter(Boolean),
-      canonical_url: form.canonical_url.trim() || ('https://www.mosweb.gr/?page=article&slug=' + (form.slug.trim() || slugify(form.title)).toLowerCase()),
+      canonical_url: form.canonical_url.trim() || ('https://www.mosweb.gr/share/' + encodeURIComponent((form.slug.trim() || slugify(form.title)).toLowerCase())),
       og_title: form.og_title.trim() || form.seo_title.trim() || form.title.trim(),
       og_description: form.og_description.trim() || form.meta_description.trim() || form.excerpt.trim(),
       og_image: (form.og_image || '').trim() || form.cover_image_url || null,
