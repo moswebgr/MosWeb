@@ -62,7 +62,7 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'article_number,title,excerpt,slug,body,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,canonical_url,og_title,og_description,og_image,robots,source,source_label',
+      select: 'article_number,title,excerpt,slug,body,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,og_title,og_description,og_image,robots,source,source_label',
       ...(articleNumber ? { article_number: 'eq.' + articleNumber } : { slug: 'eq.' + slug }),
       status: 'eq.published',
       limit: '1',
@@ -76,7 +76,7 @@ export default async function handler(req, res) {
     // Social crawlers must keep the clean share URL as og:url. The legacy query URL
     // currently serves the SPA shell to crawlers, so pointing og:url there breaks previews.
     const pageUrl = articleUrl(article);
-    const canonicalUrl = article.canonical_url || pageUrl;
+    const canonicalUrl = pageUrl;
     if (!articleNumber || (requestedCategory && requestedCategory !== (CATEGORY_SLUGS[article.category] || 'articles')) || (slug && slug !== article.slug)) {
       res.setHeader('Location', canonicalUrl);
       return res.status(301).end();
