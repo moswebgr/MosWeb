@@ -1,3 +1,15 @@
+const CATEGORY_SLUGS = {
+  'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
+  'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
+  'Επιχειρήσεις': 'epicheiriseis', 'Κρυπτονομίσματα': 'kryptonomismata',
+  'Κυβερνο-ασφάλεια': 'kyverno-asfaleia', 'Λειτουργικά Συστήματα': 'leitourgika-systimata',
+  'Λογισμικό': 'logismiko', 'Υλικό Υπολογιστών': 'yliko-ypologiston',
+};
+function articleUrl(article) {
+  const category = CATEGORY_SLUGS[article.category] || 'articles';
+  return SITE + '/' + category + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug);
+}
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -38,7 +50,9 @@ function renderArticleBody(blocks) {
 
 export default async function handler(req, res) {
   const slug = typeof req.query.slug === 'string' ? req.query.slug.trim() : '';
-  if (!slug || slug.length > 200 || !/^[a-zA-Z0-9._~-]+$/.test(slug)) return res.status(400).send('Invalid article slug');
+  const articleNumber = /^\\d+$/.test(String(req.query.article_number || '')) ? String(req.query.article_number) : '';
+  const requestedCategory = typeof req.query.category === 'string' ? req.query.category : '';
+  if ((!slug && !articleNumber) || slug.length > 200 || (slug && !/^[a-zA-Z0-9._~-]+$/.test(slug))) return res.status(400).send('Invalid article URL');
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -47,8 +61,8 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'title,excerpt,slug,body,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,canonical_url,og_title,og_description,og_image,robots,source,source_label',
-      slug: 'eq.' + slug,
+      select: 'article_number,title,excerpt,slug,body,cover_image_url,published_at,updated_at,category,tags,seo_title,meta_description,focus_keyword,secondary_keywords,canonical_url,og_title,og_description,og_image,robots,source,source_label',
+      ...(articleNumber ? { article_number: 'eq.' + articleNumber } : { slug: 'eq.' + slug }),
       status: 'eq.published',
       limit: '1',
     }).toString();
@@ -60,8 +74,12 @@ export default async function handler(req, res) {
 
     // Social crawlers must keep the clean share URL as og:url. The legacy query URL
     // currently serves the SPA shell to crawlers, so pointing og:url there breaks previews.
-    const pageUrl = 'https://www.mosweb.gr/share/' + encodeURIComponent(article.slug);
+    const pageUrl = articleUrl(article);
     const canonicalUrl = article.canonical_url || pageUrl;
+    if (!articleNumber || (requestedCategory && requestedCategory !== (CATEGORY_SLUGS[article.category] || 'articles')) || (slug && slug !== article.slug)) {
+      res.setHeader('Location', canonicalUrl);
+      return res.status(301).end();
+    }
     const title = article.seo_title || article.title;
     const description = article.meta_description || article.excerpt || 'Διαβάστε το άρθρο στο MOSWEB.gr.';
     const socialTitle = article.og_title || title;
