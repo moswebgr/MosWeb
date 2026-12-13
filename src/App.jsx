@@ -608,6 +608,7 @@ function Site() {
   const [articleResolution, setArticleResolution] = useState({ key: null, status: 'idle' })
   const [articleViews, setArticleViews] = useState(null)
   const [articleViewCounts, setArticleViewCounts] = useState({})
+  const [articleNavigationArticles, setArticleNavigationArticles] = useState([])
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const categorySections = [...new Set([...topics, ...siteArticles.map((article) => article.category).filter(Boolean)])]
     .map((category) => ({ category, articles: siteArticles.filter((article) => article.category === category) }))
@@ -625,6 +626,44 @@ function Site() {
   const currentSlug = params.get('slug') || (articlePathMatch ? decodeURIComponent(articlePathMatch[3]) : null)
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug && (!articlePathMatch || Number(article.article_number) === Number(articlePathMatch[2])))
   const selectedCategory = params.get('category')
+
+  useEffect(() => {
+    if (currentPage !== 'article' || !currentSlug || !supabase) {
+      setArticleNavigationArticles([])
+      return
+    }
+
+    let active = true
+    supabase.from('articles')
+      .select('title, slug, published_at, created_at')
+      .eq('status', 'published')
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          console.warn('MOSWEB article navigation could not be loaded:', error)
+          setArticleNavigationArticles([])
+          return
+        }
+        setArticleNavigationArticles(data || [])
+      })
+      .catch((error) => {
+        if (!active) return
+        console.warn('MOSWEB article navigation could not be loaded:', error)
+        setArticleNavigationArticles([])
+      })
+
+    return () => { active = false }
+  }, [currentPage, currentSlug])
+
+  const orderedNavigationArticles = [...articleNavigationArticles]
+    .sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))
+  if (selectedArticle && !orderedNavigationArticles.some((article) => article.slug === selectedArticle.slug)) {
+    orderedNavigationArticles.push(selectedArticle)
+    orderedNavigationArticles.sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))
+  }
+  const currentNavigationIndex = orderedNavigationArticles.findIndex((article) => article.slug === currentSlug)
+  const previousArticle = currentNavigationIndex >= 0 ? orderedNavigationArticles[currentNavigationIndex + 1] || null : null
+  const nextArticle = currentNavigationIndex > 0 ? orderedNavigationArticles[currentNavigationIndex - 1] || null : null
 
   // A global article-list request is not proof that this particular URL is missing.
   // Resolve the current article route independently before ever showing a 404.
@@ -1170,6 +1209,16 @@ function Site() {
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
+          {(previousArticle || nextArticle) && <nav className="article-navigation" aria-label="Πλοήγηση μεταξύ άρθρων">
+            {previousArticle ? <a className="article-navigation-card previous" href={articleUrl(previousArticle)}>
+              <span>← ΠΡΟΗΓΟΥΜΕΝΟ ΑΡΘΡΟ</span>
+              <strong>{previousArticle.title}</strong>
+            </a> : <span className="article-navigation-spacer" aria-hidden="true" />}
+            {nextArticle ? <a className="article-navigation-card next" href={articleUrl(nextArticle)}>
+              <span>ΕΠΟΜΕΝΟ ΑΡΘΡΟ →</span>
+              <strong>{nextArticle.title}</strong>
+            </a> : null}
+          </nav>}
           <a className="tech-back-link bottom" href="/?page=news">← ΠΕΡΙΣΣΟΤΕΡΑ ΑΡΘΡΑ</a>
         </article>}
         
