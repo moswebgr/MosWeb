@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   try {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'article_number,title,slug,category,published_at,category,tags,canonical_url',
+      select: 'article_number,title,slug,category,published_at,tags,canonical_url',
       status: 'eq.published',
       published_at: 'gte.' + new Date(Date.now() - NEWS_WINDOW_MS).toISOString(),
       order: 'published_at.desc',
