@@ -6,6 +6,17 @@
         {
           "type": "query",
           "key": "page",
+          "value": "home"
+        }
+      ],
+      "dest": "/api/page-og?page=home"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
           "value": "about"
         }
       ],
@@ -112,6 +123,17 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "home"
+        }
+      ],
+      "destination": "/api/page-og?page=home"
+    },
     {
       "source": "/rss.xml",
       "destination": "/api/rss"
