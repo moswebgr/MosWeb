@@ -551,6 +551,48 @@ function App() {
 
 function Site() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [, setRouteVersion] = useState(0)
+  const [articleTransitionLoading, setArticleTransitionLoading] = useState(false)
+
+  // Keep article-to-article navigation inside the SPA. This updates the URL and
+  // SEO metadata without a document reload (and therefore without a tab spinner).
+  useEffect(() => {
+    const isArticlePath = (pathname) => /^\/[^/]+\/article\/\d+\/[^/]+\/?$/.test(pathname)
+
+    const handlePopState = () => {
+      setRouteVersion((version) => version + 1)
+      setArticleTransitionLoading(isArticlePath(window.location.pathname))
+    }
+
+    const handleInternalArticleClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return
+
+      let destination
+      try {
+        destination = new URL(anchor.href, window.location.href)
+      } catch {
+        return
+      }
+      if (destination.origin !== window.location.origin || !isArticlePath(destination.pathname)) return
+      if (destination.href === window.location.href) return
+
+      event.preventDefault()
+      window.history.pushState({}, '', destination.href)
+      setArticleTransitionLoading(true)
+      setRouteVersion((version) => version + 1)
+      window.scrollTo(0, 0)
+    }
+
+    document.addEventListener('click', handleInternalArticleClick)
+    window.addEventListener('popstate', handlePopState)
+    return () => {
+      document.removeEventListener('click', handleInternalArticleClick)
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [])
+
   const [pushState, setPushState] = useState('checking')
   const [pushBusy, setPushBusy] = useState(false)
   const [pushMessage, setPushMessage] = useState('')
@@ -626,6 +668,20 @@ function Site() {
   const currentSlug = params.get('slug') || (articlePathMatch ? decodeURIComponent(articlePathMatch[3]) : null)
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug && (!articlePathMatch || Number(article.article_number) === Number(articlePathMatch[2])))
   const selectedCategory = params.get('category')
+
+  useEffect(() => {
+    if (currentPage !== 'article') {
+      setArticleTransitionLoading(false)
+      return
+    }
+    const articleIsReady = Boolean(selectedArticle) ||
+      (articleResolution.key === articleRouteKey && articleResolution.status === 'found')
+    if (!articleIsReady) return
+
+    const timer = window.setTimeout(() => setArticleTransitionLoading(false), 260)
+    return () => window.clearTimeout(timer)
+  }, [currentPage, currentSlug, selectedArticle?.id, articleResolution.key, articleResolution.status, articleRouteKey])
+
 
   useEffect(() => {
     if (currentPage !== 'article' || !currentSlug || !supabase) {
@@ -1113,6 +1169,7 @@ function Site() {
       </header>
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
+      {articleTransitionLoading && <div className="article-route-progress" role="status" aria-label="Φόρτωση άρθρου"><span /></div>}
       <CryptoTicker />
       <div
         id="fullscreen-menu"
