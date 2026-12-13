@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
+import { articleUrl } from './article-url'
 import ArticleBlockEditor from './ArticleBlockEditor'
 import './Admin.css'
 
@@ -304,7 +305,7 @@ export default function Admin() {
       meta_description: form.meta_description.trim() || form.excerpt.trim(),
       focus_keyword: form.focus_keyword.trim() || (form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)[0] || null),
       secondary_keywords: form.secondary_keywords.split(',').map((tag) => tag.trim()).filter(Boolean),
-      canonical_url: form.canonical_url.trim() || ('https://www.mosweb.gr/share/' + encodeURIComponent((form.slug.trim() || slugify(form.title)).toLowerCase())),
+      canonical_url: editing ? articleUrl({ ...(articles.find((a) => a.id === editing) || {}), category: form.category.trim() || 'General', slug: (form.slug.trim() || slugify(form.title)).toLowerCase() }) : null,
       og_title: form.og_title.trim() || form.seo_title.trim() || form.title.trim(),
       og_description: form.og_description.trim() || form.meta_description.trim() || form.excerpt.trim(),
       og_image: (form.og_image || '').trim() || form.cover_image_url || null,
@@ -321,6 +322,11 @@ export default function Admin() {
         ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
         : await supabase.from('articles').insert(payload).select().single()
       if (result.error) throw result.error
+      if (!result.data.canonical_url) {
+        const canonicalResult = await supabase.from('articles').update({ canonical_url: 'https://www.mosweb.gr' + articleUrl(result.data) }).eq('id', result.data.id).select().single()
+        if (canonicalResult.error) throw canonicalResult.error
+        result.data = canonicalResult.data
+      }
       await bumpSiteCache()
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
