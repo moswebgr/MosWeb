@@ -3603,3 +3603,30 @@ html {
   }
 }
 
+/* In-page progress for SPA article navigation; never changes the browser tab title/favicon. */
+.article-route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100000;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(244, 119, 33, .14);
+}
+.article-route-progress span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  background: #f47721;
+  transform: translateX(-110%);
+  animation: article-route-progress-move .9s ease-in-out infinite;
+}
+@keyframes article-route-progress-move {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(290%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article-route-progress span { animation-duration: 2.5s; }
+}
