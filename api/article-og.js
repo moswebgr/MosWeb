@@ -141,7 +141,9 @@ export default async function handler(req, res) {
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+    // SEO metadata must always reflect the latest published/admin values, never stale edge HTML.
+    res.setHeader('Cache-Control', 'no-store, max-age=0, must-revalidate');
+    res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
     return res.status(200).send(html);
   } catch (error) {
     console.error('MOSWEB article social preview error:', error);
