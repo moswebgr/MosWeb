@@ -5,6 +5,23 @@ import './App.css'
 
 let siteCacheConfigPromise = null
 
+function readCachedArticles() {
+  try {
+    const cached = JSON.parse(window.localStorage.getItem('mosweb:data:articles') || 'null')
+    // Show a recent local copy immediately; the effect below revalidates it with Supabase.
+    if (cached?.savedAt && Date.now() - cached.savedAt < 60 * 60 * 1000 && Array.isArray(cached.data)) {
+      return cached.data.map((article) => ({
+        ...article,
+        category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(article.category) ? 'Smartphones' : article.category,
+        type: article.article_type,
+        read: article.reading_time,
+        sourceLabel: article.source_label,
+      }))
+    }
+  } catch { /* Ignore unavailable or malformed browser cache. */ }
+  return []
+}
+
 async function fetchSiteDataWithCache(cacheName, ttlField, query) {
   if (!siteCacheConfigPromise) {
     siteCacheConfigPromise = supabase.from('site_settings')
@@ -573,9 +590,9 @@ function Site() {
   }
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
-  const [publishedArticles, setPublishedArticles] = useState([])
+  const [publishedArticles, setPublishedArticles] = useState(readCachedArticles)
   const [publishedMagazines, setPublishedMagazines] = useState([])
-  const [articlesLoading, setArticlesLoading] = useState(Boolean(supabase))
+  const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articleViews, setArticleViews] = useState(null)
   const [articleViewCounts, setArticleViewCounts] = useState({})
