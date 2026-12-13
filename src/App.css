@@ -3469,3 +3469,10 @@ html,body,#root,.site-shell,main{background:#fff!important;color:#171717}body{fo
     min-height: min(690px, calc(100dvh - 118px));
   }
 }
+
+
+/* Prevent Android/mobile browsers from inflating article text during initial layout. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
