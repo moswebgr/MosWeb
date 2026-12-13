@@ -11,7 +11,7 @@ function setMeta(html, attribute, name, content) {
 }
 
 export default async function handler(req, res) {
-  const title = 'Σχετικά με το MOSWEB | Τεχνολογία με απλά βήματα';
+  const title = 'Λίγα Πράγματα Για το MosWeb';
   const description = 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.';
   const pageUrl = 'https://www.mosweb.gr/?page=about';
   const imageUrl = 'https://www.mosweb.gr/mosweb-favicon-share.png';
