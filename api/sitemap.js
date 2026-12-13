@@ -33,7 +33,7 @@ async function getPublishedArticles() {
   for (let offset = 0; ; offset += pageSize) {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'article_number,slug,category,published_at,updated_at,canonical_url',
+      select: 'article_number,slug,category,published_at,updated_at',
       status: 'eq.published',
       order: 'published_at.desc',
       limit: String(pageSize),
@@ -57,13 +57,17 @@ export default async function handler(req, res) {
       { loc: SITE + '/', priority: '1.0', changefreq: 'weekly' },
       { loc: SITE + '/?page=news', priority: '0.9', changefreq: 'daily' },
       { loc: SITE + '/?page=topics', priority: '0.6', changefreq: 'monthly' },
+      { loc: SITE + '/?page=magazine', priority: '0.7', changefreq: 'weekly' },
       { loc: SITE + '/?page=about', priority: '0.4', changefreq: 'yearly' },
       { loc: SITE + '/?page=contact', priority: '0.4', changefreq: 'yearly' },
+      { loc: SITE + '/?page=privacy', priority: '0.2', changefreq: 'yearly' },
+      { loc: SITE + '/?page=gdpr', priority: '0.2', changefreq: 'yearly' },
+      { loc: SITE + '/?page=terms', priority: '0.2', changefreq: 'yearly' },
     ];
     const articleUrls = articles
-      .filter((article) => typeof article.slug === 'string' && article.slug.length > 0)
+      .filter((article) => typeof article.slug === 'string' && article.slug.length > 0 && Number.isInteger(Number(article.article_number)) && Number(article.article_number) > 0)
       .map((article) => ({
-        loc: article.canonical_url || articleUrl(article),
+        loc: articleUrl(article),
         lastmod: isoDate(article.updated_at || article.published_at),
       }));
     const urls = [
