@@ -10,7 +10,7 @@ let siteCacheConfigPromise = null
 function readCachedArticles() {
   try {
     const params = new URLSearchParams(window.location.search)
-    const isArticleRoute = params.get('page') === 'article' || /^\\/[^/]+\\/article\\/\\d+\\/[^/]+\\/?$/.test(window.location.pathname)
+    const isArticleRoute = params.get('page') === 'article' || /^\/[^/]+\/article\/\d+\/[^/]+\/?$/.test(window.location.pathname)
     // Article pages must resolve against the current published record, never stale local data.
     if (isArticleRoute) return []
     const cached = JSON.parse(window.localStorage.getItem('mosweb:data:articles') || 'null')
