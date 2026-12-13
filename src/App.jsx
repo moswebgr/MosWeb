@@ -9,9 +9,13 @@ let siteCacheConfigPromise = null
 
 function readCachedArticles() {
   try {
+    const params = new URLSearchParams(window.location.search)
+    const isArticleRoute = params.get('page') === 'article' || /^\\/[^/]+\\/article\\/\\d+\\/[^/]+\\/?$/.test(window.location.pathname)
+    // Article pages must resolve against the current published record, never stale local data.
+    if (isArticleRoute) return []
     const cached = JSON.parse(window.localStorage.getItem('mosweb:data:articles') || 'null')
-    // Show a recent local copy immediately; the effect below revalidates it with Supabase.
-    if (cached?.savedAt && Date.now() - cached.savedAt < 60 * 60 * 1000 && Array.isArray(cached.data)) {
+    // Only use the versioned cache, and keep the first-paint copy aligned with the 60-second site TTL.
+    if (Number.isFinite(Number(cached?.version)) && cached?.savedAt && Date.now() - cached.savedAt < 60 * 1000 && Array.isArray(cached.data)) {
       return cached.data.map((article) => ({
         ...article,
         category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(article.category) ? 'Smartphones' : article.category,
@@ -840,8 +844,6 @@ function Site() {
           read: article.reading_time,
           sourceLabel: article.source_label,
         })))
-        // Keep a local copy so returning visitors see published articles immediately, even when the optional site cache is disabled.
-        try { window.localStorage.setItem('mosweb:data:articles', JSON.stringify({ savedAt: Date.now(), data })) } catch { /* Continue if browser storage is unavailable. */ }
         setArticlesLoadError(false)
         setArticlesLoading(false)
         setArticlesResolved(true)
