@@ -1,4 +1,9 @@
 const SITE = 'https://www.mosweb.gr';
+
+function isCrawlerRequest(req) {
+  const userAgent = String(req.headers['user-agent'] || '');
+  return /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|GoogleOther|bingbot|DuckDuckBot|Slurp|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|crawler|spider/i.test(userAgent);
+}
 const CATEGORY_SLUGS = {
   'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
   'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
@@ -138,7 +143,11 @@ export default async function handler(req, res) {
       (article.published_at ? '<time datetime="' + escapeHtml(article.published_at) + '">' + escapeHtml(article.published_at) + '</time>' : '') +
       (safeImage ? '<img src="' + escapeHtml(safeImage) + '" alt="' + escapeHtml(article.title) + '" />' : '') +
       (article.excerpt ? '<p>' + escapeHtml(article.excerpt) + '</p>' : '') + '</header><div class="mosweb-crawler-article-body">' + renderArticleBody(article.body) + '</div></article>';
-    html = html.replace('<div id="root"></div>', '<div id="root">' + articleMarkup + '</div>');
+    html = html.replace('<div id="root"></div>', '<div id="root">' + articleMarkup + '</div>');    // Prevent the pre-rendered article from flashing before React mounts and
+    // displays the branded loading screen. Crawlers still receive visible HTML.
+    if (!isCrawlerRequest(req)) {
+      html = html.replace('</head>', '  <style id="mosweb-preload-content-guard">#root > .mosweb-crawler-article{display:none!important}</style>\n  </head>');
+    }
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
