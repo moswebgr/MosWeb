@@ -46,7 +46,7 @@ async function buildCrawlerContent(page, category) {
     if (category) params.set('category', 'eq.' + category);
     endpoint.search = params.toString();
     const response = await fetch(endpoint, {
-      headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey, Accept: 'application/json' },
+      headers: { apikey: publishableKey, Accept: 'application/json' },
     });
     if (!response.ok) throw new Error('Published article listing failed: ' + response.status);
     const articles = await response.json();
@@ -139,7 +139,7 @@ export default async function handler(req, res) {
       }
     : pages[page];
   const hasSearchQuery = typeof req.query.search === 'string' && req.query.search.trim().length > 0;
-  const canonicalUrl = SITE + '/?page=' + encodeURIComponent(page) +
+  const canonicalUrl = page === 'home' ? SITE + '/' : SITE + '/?page=' + encodeURIComponent(page) +
     (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
