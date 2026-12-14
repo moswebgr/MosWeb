@@ -41,8 +41,10 @@ function Score({ value }) {
   return <span className={'mw-seo-pill ' + tone}>{value}/100</span>;
 }
 
-export function SeoArticleAnalysis({ article }) {
+export function SeoArticleAnalysis({ article, articles = [] }) {
   const audit = auditArticleSeo(article);
+  const terms = [article.focus_keyword, ...(article.secondary_keywords || []), ...(article.tags || [])].filter(Boolean).map((term) => String(term).toLocaleLowerCase('el'));
+  const linkSuggestions = articles.filter((candidate) => candidate.id !== article.id && candidate.status === 'published').map((candidate) => ({ article: candidate, matches: terms.filter((term) => (candidate.title + ' ' + candidate.excerpt + ' ' + (candidate.tags || []).join(' ')).toLocaleLowerCase('el').includes(term)).length })).filter((item) => item.matches > 0).sort((a, b) => b.matches - a.matches).slice(0, 5);
   return <section className="mw-seo-panel wide">
     <div className="mw-seo-panel-head">
       <div><p className="admin-eyebrow">YOAST-STYLE CONTENT ANALYSIS</p><h3>Ανάλυση SEO & αναγνωσιμότητας</h3><p>Οι έλεγχοι ενημερώνονται αυτόματα όσο γράφεις. Το σκορ είναι καθοδηγητικό και δεν εγγυάται κατάταξη στη Google.</p></div>
@@ -53,6 +55,7 @@ export function SeoArticleAnalysis({ article }) {
       <div><h4>SEO Analysis</h4>{audit.checks.map((check) => <div className="mw-seo-check" key={check.label}><span className={check.ok ? 'ok' : 'issue'}>{check.ok ? '✓' : '!'}</span><div><strong>{check.label}</strong><small>{check.detail}</small></div></div>)}</div>
       <div><h4>Readability Analysis <span>{audit.readability}/100</span></h4>{audit.readabilityChecks.map((check) => <div className="mw-seo-check" key={check.label}><span className={check.ok ? 'ok' : 'issue'}>{check.ok ? '✓' : '!'}</span><div><strong>{check.label}</strong><small>{check.detail}</small></div></div>)}</div>
     </div>
+    {linkSuggestions.length > 0 && <div className="mw-seo-link-suggestions"><h4>Προτεινόμενοι εσωτερικοί σύνδεσμοι</h4>{linkSuggestions.map(({ article: candidate, matches }) => <div key={candidate.id}><span>{candidate.title}</span><small>{matches} σχετικές λέξεις-κλειδιά</small></div>)}</div>}
     <div className="mw-seo-preview"><span>ΠΡΟΕΠΙΣΚΟΠΗΣΗ GOOGLE</span><strong>{article.seo_title || article.title || 'Τίτλος άρθρου'}</strong><small>www.mosweb.gr › {article.slug || 'url-arthrou'}</small><p>{article.meta_description || article.excerpt || 'Η περιγραφή του άρθρου θα εμφανιστεί εδώ.'}</p></div>
   </section>;
 }
