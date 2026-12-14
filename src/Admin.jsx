@@ -505,7 +505,7 @@ export default function Admin() {
             <label className="wide">OG image URL<input type="url" value={form.og_image || ''} onChange={(e) => setForm({ ...form, og_image: e.target.value })} placeholder="Αυτόματα χρησιμοποιείται η κεντρική εικόνα αν μείνει κενό" /><small>Αν δεν ορίσετε ξεχωριστή εικόνα, το MOSWEB χρησιμοποιεί αυτόματα το εξώφυλλο.</small></label>
             <label>Robots<select value={form.robots || 'index,follow'} onChange={(e) => setForm({ ...form, robots: e.target.value })}><option value="index,follow">index,follow</option><option value="noindex,follow">noindex,follow</option></select></label>
           </div>
-          <SeoArticleAnalysis article={form} />
+          <SeoArticleAnalysis article={form} articles={articles} />
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
@@ -513,7 +513,7 @@ export default function Admin() {
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
-      {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} />}
+      {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
       {activeView === 'magazines' && <section className="admin-editor admin-magazine-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editingMagazine ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΠΕΡΙΟΔΙΚΟΥ' : 'ΝΕΑ ΕΚΔΟΣΗ'}</p><h2>{editingMagazine ? 'Επεξεργασία περιοδικού.' : 'Δημιουργία περιοδικού.'}</h2></div>{editingMagazine && <button className="admin-text-button" onClick={startNewMagazine}>＋ Νέα έκδοση</button>}</div>
         <form className="admin-form" onSubmit={(event) => saveMagazine(event, 'draft')}>
