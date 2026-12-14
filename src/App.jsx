@@ -650,8 +650,6 @@ function Site() {
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articlesResolved, setArticlesResolved] = useState(false)
   const [articleResolution, setArticleResolution] = useState({ key: null, status: 'idle' })
-  const [articleViews, setArticleViews] = useState(null)
-  const [articleViewCounts, setArticleViewCounts] = useState({})
   const [articleNavigationArticles, setArticleNavigationArticles] = useState([])
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const categorySections = [...new Set([...topics, ...siteArticles.map((article) => article.category).filter(Boolean)])]
@@ -840,54 +838,6 @@ function Site() {
   }, [currentPage, currentSlug, selectedCategory, currentSearch])
 
   useEffect(() => {
-    if (currentPage !== 'article' || !currentSlug || !supabase) {
-      setArticleViews(null)
-      return
-    }
-
-    let active = true
-    setArticleViews(null)
-
-    // Count one view per article per browser tab session, not on every refresh.
-    const sessionKey = `mosweb:article-view:${currentSlug}`
-    try {
-      const previousCount = window.sessionStorage.getItem(sessionKey)
-      if (previousCount !== null) {
-        const count = Number(previousCount)
-        if (Number.isFinite(count)) setArticleViews(count)
-        return () => { active = false }
-      }
-    } catch {
-      // Continue with server-side counting if session storage is unavailable.
-    }
-
-    // Defer one tick so React StrictMode's development-only effect replay
-    // cancels the first timer instead of counting the same page twice.
-    const timer = window.setTimeout(async () => {
-      const { data, error } = await supabase.rpc('record_article_view', {
-        p_article_slug: currentSlug,
-      })
-      if (!active || error || data === null || data === undefined) return
-      const count = Number(data)
-      if (!Number.isFinite(count)) return
-      setArticleViews(count)
-      if (selectedArticle?.id) setArticleViewCounts((previous) => ({ ...previous, [selectedArticle.id]: count }))
-      try { window.sessionStorage.setItem(sessionKey, String(count)) } catch {}
-    }, 0)
-
-    return () => {
-      active = false
-      window.clearTimeout(timer)
-    }
-  }, [currentPage, currentSlug])
-
-  useEffect(() => {
-    if (currentPage !== 'article' || !selectedArticle?.id) return
-    const latestCount = articleViewCounts[selectedArticle.id]
-    if (typeof latestCount === 'number') setArticleViews(latestCount)
-  }, [currentPage, selectedArticle?.id, articleViewCounts])
-
-  useEffect(() => {
     if (currentPage !== 'home') {
       setHomeWidgetsReady(false)
       return
@@ -896,19 +846,6 @@ function Site() {
     const timer = window.setTimeout(() => setHomeWidgetsReady(true), 1200)
     return () => window.clearTimeout(timer)
   }, [currentPage])
-
-  useEffect(() => {
-    if (!supabase || currentPage === 'article') return
-    let active = true
-    // Read aggregate counters through a narrowly scoped RPC. The article_views
-    // table is intentionally not directly readable by anonymous visitors.
-    supabase.rpc('get_article_view_counts')
-      .then(({ data, error }) => {
-        if (!active || error || !data) return
-        setArticleViewCounts(Object.fromEntries(data.map((row) => [row.article_id, Number(row.view_count) || 0])))
-      })
-    return () => { active = false }
-  }, [])
 
   useEffect(() => {
     if (!supabase || currentPage === 'article') return
@@ -1266,7 +1203,7 @@ function Site() {
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
           <a className="tech-back-link" href="/?page=news">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
-          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span>{(selectedArticle.published_at || selectedArticle.created_at) && <time className="article-published-date" dateTime={selectedArticle.published_at || selectedArticle.created_at}>ΔΗΜΟΣΙΕΥΤΗΚΕ {new Date(selectedArticle.published_at || selectedArticle.created_at).toLocaleString('el-GR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })}</time>}{articleViews !== null && }</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
+          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span>{(selectedArticle.published_at || selectedArticle.created_at) && <time className="article-published-date" dateTime={selectedArticle.published_at || selectedArticle.created_at}>ΔΗΜΟΣΙΕΥΤΗΚΕ {new Date(selectedArticle.published_at || selectedArticle.created_at).toLocaleString('el-GR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })}</time>}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
