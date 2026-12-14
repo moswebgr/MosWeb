@@ -33,7 +33,7 @@ async function getPublishedArticles() {
   for (let offset = 0; ; offset += pageSize) {
     const endpoint = new URL('/rest/v1/articles', supabaseUrl);
     endpoint.search = new URLSearchParams({
-      select: 'article_number,slug,category,published_at,updated_at',
+      select: 'article_number,slug,category,published_at,updated_at,canonical_url',
       status: 'eq.published',
       order: 'published_at.desc',
       limit: String(pageSize),
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     const articleUrls = articles
       .filter((article) => typeof article.slug === 'string' && article.slug.length > 0 && Number.isInteger(Number(article.article_number)) && Number(article.article_number) > 0)
       .map((article) => ({
-        loc: articleUrl(article),
+        loc: typeof article.canonical_url === 'string' && article.canonical_url.startsWith(SITE + '/') ? article.canonical_url : articleUrl(article),
         lastmod: isoDate(article.updated_at || article.published_at),
       }));
     const urls = [
