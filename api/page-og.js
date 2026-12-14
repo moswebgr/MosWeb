@@ -1,4 +1,9 @@
 const SITE = 'https://www.mosweb.gr';
+
+function isCrawlerRequest(req) {
+  const userAgent = String(req.headers['user-agent'] || '');
+  return /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|GoogleOther|bingbot|DuckDuckBot|Slurp|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|crawler|spider/i.test(userAgent);
+}
 const DEFAULT_IMAGE = SITE + '/mosweb-favicon-share.png';
 
 function escapeHtml(value) {
@@ -185,7 +190,11 @@ export default async function handler(req, res) {
       const listSchema = '<script id="mosweb-crawler-list-schema" type="application/ld+json">' + JSON.stringify(crawlerContent.schema).replace(/</g, '\\u003c') + '</script>';
       html = html.replace('</head>', '  ' + listSchema + '\n  </head>');
     }
-    if (crawlerContent.markup) html = html.replace('<div id="root"></div>', '<div id="root">' + crawlerContent.markup + '</div>');
+    if (crawlerContent.markup) html = html.replace('<div id="root"></div>', '<div id="root">' + crawlerContent.markup + '</div>');    // Hide crawler-only pre-rendered listings from human visitors until React
+    // mounts; this prevents the unstyled listing flashing before LoadingScreen.
+    if (crawlerContent.markup && !isCrawlerRequest(req)) {
+      html = html.replace('</head>', '  <style id="mosweb-preload-content-guard">#root > .mosweb-crawler-listing{display:none!important}</style>\n  </head>');
+    }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     // SEO metadata must always reflect the latest published/admin values, never stale edge HTML.
