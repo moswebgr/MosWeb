@@ -686,6 +686,22 @@ function Site() {
   const articlePathMatch = window.location.pathname.match(/^\/([^/]+)\/article\/(\d+)\/([^/]+)\/?$/)
   const currentPage = params.get('page') || (articlePathMatch ? 'article' : 'home')
 
+  // Google requires privacy and cookie disclosure pages to remain free of ad tags.
+  // Load AdSense only on editorial/content pages; site verification remains via
+  // the google-adsense-account meta tag in index.html.
+  useEffect(() => {
+    const noAdPages = new Set(['privacy', 'gdpr', 'terms', 'contact', 'about'])
+    if (noAdPages.has(currentPage)) return
+    if (document.querySelector('script[data-mosweb-adsense="true"]')) return
+
+    const script = document.createElement('script')
+    script.async = true
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2523292135756091'
+    script.crossOrigin = 'anonymous'
+    script.dataset.moswebAdsense = 'true'
+    document.head.appendChild(script)
+  }, [currentPage])
+
   if (params.get('page') === 'blog') {
     params.set('page', 'news')
     const query = params.toString()
