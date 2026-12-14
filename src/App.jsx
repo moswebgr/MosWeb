@@ -497,9 +497,6 @@ function ArticlePublishedDate({ article }) {
   })}</time>
 }
 
-function ArticleViewCount({ count = 0 }) {
-  return <span className="article-view-count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.5-6.5 9.8-6.5 9.8 6.5 9.8 6.5-3.5 6.5-9.8 6.5S2.2 12 2.2 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>{Number(count || 0).toLocaleString('el-GR')} προβολές</span>
-}
 
 function ArticleBody({ blocks = [] }) {
   return blocks.map((block, index) => {
@@ -654,8 +651,6 @@ function Site() {
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articlesResolved, setArticlesResolved] = useState(false)
   const [articleResolution, setArticleResolution] = useState({ key: null, status: 'idle' })
-  const [articleViews, setArticleViews] = useState(null)
-  const [articleViewCounts, setArticleViewCounts] = useState({})
   const [articleNavigationArticles, setArticleNavigationArticles] = useState([])
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
   const categorySections = [...new Set([...topics, ...siteArticles.map((article) => article.category).filter(Boolean)])]
@@ -695,203 +690,6 @@ function Site() {
 
 
   useEffect(() => {
-    if (currentPage !== 'article' || !currentSlug || !supabase) {
-      setArticleNavigationArticles([])
-      return
-    }
-
-    let active = true
-    supabase.from('articles')
-      .select('title, slug, published_at, created_at')
-      .eq('status', 'published')
-      .then(({ data, error }) => {
-        if (!active) return
-        if (error) {
-          console.warn('MOSWEB article navigation could not be loaded:', error)
-          setArticleNavigationArticles([])
-          return
-        }
-        setArticleNavigationArticles(data || [])
-      })
-      .catch((error) => {
-        if (!active) return
-        console.warn('MOSWEB article navigation could not be loaded:', error)
-        setArticleNavigationArticles([])
-      })
-
-    return () => { active = false }
-  }, [currentPage, currentSlug])
-
-  const orderedNavigationArticles = [...articleNavigationArticles]
-    .sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))
-  if (selectedArticle && !orderedNavigationArticles.some((article) => article.slug === selectedArticle.slug)) {
-    orderedNavigationArticles.push(selectedArticle)
-    orderedNavigationArticles.sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))
-  }
-  const currentNavigationIndex = orderedNavigationArticles.findIndex((article) => article.slug === currentSlug)
-  const previousArticle = currentNavigationIndex >= 0 ? orderedNavigationArticles[currentNavigationIndex + 1] || null : null
-  const nextArticle = currentNavigationIndex > 0 ? orderedNavigationArticles[currentNavigationIndex - 1] || null : null
-
-  // A global article-list request is not proof that this particular URL is missing.
-  // Resolve the current article route independently before ever showing a 404.
-  useEffect(() => {
-    if (currentPage !== 'article' || !currentSlug) return
-    if (!supabase) {
-      setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'unavailable' })
-      return
-    }
-
-    let active = true
-    // Keep a fresh cached article visible immediately while checking the published record in the background.
-    setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'loading' })
-    let query = supabase.from('articles')
-      .select('*')
-      .eq('status', 'published')
-      .limit(1)
-
-    if (articlePathMatch) {
-      query = query
-        .eq('article_number', Number(articlePathMatch[2]))
-        .eq('slug', currentSlug)
-    } else {
-      query = query.eq('slug', currentSlug)
-    }
-
-    query.maybeSingle()
-      .then(({ data, error }) => {
-        if (!active) return
-        if (error) {
-          console.error('MOSWEB article route lookup failed:', error)
-          setArticleResolution({ key: articleRouteKey, status: 'unavailable' })
-          return
-        }
-        if (!data) {
-          setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'not-found' })
-          return
-        }
-
-        const normalizedArticle = {
-          ...data,
-          category: ['Android & iPhone', 'Android & Iphone', 'Android & iPhone '].includes(data.category) ? 'Smartphones' : data.category,
-          type: data.article_type,
-          read: data.reading_time,
-          sourceLabel: data.source_label,
-        }
-        setPublishedArticles((previous) => {
-          const index = previous.findIndex((article) => article.id === data.id || article.slug === data.slug)
-          if (index < 0) return [normalizedArticle, ...previous]
-          return previous.map((article, itemIndex) => itemIndex === index ? normalizedArticle : article)
-        })
-        setArticleResolution({ key: articleRouteKey, status: 'found' })
-      })
-      .catch((error) => {
-        if (!active) return
-        console.error('MOSWEB article route lookup failed:', error)
-        setArticleResolution({ key: articleRouteKey, status: selectedArticle ? 'found' : 'unavailable' })
-      })
-
-    return () => { active = false }
-  }, [currentPage, currentSlug, articlePathMatch?.[2], selectedArticle?.id])
-
-  useEffect(() => {
-    if (!supabase || window.location.pathname === '/admin' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return
-    let sessionId
-    try {
-      sessionId = window.sessionStorage.getItem('mosweb_analytics_session')
-      if (!sessionId) {
-        sessionId = crypto.randomUUID()
-        window.sessionStorage.setItem('mosweb_analytics_session', sessionId)
-      }
-    } catch { sessionId = crypto.randomUUID() }
-    const allowedParams = new URLSearchParams()
-    allowedParams.set('page', currentPage)
-    if (selectedCategory) allowedParams.set('category', selectedCategory.slice(0, 120))
-    if (currentSlug) allowedParams.set('slug', currentSlug.slice(0, 180))
-    const pagePath = `${window.location.pathname}?${allowedParams.toString()}`.slice(0, 500)
-    let referrerDomain = null
-    try { if (document.referrer) referrerDomain = new URL(document.referrer).hostname.slice(0, 255) } catch { /* Ignore malformed referrers. */ }
-    const width = window.innerWidth
-    const deviceType = width <= 767 ? 'mobile' : width <= 1024 ? 'tablet' : 'desktop'
-    supabase.from('site_analytics_pageviews').insert({ session_id: sessionId, page_path: pagePath, referrer_domain: referrerDomain, device_type: deviceType }).then(({ error }) => {
-      if (error) console.warn('MOSWEB analytics event was not recorded:', error.message)
-    })
-  }, [currentPage, currentSlug, selectedCategory])
-  const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
-  const isKnownPath = window.location.pathname === '/' || Boolean(articlePathMatch)
-  const articleConfirmedMissing = articleRouteKey && articleResolution.key === articleRouteKey && articleResolution.status === 'not-found'
-  const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articleConfirmedMissing))
-  const normalizedSearch = currentSearch.trim().toLocaleLowerCase('el')
-  const filteredArticles = siteArticles.filter((article) => {
-    const matchesCategory = !selectedCategory || article.category === selectedCategory
-    const searchable = [article.title, article.excerpt, article.category, ...(article.tags || [])].join(' ').toLocaleLowerCase('el')
-    return matchesCategory && (!normalizedSearch || searchable.includes(normalizedSearch))
-  })
-
-  // Record each page visit server-side; IP addresses are never sent back to the browser.
-  useEffect(() => {
-    if (!supabase) return
-    let active = true
-    const path = window.location.pathname + window.location.search
-    const timer = window.setTimeout(() => {
-      if (!active) return
-      supabase.functions.invoke('log-visitor', { body: { path } }).catch(() => {})
-    }, 0)
-    return () => {
-      active = false
-      window.clearTimeout(timer)
-    }
-  }, [currentPage, currentSlug, selectedCategory, currentSearch])
-
-  useEffect(() => {
-    if (currentPage !== 'article' || !currentSlug || !supabase) {
-      setArticleViews(null)
-      return
-    }
-
-    let active = true
-    setArticleViews(null)
-
-    // Count one view per article per browser tab session, not on every refresh.
-    const sessionKey = `mosweb:article-view:${currentSlug}`
-    try {
-      const previousCount = window.sessionStorage.getItem(sessionKey)
-      if (previousCount !== null) {
-        const count = Number(previousCount)
-        if (Number.isFinite(count)) setArticleViews(count)
-        return () => { active = false }
-      }
-    } catch {
-      // Continue with server-side counting if session storage is unavailable.
-    }
-
-    // Defer one tick so React StrictMode's development-only effect replay
-    // cancels the first timer instead of counting the same page twice.
-    const timer = window.setTimeout(async () => {
-      const { data, error } = await supabase.rpc('record_article_view', {
-        p_article_slug: currentSlug,
-      })
-      if (!active || error || data === null || data === undefined) return
-      const count = Number(data)
-      if (!Number.isFinite(count)) return
-      setArticleViews(count)
-      if (selectedArticle?.id) setArticleViewCounts((previous) => ({ ...previous, [selectedArticle.id]: count }))
-      try { window.sessionStorage.setItem(sessionKey, String(count)) } catch {}
-    }, 0)
-
-    return () => {
-      active = false
-      window.clearTimeout(timer)
-    }
-  }, [currentPage, currentSlug])
-
-  useEffect(() => {
-    if (currentPage !== 'article' || !selectedArticle?.id) return
-    const latestCount = articleViewCounts[selectedArticle.id]
-    if (typeof latestCount === 'number') setArticleViews(latestCount)
-  }, [currentPage, selectedArticle?.id, articleViewCounts])
-
-  useEffect(() => {
     if (currentPage !== 'home') {
       setHomeWidgetsReady(false)
       return
@@ -900,19 +698,6 @@ function Site() {
     const timer = window.setTimeout(() => setHomeWidgetsReady(true), 1200)
     return () => window.clearTimeout(timer)
   }, [currentPage])
-
-  useEffect(() => {
-    if (!supabase || currentPage === 'article') return
-    let active = true
-    // Read aggregate counters through a narrowly scoped RPC. The article_views
-    // table is intentionally not directly readable by anonymous visitors.
-    supabase.rpc('get_article_view_counts')
-      .then(({ data, error }) => {
-        if (!active || error || !data) return
-        setArticleViewCounts(Object.fromEntries(data.map((row) => [row.article_id, Number(row.view_count) || 0])))
-      })
-    return () => { active = false }
-  }, [])
 
   useEffect(() => {
     if (!supabase || currentPage === 'article') return
@@ -1221,7 +1006,7 @@ function Site() {
               <a className="tech-home-feature" href={articleUrl(siteArticles[0])}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
-                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticlePublishedDate article={siteArticles[0]} /><ArticleViewCount count={articleViewCounts[siteArticles[0].id]} /></div>
+                  <div className="tech-card-meta"><span>{siteArticles[0].category}</span><ArticlePublishedDate article={siteArticles[0]} /></div>
                   <h2>{siteArticles[0].title}</h2><p>{siteArticles[0].excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
                 </div>
               </a>
@@ -1229,7 +1014,7 @@ function Site() {
             {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
               {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={articleUrl(article)} key={article.slug}>
                 <div className="tech-home-rail-image">{article.cover_image_url ? <img src={article.cover_image_url} alt="" loading="lazy" /> : <span>{String(index + 2).padStart(2, '0')}</span>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div><h3>{article.title}</h3>
+                <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /></div><h3>{article.title}</h3>
               </a>)}
             </div>}
           </> : (!articlesLoading ? <p className="tech-empty">Το πρώτο άρθρο του MOSWEB θα δημοσιευτεί σύντομα.</p> : null)}
@@ -1241,7 +1026,7 @@ function Site() {
             <div className="tech-article-grid category-home-grid">
               {section.articles.slice(0, 3).map((article, index) => <a className="tech-article-card" href={articleUrl(article)} key={article.slug}>
                 <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} loading="lazy" /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>'][index % 3]}</span></>}</div>
-                <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
+                <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /></div>
                 <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
               </a>)}
             </div>
@@ -1260,7 +1045,7 @@ function Site() {
           <div className="tech-article-grid archive-grid">
             {filteredArticles.map((article, index) => <a className="tech-article-card" href={articleUrl(article)} key={article.slug}>
               <div className="tech-card-art">{article.cover_image_url ? <img className="tech-card-image" src={article.cover_image_url} alt={article.title} /> : <><span>{String(index + 1).padStart(2, '0')}</span><span className="tech-card-symbol">{['⌘', '⌁', '</>', '▣'][index % 4]}</span></>}</div>
-              <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /><ArticleViewCount count={articleViewCounts[article.id]} /></div>
+              <div className="tech-card-meta"><span>{article.category}</span><ArticlePublishedDate article={article} /></div>
               <h3>{article.title}</h3><p>{article.excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
             </a>)}
           </div>
@@ -1270,7 +1055,7 @@ function Site() {
         {currentPage === 'article' && selectedArticle && <article className="tech-article-page section-wrap">
           <a className="tech-back-link" href="/?page=news">← ΠΙΣΩ ΣΤΑ ΑΡΘΡΑ</a>
           <div className="section-label"><span>ARTICLE</span> / {selectedArticle.type}</div>
-          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span>{(selectedArticle.published_at || selectedArticle.created_at) && <time className="article-published-date" dateTime={selectedArticle.published_at || selectedArticle.created_at}>ΔΗΜΟΣΙΕΥΤΗΚΕ {new Date(selectedArticle.published_at || selectedArticle.created_at).toLocaleString('el-GR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })}</time>}{articleViews !== null && <ArticleViewCount count={articleViews} />}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
+          <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span>{(selectedArticle.published_at || selectedArticle.created_at) && <time className="article-published-date" dateTime={selectedArticle.published_at || selectedArticle.created_at}>ΔΗΜΟΣΙΕΥΤΗΚΕ {new Date(selectedArticle.published_at || selectedArticle.created_at).toLocaleString('el-GR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })}</time>}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
