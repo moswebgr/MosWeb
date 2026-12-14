@@ -89,7 +89,7 @@ export default async function handler(req, res) {
     const imageUrl = article.og_image || article.cover_image_url || '';
     const safeImage = /^https:\/\//i.test(imageUrl) ? imageUrl : '';
 
-    const siteResponse = await fetch('https://www.mosweb.gr/', { headers: { 'User-Agent': 'MOSWEB-OpenGraph/1.0' } });
+    const siteResponse = await fetch('https://www.mosweb.gr/index.html', { headers: { 'User-Agent': 'MOSWEB-OpenGraph/1.0' } });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
 
