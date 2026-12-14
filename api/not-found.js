@@ -18,11 +18,12 @@ export default function handler(req, res) {
     .mw404{position:relative;isolation:isolate;display:flex;min-height:100vh;min-height:100svh;flex-direction:column;overflow:hidden;padding:0 6vw}
     .mw404-header{display:flex;width:min(1120px,100%);height:86px;align-items:center;justify-content:space-between;margin:0 auto;border-bottom:1px solid #e5e5dc}
     .mw404-brand{display:inline-flex;align-items:center;text-decoration:none}
-    .mw404-brand img{display:block;width:126px;height:auto;max-height:48px;object-fit:contain;object-position:left center}
     .mw404-label,.mw404-foot{font:10px/1.5 "DM Mono",Consolas,monospace;letter-spacing:.13em;color:#77796f}
     .mw404-label span{color:#f47721}
     .mw404-main{display:flex;width:min(900px,100%);flex:1;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;padding:68px 0 76px;text-align:center}
-    .mw404-art{position:relative;display:grid;width:min(270px,65vw);aspect-ratio:1;place-items:center;margin-bottom:30px}
+    .mw404-logo-link{display:grid;width:88px;height:88px;place-items:center;margin:0 0 22px;padding:12px;overflow:hidden;border:1px solid #e8e8e8;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(20,20,20,.06)}
+    .mw404-logo-link img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px}
+    .mw404-art{position:relative;display:grid;width:auto;aspect-ratio:auto;place-items:center;margin-bottom:30px}
     .mw404-number{position:relative;z-index:1;color:#f47721;font-size:clamp(76px,15vw,126px);font-weight:800;line-height:1;letter-spacing:-.095em}
     .mw404-spark{position:absolute;z-index:2;top:19%;right:13%;width:13px;height:13px;border-radius:50%;background:#b9c5a8;box-shadow:0 0 0 7px #b9c5a833}
     .mw404-kicker{margin:0 0 13px;color:#77796f;font:10px/1.5 "DM Mono",Consolas,monospace;letter-spacing:.18em}
@@ -39,10 +40,10 @@ export default function handler(req, res) {
     @media(max-width:600px){
       .mw404{padding:0 20px}
       .mw404-header{height:72px}
-      .mw404-brand img{width:108px}
+      .mw404-logo-link{width:78px;height:78px;margin-bottom:18px;border-radius:17px}
       .mw404-label,.mw404-foot{font-size:8px;letter-spacing:.09em}
       .mw404-main{padding:54px 0 62px}
-      .mw404-art{width:min(220px,58vw);margin-bottom:25px}
+      .mw404-art{margin-bottom:25px}
       .mw404-copy{font-size:13px;margin:14px 0 24px}
       .mw404-actions{width:100%;flex-direction:column;align-items:stretch}
       .mw404-button{width:100%}
@@ -54,10 +55,10 @@ export default function handler(req, res) {
 <body>
   <div class="mw404">
     <header class="mw404-header">
-      <a class="mw404-brand" href="/" aria-label="MOSWEB — Αρχική σελίδα"><img src="/mosweb-logo.png" alt="MOSWEB"></a>
       <div class="mw404-label"><span>ERROR 404</span> / PAGE NOT FOUND</div>
     </header>
     <main class="mw404-main">
+      <a class="mw404-logo-link" href="/" aria-label="MOSWEB — Αρχική σελίδα"><img src="/mosweb-logo.png" alt="MOSWEB"></a>
       <div class="mw404-art" aria-hidden="true"><span class="mw404-number">404</span><i class="mw404-spark"></i></div>
       <p class="mw404-kicker">ΑΥΤΗ Η ΣΕΛΙΔΑ ΕΙΝΑΙ ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ</p>
       <h1>Χάθηκε η σελίδα.<br>Όχι όμως η περιέργειά σου.</h1>
