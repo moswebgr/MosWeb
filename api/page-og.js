@@ -14,6 +14,74 @@ function setMeta(html, attribute, name, content) {
   return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + '\n  </head>');
 }
 
+const CATEGORY_SLUGS = {
+  'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
+  'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
+  'Επιχειρήσεις': 'epicheiriseis', 'Κρυπτονομίσματα': 'kryptonomismata',
+  'Κυβερνο-ασφάλεια': 'kyverno-asfaleia', 'Λειτουργικά Συστήματα': 'leitourgika-systimata',
+  'Λογισμικό': 'logismiko', 'Υλικό Υπολογιστών': 'yliko-ypologiston',
+};
+
+function articleUrl(article) {
+  const category = CATEGORY_SLUGS[article.category] || 'articles';
+  return typeof article.canonical_url === 'string' && article.canonical_url.startsWith(SITE + '/')
+    ? article.canonical_url
+    : SITE + '/' + category + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug);
+}
+
+async function buildCrawlerContent(page, category) {
+  if (!['home', 'news'].includes(page)) return { markup: '', schema: null };
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const publishableKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) return { markup: '', schema: null };
+
+  try {
+    const endpoint = new URL('/rest/v1/articles', supabaseUrl);
+    const params = new URLSearchParams({
+      select: 'article_number,title,slug,category,excerpt,cover_image_url,published_at,canonical_url',
+      status: 'eq.published',
+      order: 'published_at.desc',
+      limit: '200',
+    });
+    if (category) params.set('category', 'eq.' + category);
+    endpoint.search = params.toString();
+    const response = await fetch(endpoint, {
+      headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey, Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error('Published article listing failed: ' + response.status);
+    const articles = await response.json();
+    if (!Array.isArray(articles)) throw new Error('Unexpected published article response');
+
+    const visibleArticles = page === 'home' ? articles.slice(0, 12) : articles;
+    const heading = category || (page === 'home' ? 'Τελευταία άρθρα' : 'Όλα τα άρθρα');
+    const cards = visibleArticles.map((article) => {
+      const url = articleUrl(article);
+      return '<article><h2><a href="' + escapeHtml(url) + '">' + escapeHtml(article.title) + '</a></h2>' +
+        (article.published_at ? '<time datetime="' + escapeHtml(article.published_at) + '">' + escapeHtml(article.published_at) + '</time>' : '') +
+        (article.cover_image_url ? '<p><a href="' + escapeHtml(url) + '"><img src="' + escapeHtml(article.cover_image_url) + '" alt="' + escapeHtml(article.title) + '" loading="lazy" /></a></p>' : '') +
+        (article.excerpt ? '<p>' + escapeHtml(article.excerpt) + '</p>' : '') + '</article>';
+    }).join('');
+    const markup = '<section class="mosweb-crawler-listing" aria-label="Άρθρα MOSWEB"><h1>' + escapeHtml(heading) + '</h1>' +
+      (cards || '<p>Δεν υπάρχουν ακόμη δημοσιευμένα άρθρα σε αυτή την ενότητα.</p>') + '</section>';
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: heading,
+      numberOfItems: visibleArticles.length,
+      itemListElement: visibleArticles.map((article, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: articleUrl(article),
+        name: article.title,
+      })),
+    };
+    return { markup, schema };
+  } catch (error) {
+    console.warn('MOSWEB crawler article listing unavailable:', error);
+    return { markup: '', schema: null };
+  }
+}
+
 const pages = {
   home: {
     title: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση',
@@ -75,9 +143,10 @@ export default async function handler(req, res) {
     (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
-    const siteResponse = await fetch(SITE + '/', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
+    const siteResponse = await fetch(SITE + '/index.html', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
+    const crawlerContent = await buildCrawlerContent(page, category);
 
     html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(pageInfo.title) + '</title>');
     html = setMeta(html, 'name', 'description', pageInfo.description);
@@ -112,6 +181,11 @@ export default async function handler(req, res) {
       isPartOf: { '@type': 'WebSite', name: 'MOSWEB', url: SITE + '/' },
     }).replace(/</g, '\\u003c') + '</script>';
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
+    if (crawlerContent.schema) {
+      const listSchema = '<script id="mosweb-crawler-list-schema" type="application/ld+json">' + JSON.stringify(crawlerContent.schema).replace(/</g, '\\u003c') + '</script>';
+      html = html.replace('</head>', '  ' + listSchema + '\n  </head>');
+    }
+    if (crawlerContent.markup) html = html.replace('<div id="root"></div>', '<div id="root">' + crawlerContent.markup + '</div>');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     // SEO metadata must always reflect the latest published/admin values, never stale edge HTML.
