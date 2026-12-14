@@ -198,7 +198,7 @@ export default async function handler(req, res) {
 
     // Expose the site's essential trust and legal pages as ordinary HTML links
     // in the initial response so crawlers can discover them without waiting for React.
-    if (isCrawlerRequest(req)) {
+    {
       const legalNavigation = '<nav aria-label="Νομικές πληροφορίες MOSWEB"><ul>' +
         '<li><a href="' + SITE + '/?page=about">Σχετικά με το MOSWEB</a></li>' +
         '<li><a href="' + SITE + '/?page=contact">Επικοινωνία</a></li>' +
