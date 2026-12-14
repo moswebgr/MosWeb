@@ -196,6 +196,19 @@ export default async function handler(req, res) {
       html = html.replace('</head>', '  <style id="mosweb-preload-content-guard">#root > .mosweb-crawler-listing{display:none!important}</style>\n  </head>');
     }
 
+    // Expose the site's essential trust and legal pages as ordinary HTML links
+    // in the initial response so crawlers can discover them without waiting for React.
+    if (isCrawlerRequest(req)) {
+      const legalNavigation = '<nav aria-label="Νομικές πληροφορίες MOSWEB"><ul>' +
+        '<li><a href="' + SITE + '/?page=about">Σχετικά με το MOSWEB</a></li>' +
+        '<li><a href="' + SITE + '/?page=contact">Επικοινωνία</a></li>' +
+        '<li><a href="' + SITE + '/?page=privacy">Πολιτική Απορρήτου και Cookies</a></li>' +
+        '<li><a href="' + SITE + '/?page=gdpr">Προστασία Προσωπικών Δεδομένων (GDPR)</a></li>' +
+        '<li><a href="' + SITE + '/?page=terms">Όροι Χρήσης</a></li>' +
+        '</ul></nav>';
+      html = html.replace('</body>', legalNavigation + '\\n</body>');
+    }
+
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     // SEO metadata must always reflect the latest published/admin values, never stale edge HTML.
     res.setHeader('Cache-Control', 'no-store, max-age=0, must-revalidate');
