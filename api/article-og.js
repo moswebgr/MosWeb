@@ -1,4 +1,11 @@
 const SITE = 'https://www.mosweb.gr';
+
+// Keep the initial React root clean for human visitors. Full server-rendered
+// article markup is reserved for crawlers that need content before JS executes.
+function isCrawlerRequest(req) {
+  const userAgent = String(req.headers['user-agent'] || '');
+  return /bot|crawler|spider|GoogleOther|AdsBot-Google|Mediapartners-Google|bingpreview|bingbot|DuckDuckBot|facebookexternalhit|Twitterbot|LinkedInBot/i.test(userAgent);
+}
 const CATEGORY_SLUGS = {
   'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
   'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
@@ -138,7 +145,9 @@ export default async function handler(req, res) {
       (article.published_at ? '<time datetime="' + escapeHtml(article.published_at) + '">' + escapeHtml(article.published_at) + '</time>' : '') +
       (safeImage ? '<img src="' + escapeHtml(safeImage) + '" alt="' + escapeHtml(article.title) + '" />' : '') +
       (article.excerpt ? '<p>' + escapeHtml(article.excerpt) + '</p>' : '') + '</header><div class="mosweb-crawler-article-body">' + renderArticleBody(article.body) + '</div></article>';
-    html = html.replace('<div id="root"></div>', '<div id="root">' + articleMarkup + '</div>');
+    if (isCrawlerRequest(req)) {
+      html = html.replace('<div id="root"></div>', '<div id="root">' + articleMarkup + '</div>');
+    }
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
