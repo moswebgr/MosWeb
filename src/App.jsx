@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import LoadingScreen from './LoadingScreen.jsx'
 import { supabase } from './lib/supabase.js'
 import { articleUrl } from './article-url.js'
+import { getRelatedArticles } from './article-related.js'
 import './App.css'
 
 const Admin = lazy(() => import('./Admin.jsx'))
@@ -667,6 +668,7 @@ function Site() {
   }
   const currentSlug = params.get('slug') || (articlePathMatch ? decodeURIComponent(articlePathMatch[3]) : null)
   const selectedArticle = siteArticles.find((article) => article.slug === currentSlug && (!articlePathMatch || Number(article.article_number) === Number(articlePathMatch[2])))
+  const relatedArticles = selectedArticle ? getRelatedArticles(selectedArticle, siteArticles) : []
   const selectedCategory = params.get('category')
 
   // Define the route key before effects reference it in their dependency arrays.
@@ -1206,6 +1208,13 @@ function Site() {
           <div className="tech-article-header"><div className="tech-card-meta"><span>{selectedArticle.category}</span>{(selectedArticle.published_at || selectedArticle.created_at) && <time className="article-published-date" dateTime={selectedArticle.published_at || selectedArticle.created_at}>ΔΗΜΟΣΙΕΥΤΗΚΕ {new Date(selectedArticle.published_at || selectedArticle.created_at).toLocaleString('el-GR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })}</time>}</div><h1>{selectedArticle.title}</h1>{selectedArticle.cover_image_url && <img className="tech-article-cover" src={selectedArticle.cover_image_url} alt={selectedArticle.title} /> }<p>{selectedArticle.excerpt}</p></div>
           <ArticleShare article={selectedArticle} />
           <div className="tech-article-content"><ArticleBody blocks={selectedArticle.body || []} /></div>
+          {relatedArticles.length > 0 && <section className="mw-related-articles" aria-labelledby="mw-related-heading">
+            <div className="section-label"><span>MOSWEB</span> / READ NEXT</div>
+            <h2 id="mw-related-heading">Σχετικά άρθρα</h2>
+            <div className="mw-related-grid">{relatedArticles.map((related) => <a className="mw-related-card" href={articleUrl(related)} key={related.id}>
+              <span>{related.category}</span><strong>{related.title}</strong><em>ΔΙΑΒΑΣΕ ΠΕΡΙΣΣΟΤΕΡΑ ↗</em>
+            </a>)}</div>
+          </section>}
           <div className="tech-article-reference"><span>FURTHER READING</span><a href={selectedArticle.source} target="_blank" rel="noreferrer">{selectedArticle.sourceLabel} <Arrow /></a></div>
           {(previousArticle || nextArticle) && <nav className="article-navigation" aria-label="Πλοήγηση μεταξύ άρθρων">
             {previousArticle ? <a className="article-navigation-card previous" href={articleUrl(previousArticle)}>
