@@ -650,6 +650,13 @@ function Site() {
   const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
   const [articlesResolved, setArticlesResolved] = useState(false)
+  const [loadingScreenMinimumElapsed, setLoadingScreenMinimumElapsed] = useState(false)
+
+  // Keep the branded loading screen visible long enough to be seen on fast connections.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoadingScreenMinimumElapsed(true), 850)
+    return () => window.clearTimeout(timer)
+  }, [])
   const [articleResolution, setArticleResolution] = useState({ key: null, status: 'idle' })
   const [articleNavigationArticles, setArticleNavigationArticles] = useState([])
   const siteArticles = [...publishedArticles, ...articles.filter((article) => !publishedArticles.some((published) => published.slug === article.slug))]
@@ -1111,7 +1118,7 @@ function Site() {
       </header>
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
-      {(currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) && <LoadingScreen />}
+      {(!loadingScreenMinimumElapsed || (currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved)) && <LoadingScreen />}
       {articleTransitionLoading && <div className="article-route-progress" role="status" aria-label="Φόρτωση άρθρου"><span /></div>}
       <CryptoTicker />
       <div
