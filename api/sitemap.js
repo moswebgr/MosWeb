@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     const articleUrls = articles
       .filter((article) => typeof article.slug === 'string' && article.slug.length > 0 && Number.isInteger(Number(article.article_number)) && Number(article.article_number) > 0)
       .map((article) => ({
-        loc: typeof article.canonical_url === 'string' && article.canonical_url.startsWith(SITE + '/') ? article.canonical_url : articleUrl(article),
+        loc: articleUrl(article),
         lastmod: isoDate(article.updated_at || article.published_at),
       }));
     const urls = [
