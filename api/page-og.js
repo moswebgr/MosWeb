@@ -5,7 +5,7 @@ const SITE = 'https://www.mosweb.gr';
 // before the MOSWEB loading screen appears.
 function isCrawlerRequest(req) {
   const userAgent = String(req.headers['user-agent'] || '');
-  return /bot|crawler|spider|GoogleOther|AdsBot-Google|Mediapartners-Google|bingpreview|bingbot|DuckDuckBot|facebookexternalhit|Twitterbot|LinkedInBot/i.test(userAgent);
+  return /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|GoogleOther|bingbot|DuckDuckBot|Slurp|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|crawler|spider/i.test(userAgent);
 }
 const DEFAULT_IMAGE = SITE + '/mosweb-favicon-share.png';
 
