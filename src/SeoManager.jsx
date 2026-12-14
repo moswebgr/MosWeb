@@ -1,3 +1,4 @@
+import SearchConsolePanel from './SearchConsolePanel.jsx';
 export function auditArticleSeo(article = {}) {
   const blocks = Array.isArray(article.body) ? article.body : [];
   const text = blocks.map((block) => block?.content || '').join(' ');
@@ -56,12 +57,13 @@ export function SeoArticleAnalysis({ article }) {
   </section>;
 }
 
-export function SeoDashboard({ articles, onEdit }) {
+export function SeoDashboard({ articles, onEdit, accessToken }) {
   const items = articles.filter((article) => article.status === 'published').map((article) => ({ article, audit: auditArticleSeo(article) })).sort((a, b) => a.audit.score - b.audit.score);
   const average = items.length ? Math.round(items.reduce((sum, item) => sum + item.audit.score, 0) / items.length) : 0;
   return <section className="admin-editor mw-seo-dashboard">
     <div className="admin-section-title"><div><p className="admin-eyebrow">SEARCH OPTIMIZATION / CONTENT HEALTH</p><h2>SEO έλεγχος δημοσιευμένων άρθρων.</h2><p className="admin-cache-description">Αυτόματη ανάλυση περιεχομένου. Δεν αποτελεί μέτρηση της πραγματικής ευρετηρίασης Google.</p></div></div>
     <div className="mw-seo-kpis"><div><span>Δημοσιευμένα άρθρα</span><strong>{items.length}</strong></div><div><span>Καλή βαθμολογία (75+)</span><strong>{items.filter((item) => item.audit.score >= 75).length}</strong></div><div><span>Χρειάζονται βελτίωση</span><strong>{items.filter((item) => item.audit.score < 45).length}</strong></div><div><span>Μέσο SEO score</span><strong>{average}/100</strong></div></div>
+    <SearchConsolePanel accessToken={accessToken} />
     <div className="admin-table-wrap"><table className="admin-table mw-seo-table"><thead><tr><th>Άρθρο</th><th>SEO score</th><th>Readability</th><th>Εκκρεμότητες</th><th /></tr></thead><tbody>{items.map(({ article, audit }) => <tr key={article.id}><td><strong>{article.title}</strong><small>{article.canonical_url || article.slug}</small></td><td><Score value={audit.score} /></td><td>{audit.readability}/100</td><td>{audit.checks.filter((check) => !check.ok).length}</td><td className="admin-row-actions"><button onClick={() => onEdit(article)}>Βελτιστοποίηση</button></td></tr>)}</tbody></table></div>
     <p className="mw-seo-note">Η βαθμολογία βασίζεται σε κανόνες περιεχομένου τύπου Yoast. Η πραγματική κατάσταση ευρετηρίασης και οι λόγοι αποκλεισμού απαιτούν σύνδεση με το Google Search Console.</p>
   </section>;
