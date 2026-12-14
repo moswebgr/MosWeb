@@ -1,4 +1,12 @@
 const SITE = 'https://www.mosweb.gr';
+
+// Serve crawler-only article markup to search/ad/social bots. Human browsers must
+// receive a clean React root so the page never flashes unstyled server markup
+// before the MOSWEB loading screen appears.
+function isCrawlerRequest(req) {
+  const userAgent = String(req.headers['user-agent'] || '');
+  return /bot|crawler|spider|GoogleOther|AdsBot-Google|Mediapartners-Google|bingpreview|bingbot|DuckDuckBot|facebookexternalhit|Twitterbot|LinkedInBot/i.test(userAgent);
+}
 const DEFAULT_IMAGE = SITE + '/mosweb-favicon-share.png';
 
 function escapeHtml(value) {
@@ -146,7 +154,7 @@ export default async function handler(req, res) {
     const siteResponse = await fetch(SITE + '/index.html', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
-    const crawlerContent = await buildCrawlerContent(page, category);
+    const crawlerContent = isCrawlerRequest(req) ? await buildCrawlerContent(page, category) : { markup: '', schema: null };
 
     html = html.replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(pageInfo.title) + '</title>');
     html = setMeta(html, 'name', 'description', pageInfo.description);
