@@ -68,7 +68,7 @@ export function auditArticleSeo(article = {}) {
     { label: 'Κεντρική φράση στην εισαγωγή', ok: introHasKeyword, points: 8, detail: keyword ? (introHasKeyword ? 'Βρέθηκε στην αρχή' : 'Δεν βρέθηκε στις πρώτες 300 λέξεις/χαρακτήρες') : 'Ορίστε focus keyword' },
     { label: 'Περιγραφικό URL με τη φράση-κλειδί', ok: slugHasKeyword, points: 6, detail: slugHasKeyword ? 'Ταιριάζει με το URL' : (keyword ? 'Δεν εντοπίστηκε στο URL' : 'Ορίστε focus keyword') },
     { label: 'Κεντρική φράση σε επικεφαλίδα', ok: headingHasKeyword, points: 8, detail: keyword ? (headingHasKeyword ? 'Βρέθηκε' : 'Δεν βρέθηκε') : 'Ορίστε focus keyword' },
-    { label: 'Φυσική χρήση της φράσης-κλειδιού', ok: Boolean(keyword && density >= 0.003 && density <= 0.035), points: 4, detail: keyword ? keywordCount + ' εμφανίσεις · ' + (density * 100).toFixed(1) + '%' : 'Ορίστε focus keyword' },
+    { label: 'Φυσική χρήση της φράσης-κλειδιού', ok: Boolean(keyword && density >= 0.001 && density <= 0.035), points: 4, detail: keyword ? keywordCount + ' εμφανίσεις · ' + (density * 100).toFixed(1) + '%' : 'Ορίστε focus keyword' },
     { label: 'Δομή με τουλάχιστον 2 επικεφαλίδες', ok: headings.length >= 2, points: 6, detail: headings.length + ' επικεφαλίδες' },
     { label: 'Επαρκές και ουσιαστικό περιεχόμενο (600+ λέξεις)', ok: contentPoints === 10, points: 10, earnedPoints: contentPoints, detail: words.length + ' λέξεις' },
     { label: 'Σχετικοί εσωτερικοί σύνδεσμοι', ok: internalLink, points: 8, detail: internalLink ? 'Βρέθηκε σύνδεσμος προς MOSWEB' : 'Προσθέστε σύνδεσμο σε σχετικό άρθρο MOSWEB' },
