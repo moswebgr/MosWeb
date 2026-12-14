@@ -206,7 +206,7 @@ export default async function handler(req, res) {
         '<li><a href="' + SITE + '/?page=gdpr">Προστασία Προσωπικών Δεδομένων (GDPR)</a></li>' +
         '<li><a href="' + SITE + '/?page=terms">Όροι Χρήσης</a></li>' +
         '</ul></nav>';
-      html = html.replace('</body>', legalNavigation + '\\n</body>');
+      html = html.replace('</body>', legalNavigation + '\n</body>');
     }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
