@@ -16,7 +16,6 @@ export default function handler(req, res) {
     html{min-height:100%;background:#ffffff}
     body{margin:0;min-width:320px;min-height:100vh;min-height:100svh;background:#ffffff;color:#191a17;font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
     .mw404{position:relative;isolation:isolate;display:flex;min-height:100vh;min-height:100svh;flex-direction:column;overflow:hidden;padding:0 6vw}
-    .mw404:before{position:absolute;z-index:-1;top:17%;left:50%;width:min(72vw,690px);aspect-ratio:1;content:"";transform:translateX(-50%);border:1px solid #e8e8df;border-radius:50%;box-shadow:0 0 0 46px #ffffff,0 0 0 47px #e8e8df,0 0 0 112px #ffffff,0 0 0 113px #eeeeee}
     .mw404-header{display:flex;width:min(1120px,100%);height:86px;align-items:center;justify-content:space-between;margin:0 auto;border-bottom:1px solid #e5e5dc}
     .mw404-brand{display:inline-flex;align-items:center;text-decoration:none}
     .mw404-brand img{display:block;width:126px;height:auto;max-height:48px;object-fit:contain;object-position:left center}
@@ -24,8 +23,6 @@ export default function handler(req, res) {
     .mw404-label span{color:#f47721}
     .mw404-main{display:flex;width:min(900px,100%);flex:1;flex-direction:column;align-items:center;justify-content:center;margin:0 auto;padding:68px 0 76px;text-align:center}
     .mw404-art{position:relative;display:grid;width:min(270px,65vw);aspect-ratio:1;place-items:center;margin-bottom:30px}
-    .mw404-art:before,.mw404-art:after{position:absolute;inset:0;content:"";border:1px solid #dedfd5;border-radius:50%}
-    .mw404-art:after{inset:20px;border-color:#e8e8df}
     .mw404-number{position:relative;z-index:1;color:#f47721;font-size:clamp(76px,15vw,126px);font-weight:800;line-height:1;letter-spacing:-.095em}
     .mw404-spark{position:absolute;z-index:2;top:19%;right:13%;width:13px;height:13px;border-radius:50%;background:#b9c5a8;box-shadow:0 0 0 7px #b9c5a833}
     .mw404-kicker{margin:0 0 13px;color:#77796f;font:10px/1.5 "DM Mono",Consolas,monospace;letter-spacing:.18em}
