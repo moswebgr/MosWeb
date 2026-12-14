@@ -3,6 +3,7 @@ import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
 import { articleUrl } from './article-url'
 import ArticleBlockEditor from './ArticleBlockEditor'
+import { SeoArticleAnalysis, SeoDashboard } from './SeoManager'
 import './Admin.css'
 
 const emptyArticle = {
@@ -85,7 +86,7 @@ export default function Admin() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
-  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics'].includes(view) ? view : 'articles' })
+  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics', 'seo'].includes(view) ? view : 'articles' })
   const [securityLogs, setSecurityLogs] = useState([])
   const [securitySearch, setSecuritySearch] = useState('')
   const [securityLoading, setSecurityLoading] = useState(false)
@@ -477,9 +478,9 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><a className={`admin-nav ${activeView === 'seo' ? 'active' : ''}`} href="/admin?view=seo">✦ &nbsp; SEO Manager</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'seo' ? 'SEO Manager' : activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics', 'seo'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
       {notice && <p className="admin-notice">{notice}</p>}
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
@@ -504,6 +505,7 @@ export default function Admin() {
             <label className="wide">OG image URL<input type="url" value={form.og_image || ''} onChange={(e) => setForm({ ...form, og_image: e.target.value })} placeholder="Αυτόματα χρησιμοποιείται η κεντρική εικόνα αν μείνει κενό" /><small>Αν δεν ορίσετε ξεχωριστή εικόνα, το MOSWEB χρησιμοποιεί αυτόματα το εξώφυλλο.</small></label>
             <label>Robots<select value={form.robots || 'index,follow'} onChange={(e) => setForm({ ...form, robots: e.target.value })}><option value="index,follow">index,follow</option><option value="noindex,follow">noindex,follow</option></select></label>
           </div>
+          <SeoArticleAnalysis article={form} />
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
@@ -511,6 +513,7 @@ export default function Admin() {
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
+      {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} />}
       {activeView === 'magazines' && <section className="admin-editor admin-magazine-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editingMagazine ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΠΕΡΙΟΔΙΚΟΥ' : 'ΝΕΑ ΕΚΔΟΣΗ'}</p><h2>{editingMagazine ? 'Επεξεργασία περιοδικού.' : 'Δημιουργία περιοδικού.'}</h2></div>{editingMagazine && <button className="admin-text-button" onClick={startNewMagazine}>＋ Νέα έκδοση</button>}</div>
         <form className="admin-form" onSubmit={(event) => saveMagazine(event, 'draft')}>
