@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     const entries = (Array.isArray(articles) ? articles : [])
       .filter((article) => article.slug && article.title && article.published_at && Number.isInteger(Number(article.article_number)) && Number(article.article_number) > 0)
       .map((article) => {
-        const loc = typeof article.canonical_url === 'string' && article.canonical_url.startsWith(SITE + '/') ? article.canonical_url : articleUrl(article);
+        const loc = articleUrl(article);
         const keywords = [...new Set([article.category, ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ');
         return '<url><loc>' + xmlEscape(loc) + '</loc><news:news><news:publication><news:name>MOSWEB</news:name><news:language>el</news:language></news:publication><news:publication_date>' + xmlEscape(new Date(article.published_at).toISOString()) + '</news:publication_date><news:title>' + xmlEscape(article.title) + '</news:title>' + (keywords ? '<news:keywords>' + xmlEscape(keywords) + '</news:keywords>' : '') + '</news:news></url>';
       });
