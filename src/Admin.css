@@ -382,3 +382,18 @@
 .admin-analytics-list-row strong{flex:none;font-family:'DM Mono',monospace;font-size:11px;color:#222}
 .admin-analytics-footnote{margin:0;color:#888;font-size:10px;line-height:1.7}
 @media(max-width:700px){.admin-analytics-kpis{grid-template-columns:1fr}.admin-analytics-kpis>div{padding:15px}.admin-analytics-kpis strong{font-size:25px}.admin-analytics-grid{grid-template-columns:1fr}.admin-analytics-wide{grid-column:auto}.admin-analytics-actions{width:100%;flex-wrap:wrap}.admin-analytics-actions select{flex:1;min-width:0}.admin-section-title:has(.admin-analytics-actions){align-items:flex-start;flex-direction:column}}
+
+
+/* MOSWEB SEO Manager — Yoast-inspired editorial analysis */
+.mw-seo-panel{grid-column:1/-1;margin:8px 0 18px;padding:22px;border:1px solid #303030;border-radius:10px;background:#101010;color:#f5f5f2}
+.mw-seo-panel-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.mw-seo-panel-head h3{margin:0 0 7px;font-size:18px}.mw-seo-panel-head p:not(.admin-eyebrow){margin:0;color:#999;font-size:12px;line-height:1.6;max-width:620px}
+.mw-seo-score-wrap{display:grid;justify-items:center;gap:4px;min-width:100px}.mw-seo-score-wrap strong{display:grid;place-items:center;width:58px;height:58px;border:3px solid currentColor;border-radius:50%;font-size:21px}.mw-seo-score-wrap strong.good{color:#76d69a}.mw-seo-score-wrap strong.warn{color:#e6ad54}.mw-seo-score-wrap strong.bad{color:#e47777}.mw-seo-score-wrap span{color:#999;font-size:10px}
+.mw-seo-scorebar{height:5px;margin:17px 0;background:#292929;border-radius:8px;overflow:hidden}.mw-seo-scorebar span{display:block;height:100%;background:#76d69a;transition:width .2s}
+.mw-seo-analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.mw-seo-analysis-grid h4{display:flex;justify-content:space-between;margin:8px 0 12px;font-size:13px}.mw-seo-analysis-grid h4 span{color:#aaa}
+.mw-seo-check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #292929}.mw-seo-check>span{display:grid;place-items:center;flex:0 0 19px;height:19px;border-radius:50%;font-size:12px;font-weight:800}.mw-seo-check>span.ok{background:#173d29;color:#82dfa2}.mw-seo-check>span.issue{background:#49351c;color:#f2bd6d}.mw-seo-check div{display:grid;gap:3px}.mw-seo-check strong{font-size:11px;font-weight:600}.mw-seo-check small{color:#999;font-size:10px}
+.mw-seo-preview{display:grid;gap:7px;margin-top:18px;padding:16px;border:1px solid #333;border-radius:7px;background:#080808}.mw-seo-preview>span{color:#999;font:9px 'DM Mono',monospace;letter-spacing:.1em}.mw-seo-preview strong{color:#8ab4f8;font-size:17px;font-weight:500}.mw-seo-preview small{color:#aaa}.mw-seo-preview p{margin:0;color:#bbb;font-size:12px;line-height:1.5}
+.mw-seo-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}.mw-seo-kpis>div{display:grid;gap:8px;padding:18px;border:1px solid #303030;border-radius:8px;background:#111}.mw-seo-kpis span{color:#999;font-size:11px}.mw-seo-kpis strong{font-size:26px}
+.mw-seo-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}.mw-seo-pill.good{background:#173d29;color:#82dfa2}.mw-seo-pill.warn{background:#49351c;color:#f2bd6d}.mw-seo-pill.bad{background:#4a2525;color:#f08d8d}
+.mw-seo-note{margin-top:18px;color:#999;font-size:11px;line-height:1.6}
+@media(max-width:700px){.mw-seo-panel{padding:16px}.mw-seo-analysis-grid{grid-template-columns:1fr;gap:10px}.mw-seo-panel-head{align-items:flex-start}.mw-seo-score-wrap{min-width:72px}.mw-seo-score-wrap strong{width:48px;height:48px;font-size:17px}.mw-seo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
