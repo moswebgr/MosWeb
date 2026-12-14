@@ -76,6 +76,41 @@ export default async function handler(req, res) {
     const action = req.body?.action || 'status';
     if (action === 'status') return res.status(200).json({ configured: true, siteUrl: SITE_URL, message: 'Η σύνδεση Google Search Console είναι έτοιμη.' });
 
+    if (action === 'inspect_all') {
+      const categories = {
+        'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
+        'Internet & Δίκτυα': 'internet-diktya', 'Smartphones': 'smartphones',
+        'Επιχειρήσεις': 'epicheiriseis', 'Κρυπτονομίσματα': 'kryptonomismata',
+        'Κυβερνο-ασφάλεια': 'kyverno-asfaleia', 'Λειτουργικά Συστήματα': 'leitourgika-systimata',
+        'Λογισμικό': 'logismiko', 'Υλικό Υπολογιστών': 'yliko-ypologiston',
+      };
+      const articlesResponse = await fetch(supabaseUrl + '/rest/v1/articles?select=article_number,slug,category,canonical_url,title&status=eq.published&order=article_number.asc&limit=1000', {
+        headers: { apikey: anonKey, Authorization: 'Bearer ' + userToken, Accept: 'application/json' },
+      });
+      if (!articlesResponse.ok) throw new Error('Δεν ήταν δυνατή η ανάκτηση δημοσιευμένων άρθρων από Supabase.');
+      const articles = await articlesResponse.json();
+      const urls = articles.map((article) => ({
+        title: article.title,
+        url: typeof article.canonical_url === 'string' && article.canonical_url.startsWith(SITE + '/')
+          ? article.canonical_url
+          : SITE + '/' + (categories[article.category] || 'articles') + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug),
+      }));
+      const results = [];
+      for (let offset = 0; offset < urls.length; offset += 5) {
+        const batch = await Promise.all(urls.slice(offset, offset + 5).map(async (item) => {
+          try {
+            const inspected = await googleApi('v1/urlInspection/index:inspect', token, { inspectionUrl: item.url, siteUrl: SITE_URL, languageCode: 'el' });
+            const index = inspected.inspectionResult?.indexStatusResult || {};
+            return { title: item.title, url: item.url, verdict: index.verdict || 'UNKNOWN', coverageState: index.coverageState || 'Άγνωστη κατάσταση', indexingState: index.indexingState || 'UNKNOWN', pageFetchState: index.pageFetchState || 'UNKNOWN', robotsTxtState: index.robotsTxtState || 'UNKNOWN', googleCanonical: index.googleCanonical || '', userCanonical: index.userCanonical || '', lastCrawlTime: index.lastCrawlTime || null };
+          } catch (error) {
+            return { title: item.title, url: item.url, verdict: 'ERROR', coverageState: error.message };
+          }
+        }));
+        results.push(...batch);
+      }
+      return res.status(200).json({ checked: results.length, indexed: results.filter((item) => item.verdict === 'PASS').length, notIndexed: results.filter((item) => item.verdict !== 'PASS').length, results });
+    }
+
     if (action === 'inspect') {
       const inspectionUrl = String(req.body?.url || '');
       if (!inspectionUrl.startsWith(SITE + '/') && inspectionUrl !== SITE + '/') return res.status(400).json({ error: 'Μπορούν να ελεγχθούν μόνο URLs του MOSWEB.' });
