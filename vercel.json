@@ -120,6 +120,16 @@
         }
       ],
       "dest": "/api/page-og?page=:page"
+    },
+    {
+      "src": "^/$",
+      "missing": [
+        {
+          "type": "query",
+          "key": "page"
+        }
+      ],
+      "dest": "/api/page-og?page=home"
     }
   ],
   "rewrites": [
