@@ -3601,3 +3601,14 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .article-route-progress span { animation-duration: 2.5s; }
 }
+
+/* Contextual related-article links for stronger site navigation */
+.mw-related-articles{margin:42px 0 34px;padding-top:24px;border-top:1px solid #dedede}
+.mw-related-articles h2{margin:8px 0 18px;font-size:clamp(22px,3vw,28px)}
+.mw-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mw-related-card{display:flex;min-width:0;min-height:145px;flex-direction:column;gap:12px;padding:17px;border:1px solid #dedede;background:#fff;color:#171717;text-decoration:none;transition:border-color .2s,transform .2s}
+.mw-related-card:hover{border-color:#f47721;transform:translateY(-2px)}
+.mw-related-card span{color:#777;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.mw-related-card strong{font-size:14px;line-height:1.45}
+.mw-related-card em{margin-top:auto;color:#bd510b;font-size:9px;font-style:normal;letter-spacing:.08em}
+@media(max-width:700px){.mw-related-grid{grid-template-columns:1fr}.mw-related-card{min-height:0}}
