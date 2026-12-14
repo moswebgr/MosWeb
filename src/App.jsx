@@ -556,6 +556,7 @@ function Site() {
       Boolean(initialParams.get('slug')) ||
       /^\/[^/]+\/article\/\d+\/[^/]+\/?$/.test(window.location.pathname)
   })
+  const [homeTransitionLoading, setHomeTransitionLoading] = useState(false)
 
   // Keep article-to-article navigation inside the SPA. This updates the URL and
   // SEO metadata without a document reload (and therefore without a tab spinner).
@@ -565,6 +566,7 @@ function Site() {
     const handlePopState = () => {
       setRouteVersion((version) => version + 1)
       setArticleTransitionLoading(isArticlePath(window.location.pathname))
+      setHomeTransitionLoading(false)
     }
 
     const handleInternalArticleClick = (event) => {
@@ -578,11 +580,28 @@ function Site() {
       } catch {
         return
       }
-      if (destination.origin !== window.location.origin || !isArticlePath(destination.pathname)) return
+      if (destination.origin !== window.location.origin) return
       if (destination.href === window.location.href) return
 
+      const isHomeLink = anchor.classList.contains('brand') &&
+        destination.pathname === '/' &&
+        (!destination.searchParams.has('page') || destination.searchParams.get('page') === 'home')
+
+      if (isHomeLink) {
+        event.preventDefault()
+        window.history.pushState({}, '', '/?page=home')
+        setArticleTransitionLoading(false)
+        setHomeTransitionLoading(true)
+        setMenuOpen(false)
+        setRouteVersion((version) => version + 1)
+        window.scrollTo(0, 0)
+        return
+      }
+
+      if (!isArticlePath(destination.pathname)) return
       event.preventDefault()
       window.history.pushState({}, '', destination.href)
+      setHomeTransitionLoading(false)
       setArticleTransitionLoading(true)
       setRouteVersion((version) => version + 1)
       window.scrollTo(0, 0)
@@ -595,6 +614,12 @@ function Site() {
       window.removeEventListener('popstate', handlePopState)
     }
   }, [])
+
+  useEffect(() => {
+    if (!homeTransitionLoading) return
+    const timer = window.setTimeout(() => setHomeTransitionLoading(false), 450)
+    return () => window.clearTimeout(timer)
+  }, [homeTransitionLoading, window.location.pathname, window.location.search])
 
   const [pushState, setPushState] = useState('checking')
   const [pushBusy, setPushBusy] = useState(false)
@@ -1111,7 +1136,7 @@ function Site() {
       </header>
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
-      {(currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) && <LoadingScreen />}
+      {homeTransitionLoading || (currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) ? <LoadingScreen /> : null}
       {articleTransitionLoading && <div className="article-route-progress" role="status" aria-label="Φόρτωση άρθρου"><span /></div>}
       <CryptoTicker />
       <div
