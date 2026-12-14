@@ -408,3 +408,25 @@
 .mw-seo-error{color:#ff9292;font-size:12px}.mw-seo-json{max-height:360px;overflow:auto;padding:14px;background:#080808;border:1px solid #333;border-radius:7px;color:#ddd;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.mw-seo-performance{margin-top:18px;overflow:auto}.mw-seo-performance>strong{display:block;margin-bottom:12px;font-size:13px}
 .mw-seo-link-suggestions{margin-top:18px;padding:14px;border:1px solid #343434;border-radius:7px}.mw-seo-link-suggestions h4{margin:0 0 10px}.mw-seo-link-suggestions>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #292929;font-size:11px}.mw-seo-link-suggestions small{color:#999}
 @media(max-width:700px){.mw-seo-gsc{padding:15px}.mw-seo-gsc .mw-seo-panel-head{align-items:flex-start;flex-direction:column}.mw-seo-inspect{align-items:stretch;flex-direction:column}}
+
+
+/* SEO Manager: ensure readable white typography on dark panels/cards */
+.mw-seo-panel,
+.mw-seo-gsc,
+.mw-seo-link-suggestions {
+  color: #fff !important;
+}
+.mw-seo-panel :is(h3,h4,p,label,strong,small,li,td,th),
+.mw-seo-gsc :is(h3,h4,p,label,strong,small,li,td,th),
+.mw-seo-link-suggestions :is(h3,h4,p,label,strong,small,li,td,th) {
+  color: #fff !important;
+}
+.mw-seo-gsc input,
+.mw-seo-gsc select,
+.mw-seo-gsc textarea {
+  color: #fff !important;
+  background: #080808 !important;
+}
+.mw-seo-gsc input::placeholder {
+  color: #aaa !important;
+}
