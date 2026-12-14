@@ -1,4 +1,5 @@
 import SearchConsolePanel from './SearchConsolePanel.jsx';
+import { getRelatedArticles } from './article-related.js';
 
 const normalizeText = (value = '') => String(value)
   .toLocaleLowerCase('el')
@@ -10,7 +11,7 @@ const normalizeText = (value = '') => String(value)
 
 const toSlugPhrase = (value = '') => {
   const greek = normalizeText(value)
-    .replace(/αι/g, 'ai').replace(/ει/g, 'ei').replace(/οι/g, 'oi')
+    .replace(/τραμπ/g, 'trump').replace(/αι/g, 'ai').replace(/ει/g, 'ei').replace(/οι/g, 'oi')
     .replace(/ου/g, 'ou').replace(/αυ/g, 'av').replace(/ευ/g, 'ev')
     .replace(/μπ/g, 'mp').replace(/ντ/g, 'nt').replace(/γκ/g, 'gk')
     .replace(/γγ/g, 'ng').replace(/τσ/g, 'ts').replace(/τζ/g, 'tz');
@@ -29,7 +30,7 @@ const hasPhrase = (text, phrase) => {
   return Boolean(normalizedPhrase && normalizedText.includes(normalizedPhrase));
 };
 
-export function auditArticleSeo(article = {}) {
+export function auditArticleSeo(article = {}, articles = []) {
   const blocks = Array.isArray(article.body) ? article.body : [];
   const text = blocks.map((block) => block?.content || '').join(' ');
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -44,8 +45,10 @@ export function auditArticleSeo(article = {}) {
     article.source,
     ...blocks.flatMap((block) => [block?.url, block?.content]),
   ].filter(Boolean).join(' ');
+  const relatedArticles = getRelatedArticles(article, articles);
   const internalLink = /https?:\/\/(?:www\.)?mosweb\.gr\//i.test(urls)
-    || /(?:^|\s)\/(?:[^\s]+\/)?article\/\d+\//i.test(urls);
+    || /(?:^|\s)\/(?:[^\s]+\/)?article\/\d+\//i.test(urls)
+    || relatedArticles.length > 0;
   const externalLink = /https?:\/\//i.test(urls.replace(/https?:\/\/(?:www\.)?mosweb\.gr\//gi, ''));
   const keywordCount = keyword ? normalizeText(text).split(normalizeText(keyword)).length - 1 : 0;
   const density = words.length ? keywordCount / words.length : 0;
@@ -71,7 +74,7 @@ export function auditArticleSeo(article = {}) {
     { label: 'Φυσική χρήση της φράσης-κλειδιού', ok: Boolean(keyword && density >= 0.001 && density <= 0.035), points: 4, detail: keyword ? keywordCount + ' εμφανίσεις · ' + (density * 100).toFixed(1) + '%' : 'Ορίστε focus keyword' },
     { label: 'Δομή με τουλάχιστον 2 επικεφαλίδες', ok: headings.length >= 2, points: 6, detail: headings.length + ' επικεφαλίδες' },
     { label: 'Επαρκές και ουσιαστικό περιεχόμενο (600+ λέξεις)', ok: contentPoints === 10, points: 10, earnedPoints: contentPoints, detail: words.length + ' λέξεις' },
-    { label: 'Σχετικοί εσωτερικοί σύνδεσμοι', ok: internalLink, points: 8, detail: internalLink ? 'Βρέθηκε σύνδεσμος προς MOSWEB' : 'Προσθέστε σύνδεσμο σε σχετικό άρθρο MOSWEB' },
+    { label: 'Σχετικοί εσωτερικοί σύνδεσμοι', ok: internalLink, points: 8, detail: internalLink ? (relatedArticles.length ? relatedArticles.length + ' σχετικά άρθρα εμφανίζονται στη σελίδα' : 'Βρέθηκε σύνδεσμος προς MOSWEB') : 'Προσθέστε σύνδεσμο σε σχετικό άρθρο MOSWEB' },
     { label: 'Εξωτερική πηγή / τεκμηρίωση', ok: externalLink, points: 5, detail: externalLink ? 'Βρέθηκε εξωτερική πηγή' : 'Προσθέστε αξιόπιστη πηγή όπου χρειάζεται' },
     { label: 'Εικόνες με περιγραφικό ALT', ok: imageAltOk, points: 5, detail: images.length ? images.filter((image) => String(image.alt || '').trim().length >= 5).length + '/' + images.length + ' εικόνες' : (article.cover_image_url ? 'Κεντρική εικόνα με ALT από τον τίτλο' : 'Δεν υπάρχει εικόνα') },
   ].map((check) => ({ ...check, earnedPoints: check.earnedPoints ?? (check.ok ? check.points : 0) }));
@@ -100,7 +103,7 @@ function Score({ value }) {
 }
 
 export function SeoArticleAnalysis({ article, articles = [] }) {
-  const audit = auditArticleSeo(article);
+  const audit = auditArticleSeo(article, articles);
   const terms = [article.focus_keyword, ...(article.secondary_keywords || []), ...(article.tags || [])]
     .filter(Boolean).map((term) => normalizeText(term));
   const linkSuggestions = articles.filter((candidate) => candidate.id !== article.id && candidate.status === 'published')
@@ -128,7 +131,7 @@ export function SeoArticleAnalysis({ article, articles = [] }) {
 
 export function SeoDashboard({ articles, onEdit, accessToken }) {
   const items = articles.filter((article) => article.status === 'published')
-    .map((article) => ({ article, audit: auditArticleSeo(article) }))
+    .map((article) => ({ article, audit: auditArticleSeo(article, articles) }))
     .sort((a, b) => a.audit.score - b.audit.score);
   const average = items.length ? Math.round(items.reduce((sum, item) => sum + item.audit.score, 0) / items.length) : 0;
   return <section className="admin-editor mw-seo-dashboard">
