@@ -8,15 +8,15 @@ export default function handler(req, res) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f8f8f5">
+  <meta name="theme-color" content="#ffffff">
   <title>404 — Η σελίδα δεν βρέθηκε | MOSWEB</title>
   <meta name="description" content="Η σελίδα που αναζητάτε δεν βρέθηκε στο MOSWEB.">
   <style>
     *{box-sizing:border-box}
-    html{min-height:100%;background:#f8f8f5}
-    body{margin:0;min-width:320px;min-height:100vh;min-height:100svh;background:#f8f8f5;color:#191a17;font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+    html{min-height:100%;background:#ffffff}
+    body{margin:0;min-width:320px;min-height:100vh;min-height:100svh;background:#ffffff;color:#191a17;font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}
     .mw404{position:relative;isolation:isolate;display:flex;min-height:100vh;min-height:100svh;flex-direction:column;overflow:hidden;padding:0 6vw}
-    .mw404:before{position:absolute;z-index:-1;top:17%;left:50%;width:min(72vw,690px);aspect-ratio:1;content:"";transform:translateX(-50%);border:1px solid #e8e8df;border-radius:50%;box-shadow:0 0 0 46px #f8f8f5,0 0 0 47px #e8e8df,0 0 0 112px #f8f8f5,0 0 0 113px #eeee e6}
+    .mw404:before{position:absolute;z-index:-1;top:17%;left:50%;width:min(72vw,690px);aspect-ratio:1;content:"";transform:translateX(-50%);border:1px solid #e8e8df;border-radius:50%;box-shadow:0 0 0 46px #ffffff,0 0 0 47px #e8e8df,0 0 0 112px #ffffff,0 0 0 113px #eeeeee}
     .mw404-header{display:flex;width:min(1120px,100%);height:86px;align-items:center;justify-content:space-between;margin:0 auto;border-bottom:1px solid #e5e5dc}
     .mw404-brand{display:inline-flex;align-items:center;text-decoration:none}
     .mw404-brand img{display:block;width:126px;height:auto;max-height:48px;object-fit:contain;object-position:left center}
