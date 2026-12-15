@@ -157,6 +157,14 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/articles-sitemap.xml",
+      "destination": "/api/articles-sitemap"
+    },
+    {
+      "source": "/pages-sitemap.xml",
+      "destination": "/api/pages-sitemap"
+    },
+    {
       "source": "/news-sitemap.xml",
       "destination": "/api/news-sitemap"
     },
