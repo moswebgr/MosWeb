@@ -134,6 +134,10 @@
   ],
   "rewrites": [
     {
+      "source": "/works",
+      "destination": "/api/page-og?page=works"
+    },
+    {
       "source": "/",
       "has": [
         {
