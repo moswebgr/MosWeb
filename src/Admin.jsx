@@ -250,14 +250,20 @@ export default function Admin() {
     if (!file || !supabase) return null
     const extension = (file.name.split('.').pop() || '').toLowerCase()
     const mimeByExtension = {
-      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-      webp: 'image/webp', gif: 'image/gif', avif: 'image/avif',
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg', jfif: 'image/jpeg',
+      png: 'image/png', apng: 'image/apng', webp: 'image/webp', gif: 'image/gif',
+      avif: 'image/avif', bmp: 'image/bmp', dib: 'image/bmp',
+      tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif',
+      svg: 'image/svg+xml', ico: 'image/x-icon', jxl: 'image/jxl',
+      jp2: 'image/jp2', j2k: 'image/jp2',
     }
-    const normalizedType = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(file.type)
+    // Accept any browser-reported image MIME type, plus common image extensions
+    // for devices/browsers that leave File.type empty or report it incorrectly.
+    const normalizedType = file.type?.startsWith('image/')
       ? file.type
       : mimeByExtension[extension]
     if (!normalizedType) {
-      setNotice('Η εικόνα δεν υποστηρίζεται. Δοκίμασε JPG, PNG, WebP, GIF ή AVIF.')
+      setNotice('Μη αναγνωρισμένη μορφή εικόνας. Υποστηρίζονται JPEG, PNG, WebP, GIF, AVIF, BMP, TIFF, HEIC/HEIF, SVG, ICO, JXL και JPEG 2000.')
       return null
     }
     if (file.size > 15 * 1024 * 1024) {
