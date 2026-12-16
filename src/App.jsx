@@ -685,7 +685,7 @@ function Site() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
   const articlePathMatch = window.location.pathname.match(/^\/([^/]+)\/article\/(\d+)\/([^/]+)\/?$/)
-  const currentPage = params.get('page') || (window.location.pathname === '/works' ? 'works' : articlePathMatch ? 'article' : 'home')
+  const currentPage = params.get('page') || (window.location.pathname.replace(/\/$/, '') === '/works' ? 'works' : articlePathMatch ? 'article' : 'home')
 
   // Google requires privacy and cookie disclosure pages to remain free of ad tags.
   // Load AdSense only on editorial/content pages; site verification remains via
@@ -1034,11 +1034,13 @@ function Site() {
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
       ? `${baseUrl}${articleUrl(selectedArticle)}`
-      : currentPage === 'news' && selectedCategory
-        ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
-        : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
-          ? `${baseUrl}?page=${currentPage}`
-          : baseUrl
+      : currentPage === 'works'
+        ? `${baseUrl}works`
+        : currentPage === 'news' && selectedCategory
+          ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
+          : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
+            ? `${baseUrl}?page=${currentPage}`
+            : baseUrl
     const setMeta = (selector, attribute, value) => {
       let element = document.head.querySelector(selector)
       if (!element) {
