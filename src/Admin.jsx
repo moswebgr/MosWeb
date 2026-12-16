@@ -345,7 +345,6 @@ export default function Admin() {
 
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
-    setNotice('Έλεγχος στοιχείων άρθρου…')
     if (!supabase) { setNotice('Δεν υπάρχει σύνδεση με τη βάση δεδομένων.'); return }
     if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => String(block.content || block.url || '').trim())) {
       setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.')
@@ -382,7 +381,7 @@ export default function Admin() {
     const previousArticle = editing ? articles.find((a) => a.id === editing) : null
     const shouldNotify = status === 'published' && (!previousArticle || previousArticle.status !== 'published')
     setBusy(true)
-    setNotice('Αποστολή άρθρου στη βάση δεδομένων…')
+    setNotice('')
     try {
       const result = editing
         ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
