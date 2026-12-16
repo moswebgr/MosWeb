@@ -185,7 +185,7 @@ export default async function handler(req, res) {
       }
     : pages[page];
   const hasSearchQuery = typeof req.query.search === 'string' && req.query.search.trim().length > 0;
-  const canonicalUrl = page === 'home' ? SITE + '/' : page === 'works' ? SITE + '/works' : SITE + '/?page=' + encodeURIComponent(page) +
+  const canonicalUrl = page === 'home' ? SITE + '/' : page === 'works' ? SITE + '/work' : SITE + '/?page=' + encodeURIComponent(page) +
     (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
@@ -243,7 +243,7 @@ export default async function handler(req, res) {
       const legalNavigation = '<nav aria-label="Νομικές πληροφορίες MOSWEB"><ul>' +
         '<li><a href="' + SITE + '/?page=about">Σχετικά με το MOSWEB</a></li>' +
         '<li><a href="' + SITE + '/?page=contact">Επικοινωνία</a></li>' +
-        '<li><a href="' + SITE + '/works">Jobs — Πλατφόρμες εύρεσης εργασίας</a></li>' +
+        '<li><a href="' + SITE + '/work">Jobs — Πλατφόρμες εύρεσης εργασίας</a></li>' +
         '<li><a href="' + SITE + '/?page=privacy">Πολιτική Απορρήτου και Cookies</a></li>' +
         '<li><a href="' + SITE + '/?page=gdpr">Προστασία Προσωπικών Δεδομένων (GDPR)</a></li>' +
         '<li><a href="' + SITE + '/?page=terms">Όροι Χρήσης</a></li>' +
