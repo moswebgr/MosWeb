@@ -20,6 +20,42 @@ const slugify = (value) => value.toLowerCase().trim()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 
+async function optimizeArticleImage(file) {
+  // Skip small files and formats where re-encoding could remove animation/vector data.
+  if (file.size <= 1024 * 1024 || /\.(gif|svg|heic|heif|tif|tiff|ico|jxl|jp2|j2k)$/i.test(file.name)) return file
+  if (typeof createImageBitmap !== 'function') return file
+
+  try {
+    const bitmap = await createImageBitmap(file)
+    const maxDimension = 1920
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height))
+    if (scale === 1 && file.size <= 2 * 1024 * 1024) {
+      bitmap.close?.()
+      return file
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    const context = canvas.getContext('2d')
+    if (!context) {
+      bitmap.close?.()
+      return file
+    }
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close?.()
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82))
+    if (!blob || blob.size >= file.size) return file
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'article-image'
+    return new File([blob], `${baseName}.webp`, { type: 'image/webp', lastModified: Date.now() })
+  } catch {
+    // If the browser cannot decode this format, upload the original unchanged.
+    return file
+  }
+}
+
+
 async function prependMagazineCover(sourcePdfUrl, coverImageUrl) {
   const [pdfResponse, coverResponse] = await Promise.all([fetch(sourcePdfUrl), fetch(coverImageUrl)])
   if (!pdfResponse.ok || !coverResponse.ok) throw new Error('Δεν ήταν δυνατή η λήψη του PDF ή του εξώφυλλου.')
@@ -272,13 +308,16 @@ export default function Admin() {
     }
 
     setBusy(true)
-    setNotice('Μεταφόρτωση εικόνας…')
+    setNotice('Προετοιμασία εικόνας…')
     try {
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-') || 'article-image'
+      const uploadFile = await optimizeArticleImage(file)
+      const uploadType = uploadFile.type || normalizedType
+      const safeName = uploadFile.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-') || 'article-image'
       const path = `${crypto.randomUUID()}-${safeName}`
-      const { error } = await supabase.storage.from('article-images').upload(path, file, {
+      setNotice(uploadFile.size < file.size ? 'Η εικόνα βελτιστοποιήθηκε. Μεταφόρτωση…' : 'Μεταφόρτωση εικόνας…')
+      const { error } = await supabase.storage.from('article-images').upload(path, uploadFile, {
         cacheControl: '31536000',
-        contentType: normalizedType,
+        contentType: uploadType,
         upsert: false,
       })
       if (error) throw error
