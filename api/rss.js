@@ -5,10 +5,13 @@ const CATEGORY_SLUGS = {
   'Επιχειρήσεις': 'epicheiriseis', 'Κρυπτονομίσματα': 'kryptonomismata',
   'Κυβερνο-ασφάλεια': 'kyverno-asfaleia', 'Λειτουργικά Συστήματα': 'leitourgika-systimata',
   'Λογισμικό': 'logismiko', 'Υλικό Υπολογιστών': 'yliko-ypologiston',
+  'Πολιτική': 'politiki',
 };
 function articleUrl(article) {
   const category = CATEGORY_SLUGS[article.category] || 'articles';
-  return SITE + '/' + category + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug);
+  return typeof article.canonical_url === 'string' && article.canonical_url.startsWith(SITE + '/')
+    ? article.canonical_url
+    : SITE + '/' + category + '/article/' + article.article_number + '/' + encodeURIComponent(article.slug);
 }
 
 const FEED_URL = SITE + '/rss.xml';
@@ -52,7 +55,7 @@ async function getPublishedArticles() {
 
   const endpoint = new URL('/rest/v1/articles', supabaseUrl);
   endpoint.search = new URLSearchParams({
-    select: 'article_number,title,slug,excerpt,body,category,tags,cover_image_url,published_at,updated_at',
+    select: 'article_number,title,slug,excerpt,body,category,canonical_url,tags,cover_image_url,published_at,updated_at',
     status: 'eq.published',
     order: 'published_at.desc',
     limit: '50',
