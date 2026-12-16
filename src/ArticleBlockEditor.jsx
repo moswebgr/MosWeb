@@ -54,7 +54,7 @@ export default function ArticleBlockEditor({ blocks = [], onChange, onUploadImag
                 {block.url ? <img src={block.url} alt={block.alt || ''} /> : <span>＋ Επιλέξτε εικόνα από το πεδίο παρακάτω</span>}
                 <input aria-label="Εναλλακτικό κείμενο εικόνας" value={block.alt || ''} onChange={(e) => update(block.id, { alt: e.target.value })} placeholder="Εναλλακτικό κείμενο (alt)" />
                 <input aria-label="Λεζάντα εικόνας" value={block.caption || ''} onChange={(e) => update(block.id, { caption: e.target.value })} placeholder="Λεζάντα εικόνας (προαιρετικά)" />
-                <label className="mw-image-picker">Επιλογή εικόνας<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={async (e) => {
+                <label className="mw-image-picker">Επιλογή εικόνας<input type="file" accept="image/*" onChange={async (e) => {
                   const file = e.target.files?.[0]
                   if (file) {
                     const url = await onUploadImage(file)
