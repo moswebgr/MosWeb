@@ -494,7 +494,7 @@ export default function Admin() {
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
-        <form onSubmit={(e) => saveArticle(e, 'draft')} className="admin-form">
+        <form onSubmit={(e) => saveArticle(e, e.nativeEvent.submitter?.value || 'draft')} className="admin-form">
           <label>Τίτλος άρθρου<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
           <label>Σύντομο URL<input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="article-url-slug" required /></label>
           <label className="wide">Σύντομη περιγραφή<textarea rows="2" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="A short introduction shown on article cards…" required /></label>
@@ -519,7 +519,7 @@ export default function Admin() {
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file) }} /><span>JPG, PNG, WebP, GIF ή AVIF · έως 15 MB.</span></div>{form.cover_image_url && <div className="admin-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση κεντρικής εικόνας άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Άνοιγμα εικόνας ↗</a></div>}</label>
-          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
+          <div className="admin-form-actions"><button type="submit" name="articleStatus" value="draft" className="admin-secondary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ως πρόχειρο'}</button><button type="submit" name="articleStatus" value="published" className="admin-primary" disabled={busy}>{busy ? 'Δημοσίευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
       {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
