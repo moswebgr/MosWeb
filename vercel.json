@@ -256,6 +256,11 @@
   ],
   "redirects": [
     {
+      "source": "/contact",
+      "destination": "/?page=contact",
+      "permanent": true
+    },
+    {
       "source": "/articles/:slug",
       "destination": "/share/:slug",
       "permanent": true
