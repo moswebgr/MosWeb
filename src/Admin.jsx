@@ -123,6 +123,7 @@ export default function Admin() {
   const articleSubmitStatus = useRef('draft')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  const [uploadNotice, setUploadNotice] = useState('')
   const [filter, setFilter] = useState('all')
   const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics', 'seo'].includes(view) ? view : 'articles' })
   const [securityLogs, setSecurityLogs] = useState([])
