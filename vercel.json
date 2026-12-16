@@ -2,6 +2,13 @@
   "routes": [
     {
       "src": "^/works/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/work"
+      }
+    },
+    {
+      "src": "^/work/?$",
       "dest": "/api/page-og?page=works"
     },
     {
@@ -138,7 +145,7 @@
   ],
   "rewrites": [
     {
-      "source": "/works",
+      "source": "/work",
       "destination": "/api/page-og?page=works"
     },
     {
@@ -263,6 +270,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/works",
+      "destination": "/work",
+      "statusCode": 301
+    },
     {
       "source": "/contact",
       "destination": "/?page=contact",
