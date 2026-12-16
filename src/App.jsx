@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase.js'
 import { articleUrl } from './article-url.js'
 import { getRelatedArticles } from './article-related.js'
 import './App.css'
+import WorkPage from './WorkPage.jsx'
 
 const Admin = lazy(() => import('./Admin.jsx'))
 
@@ -684,7 +685,7 @@ function Site() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
   const articlePathMatch = window.location.pathname.match(/^\/([^/]+)\/article\/(\d+)\/([^/]+)\/?$/)
-  const currentPage = params.get('page') || (articlePathMatch ? 'article' : 'home')
+  const currentPage = params.get('page') || (window.location.pathname === '/works' ? 'works' : articlePathMatch ? 'article' : 'home')
 
   // Google requires privacy and cookie disclosure pages to remain free of ad tags.
   // Load AdSense only on editorial/content pages; site verification remains via
@@ -886,7 +887,7 @@ function Site() {
     }
   }, [currentPage, currentSlug, selectedCategory])
   const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact'].includes(currentPage)
+  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact', 'works'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || Boolean(articlePathMatch)
   const articleConfirmedMissing = articleRouteKey && articleResolution.key === articleRouteKey && articleResolution.status === 'not-found'
   const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articleConfirmedMissing))
@@ -1001,6 +1002,7 @@ function Site() {
       terms: 'Όροι Χρήσης',
       about: 'Λίγα Πράγματα Για το MosWeb',
       contact: 'Επικοινωνία',
+      works: 'Jobs – Πλατφόρμες Αναζήτησης Εργασίας',
     }
     const pageDescriptions = {
       home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
@@ -1012,6 +1014,7 @@ function Site() {
       terms: 'Διαβάστε τους όρους χρήσης του MOSWEB σχετικά με το περιεχόμενο, την πνευματική ιδιοκτησία και την ευθύνη χρήσης της ιστοσελίδας.',
       about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.',
       contact: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
+      works: 'Ανακαλύψτε ελληνικές και διεθνείς πλατφόρμες εύρεσης εργασίας, στείλτε βιογραφικό και βρείτε ευκαιρίες στην Ελλάδα και το εξωτερικό.',
     }
     const title = isNotFound
       ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
@@ -1200,9 +1203,10 @@ function Site() {
             <a href="/" onClick={closeMenu}><span>01</span> Αρχική <Arrow /></a>
             <a href="/?page=news" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
             <a href="/?page=magazine" onClick={closeMenu}><span>03</span> Magazine <Arrow /></a>
+            <a href="/works" onClick={closeMenu}><span>04</span> Jobs <Arrow /></a>
             <a href="/?page=topics" onClick={closeMenu}><span>03</span> Κατηγορίες <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
-            <a href="/?page=contact" onClick={closeMenu}><span>05</span> Επικοινωνία <Arrow /></a>
+            <a href="/?page=contact" onClick={closeMenu}><span>06</span> Επικοινωνία <Arrow /></a>
           </nav>
           <div className="fullscreen-menu-bottom">
             <a href="mailto:moswebgr@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
@@ -1260,6 +1264,7 @@ function Site() {
         {currentPage === 'home' && homeWidgetsReady && <FootballLive />}
 
         {currentPage === 'magazine' && <MagazinePage magazines={publishedMagazines} />}
+        {currentPage === 'works' && <WorkPage />}
 
         {currentPage === 'news' && <section className="tech-listing section-wrap">
           <div className="section-label"><span>02</span> / ΑΡΘΡΟΓΡΑΦΙΑ</div>
