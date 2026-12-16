@@ -10,6 +10,7 @@ const CATEGORY_SLUGS = {
   'Επιχειρήσεις': 'epicheiriseis', 'Κρυπτονομίσματα': 'kryptonomismata',
   'Κυβερνο-ασφάλεια': 'kyverno-asfaleia', 'Λειτουργικά Συστήματα': 'leitourgika-systimata',
   'Λογισμικό': 'logismiko', 'Υλικό Υπολογιστών': 'yliko-ypologiston',
+  'Πολιτική': 'politiki',
 };
 function articleUrl(article) {
   const category = CATEGORY_SLUGS[article.category] || 'articles';
