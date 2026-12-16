@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
 import { articleUrl } from './article-url'
+import LoadingScreen from './LoadingScreen'
 import ArticleBlockEditor from './ArticleBlockEditor'
 import { SeoArticleAnalysis, SeoDashboard } from './SeoManager'
 import './Admin.css'
@@ -480,7 +481,7 @@ export default function Admin() {
 
   if (!supabase) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">CONTENT MANAGEMENT SYSTEM</p><h1>Admin setup required.</h1><p>The CMS is ready in the codebase, but this site has not been connected to a Supabase project yet. Add the two Vercel environment variables after the database is provisioned.</p><a className="admin-back" href="/">← Back to MosWeb</a></div></div>
 
-  if (checking) return <div className="admin-setup"><p>Checking secure session…</p></div>
+  if (checking) return <LoadingScreen />
 
   if (!session) return <div className="admin-setup"><form className="admin-login-card" onSubmit={signIn}><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">CONTENT MANAGEMENT SYSTEM</p><h1>Welcome back.</h1><p>Sign in with your MosWeb administrator account.</p><label>Email address<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{notice && <p className="admin-notice error">{notice}</p>}<button className="admin-primary" disabled={busy}>{busy ? 'Σύνδεση…' : 'Σύνδεση'} <span>↗</span></button><a className="admin-back" href="/">← Back to MosWeb</a></form></div>
 
