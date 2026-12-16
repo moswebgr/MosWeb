@@ -248,9 +248,16 @@ export default function Admin() {
 
   const uploadArticleImage = async (file, purpose = 'cover') => {
     if (!file || !supabase) return null
-    const supportedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
-    if (!supportedTypes.includes(file.type)) {
-      setNotice('Μη υποστηριζόμενη μορφή. Χρησιμοποίησε JPG, PNG, WebP, GIF ή AVIF.')
+    const extension = (file.name.split('.').pop() || '').toLowerCase()
+    const mimeByExtension = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+      webp: 'image/webp', gif: 'image/gif', avif: 'image/avif',
+    }
+    const normalizedType = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(file.type)
+      ? file.type
+      : mimeByExtension[extension]
+    if (!normalizedType) {
+      setNotice('Η εικόνα δεν υποστηρίζεται. Δοκίμασε JPG, PNG, WebP, GIF ή AVIF.')
       return null
     }
     if (file.size > 15 * 1024 * 1024) {
@@ -265,7 +272,7 @@ export default function Admin() {
       const path = `${crypto.randomUUID()}-${safeName}`
       const { error } = await supabase.storage.from('article-images').upload(path, file, {
         cacheControl: '31536000',
-        contentType: file.type,
+        contentType: normalizedType,
         upsert: false,
       })
       if (error) throw error
@@ -521,7 +528,7 @@ export default function Admin() {
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
-          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file) }} /><span>JPG, PNG, WebP, GIF ή AVIF · έως 15 MB.</span></div>{form.cover_image_url && <div className="admin-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση κεντρικής εικόνας άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Άνοιγμα εικόνας ↗</a></div>}</label>
+          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/*" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file) }} /><span>JPG, PNG, WebP, GIF ή AVIF · έως 15 MB.</span></div>{form.cover_image_url && <div className="admin-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση κεντρικής εικόνας άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Άνοιγμα εικόνας ↗</a></div>}</label>
           {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(event) => saveArticle(event, 'draft')}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ως πρόχειρο'}</button><button type="button" className="admin-primary" disabled={busy} onClick={(event) => saveArticle(event, 'published')}>{busy ? 'Δημοσίευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
