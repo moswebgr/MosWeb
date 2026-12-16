@@ -344,7 +344,7 @@ export default function Admin() {
 
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
-    setNotice('Έλεγχος στοιχείων άρθρου…')
+    setNotice(status === 'published' ? 'Δημοσίευση άρθρου…' : 'Αποθήκευση άρθρου…')
     if (!supabase) { setNotice('Δεν υπάρχει σύνδεση με τη βάση δεδομένων.'); return }
     if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => String(block.content || block.url || '').trim())) {
       setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.')
@@ -392,23 +392,16 @@ export default function Admin() {
         if (canonicalResult.error) throw canonicalResult.error
         result.data = canonicalResult.data
       }
-      await bumpSiteCache()
+      // Do not block the editor on cache refresh or push notifications.
+      void bumpSiteCache().catch((error) => console.error('Cache refresh failed:', error))
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
       setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', '), secondary_keywords: (result.data.secondary_keywords || []).join(', ') })
+      setNotice(status === 'published' ? 'Το άρθρο δημοσιεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
       if (shouldNotify) {
-        try {
-          const { error: notificationError } = await supabase.functions.invoke('push-notify', {
-            body: { article: { title: result.data.title, excerpt: result.data.excerpt, slug: result.data.slug } },
-          })
-          setNotice(notificationError
-            ? 'Το άρθρο δημοσιεύτηκε, αλλά η αποστολή ειδοποιήσεων απέτυχε: ' + notificationError.message
-            : 'Το άρθρο δημοσιεύτηκε και οι ειδοποιήσεις στάλθηκαν.')
-        } catch (notificationError) {
-          setNotice('Το άρθρο δημοσιεύτηκε, αλλά η αποστολή ειδοποιήσεων απέτυχε: ' + (notificationError?.message || 'Άγνωστο σφάλμα'))
-        }
-      } else {
-        setNotice(status === 'published' ? 'Το άρθρο δημοσιεύτηκε επιτυχώς.' : 'Το πρόχειρο αποθηκεύτηκε επιτυχώς.')
+        void supabase.functions.invoke('push-notify', {
+          body: { article: { title: result.data.title, excerpt: result.data.excerpt, slug: result.data.slug } },
+        }).catch((error) => console.error('Push notification failed:', error))
       }
     } catch (error) {
       setNotice('Δεν έγινε η δημοσίευση: ' + (error?.message || 'Άγνωστο σφάλμα'))
