@@ -17,7 +17,7 @@ const blockLabels = {
   separator: 'Διαχωριστικό',
 }
 
-export default function ArticleBlockEditor({ blocks = [], onChange, onUploadImage }) {
+export default function ArticleBlockEditor({ blocks = [], onChange, onUploadImage, uploadNotice = '' }) {
   const update = (id, patch) => onChange(blocks.map((block) => block.id === id ? { ...block, ...patch } : block))
   const add = (type) => onChange([...blocks, makeBlock(type)])
   const remove = (id) => onChange(blocks.filter((block) => block.id !== id))
@@ -37,6 +37,7 @@ export default function ArticleBlockEditor({ blocks = [], onChange, onUploadImag
           <button type="button" key={type} onClick={() => add(type)}>＋ {blockLabels[type]}</button>
         ))}
       </div>
+      {uploadNotice && <p className="mw-editor-help" role="status" aria-live="polite">{uploadNotice}</p>}
       <div className="mw-editor-canvas">
         {blocks.length === 0 && <button className="mw-editor-empty" type="button" onClick={() => add('paragraph')}>
           <strong>Ξεκινήστε να γράφετε…</strong><span>Προσθέστε το πρώτο block περιεχομένου.</span>
