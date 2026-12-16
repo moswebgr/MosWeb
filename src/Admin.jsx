@@ -244,40 +244,49 @@ export default function Admin() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const uploadCover = async (file) => {
-    if (!file || !supabase) return
-    if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return }
-    if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return }
+  const uploadArticleImage = async (file, purpose = 'cover') => {
+    if (!file || !supabase) return null
+    const supportedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
+    if (!supportedTypes.includes(file.type)) {
+      setNotice('Μη υποστηριζόμενη μορφή. Χρησιμοποίησε JPG, PNG, WebP, GIF ή AVIF.')
+      return null
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setNotice('Η εικόνα είναι μεγαλύτερη από 15 MB. Μείωσε το μέγεθός της και δοκίμασε ξανά.')
+      return null
+    }
+
     setBusy(true)
+    setNotice('Μεταφόρτωση εικόνας…')
     try {
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-') || 'article-image'
       const path = `${crypto.randomUUID()}-${safeName}`
-      const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
+      const { error } = await supabase.storage.from('article-images').upload(path, file, {
+        cacheControl: '31536000',
+        contentType: file.type,
+        upsert: false,
+      })
       if (error) throw error
       const { data } = supabase.storage.from('article-images').getPublicUrl(path)
-      setForm((current) => ({ ...current, cover_image_url: data.publicUrl }))
-      setNotice('Η εικόνα ανέβηκε επιτυχώς.')
+      if (!data?.publicUrl) throw new Error('Δεν δημιουργήθηκε δημόσια διεύθυνση εικόνας.')
+      setNotice(purpose === 'cover' ? 'Το εξώφυλλο ανέβηκε επιτυχώς.' : 'Η εικόνα προστέθηκε στο άρθρο.')
+      return data.publicUrl
     } catch (error) {
-      setNotice('Αποτυχία ανεβάσματος εξωφύλλου: ' + (error?.message || 'Άγνωστο σφάλμα'))
+      const message = error?.message || 'Άγνωστο σφάλμα'
+      setNotice(`Αποτυχία μεταφόρτωσης εικόνας: ${message}`)
+      return null
     } finally {
       setBusy(false)
     }
   }
 
-  const uploadInlineImage = async (file) => {
-    if (!file || !supabase) return null
-    if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return null }
-    if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return null }
-    setBusy(true)
-    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
-    const path = `${crypto.randomUUID()}-${safeName}`
-    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
-    if (error) { setNotice(error.message); setBusy(false); return null }
-    const { data } = supabase.storage.from('article-images').getPublicUrl(path)
-    setBusy(false)
-    setNotice('Η εικόνα προστέθηκε στο άρθρο.')
-    return data.publicUrl
+  const uploadCover = async (file) => {
+    const url = await uploadArticleImage(file, 'cover')
+    if (url) setForm((current) => ({ ...current, cover_image_url: url, og_image: current.og_image || url }))
+    return url
   }
+
+  const uploadInlineImage = (file) => uploadArticleImage(file, 'inline')
 
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
@@ -509,7 +518,7 @@ export default function Admin() {
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
-          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
+          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file) }} /><span>JPG, PNG, WebP, GIF ή AVIF · έως 15 MB.</span></div>{form.cover_image_url && <div className="admin-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση κεντρικής εικόνας άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Άνοιγμα εικόνας ↗</a></div>}</label>
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
