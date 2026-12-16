@@ -44,6 +44,10 @@ function buildLegalCrawlerContent(page) {
       heading: 'Επικοινωνία με το MOSWEB',
       body: '<p>Για ερωτήσεις, προτάσεις, παρατηρήσεις, διορθώσεις ή θέματα συνεργασίας, μπορείτε να επικοινωνήσετε με το MOSWEB μέσω email.</p><p><strong>Email επικοινωνίας:</strong> <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a></p>',
     },
+    works: {
+      heading: 'Jobs — Πλατφόρμες εύρεσης εργασίας',
+      body: '<p>Συγκεντρώσαμε πλατφόρμες αναζήτησης εργασίας στην Ελλάδα και το εξωτερικό, επαγγελματικά δίκτυα, υπηρεσίες στελέχωσης, remote και freelance marketplaces, καθώς και δημόσιες πύλες απασχόλησης. Οι σύνδεσμοι οδηγούν στις επίσημες ιστοσελίδες των υπηρεσιών.</p><ul><li><a href="https://www.kariera.gr/">Kariera.gr</a></li><li><a href="https://www.skywalker.gr/">Skywalker</a></li><li><a href="https://www.jobfind.gr/">Jobfind</a></li><li><a href="https://www.proson.gr/ergasia">Proson</a></li><li><a href="https://www.linkedin.com/jobs/">LinkedIn Jobs</a></li><li><a href="https://gr.indeed.com/">Indeed Greece</a></li><li><a href="https://gr.jooble.org/">Jooble</a></li><li><a href="https://www.collegelink.gr/el/theseis-ergasias/">CollegeLink</a></li><li><a href="https://www.asep.gr/">ΑΣΕΠ</a></li><li><a href="https://www.dypa.gov.gr/">ΔΥΠΑ</a></li><li><a href="https://eures.europa.eu/index_el">EURES</a></li><li><a href="https://www.adecco.gr/">Adecco</a></li><li><a href="https://www.randstad.gr/">Randstad</a></li><li><a href="https://www.glassdoor.com/Job/">Glassdoor</a></li><li><a href="https://www.upwork.com/">Upwork</a></li><li><a href="https://remoteok.com/">Remote OK</a></li></ul>',
+    },
     privacy: {
       heading: 'Πολιτική απορρήτου και cookies',
       body: '<p><strong>Τελευταία ενημέρωση: 5 Δεκεμβρίου 2026.</strong></p><p>Η πολιτική αυτή αφορά τη χρήση της ιστοσελίδας <a href="https://www.mosweb.gr/">www.mosweb.gr</a> και εξηγεί τις κατηγορίες δεδομένων που ενδέχεται να υποβάλλονται σε επεξεργασία, τους σκοπούς, τους παρόχους και τις επιλογές των επισκεπτών.</p><h2>Υπεύθυνος επεξεργασίας και επικοινωνία</h2><p>Για θέματα προστασίας δεδομένων μπορείτε να επικοινωνείτε στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>. Η πλήρης νομική επωνυμία και η ταχυδρομική διεύθυνση του φορέα εκμετάλλευσης πρέπει να συμπληρωθούν από τον διαχειριστή της ιστοσελίδας.</p><h2>Κατηγορίες δεδομένων</h2><p>Ανάλογα με τη χρήση της ιστοσελίδας, ενδέχεται να υποβάλλονται σε επεξεργασία τεχνικά δεδομένα αιτημάτων και συσκευής, δεδομένα επισκεψιμότητας, στοιχεία που περιλαμβάνονται σε μηνύματα επικοινωνίας, καθώς και δεδομένα cookies ή παρόμοιων τεχνολογιών διαφήμισης.</p><h2>Σκοποί και νομικές βάσεις</h2><p>Τα δεδομένα μπορεί να χρησιμοποιούνται για τη λειτουργία, συντήρηση και ασφάλεια της ιστοσελίδας, την απάντηση σε αιτήματα επικοινωνίας, τη μέτρηση επισκεψιμότητας και την προβολή ή μέτρηση διαφημίσεων. Όπου απαιτείται από τη νομοθεσία, οι μη απαραίτητες τεχνολογίες και η διαφημιστική επεξεργασία βασίζονται σε συγκατάθεση.</p><h2>Cookies και διαφημίσεις</h2><p>Το MOSWEB έχει ενσωματώσει κώδικα Google AdSense. Η Google και οι συνεργάτες της ενδέχεται να χρησιμοποιούν cookies ή παρόμοια αναγνωριστικά για την προβολή, τη μέτρηση και, όπου επιτρέπεται, την εξατομίκευση διαφημίσεων. Οι επιλογές συγκατάθεσης και οι ρυθμίσεις του προγράμματος περιήγησης επηρεάζουν τις σχετικές τεχνολογίες.</p><p>Περισσότερες πληροφορίες παρέχονται στην <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Πολιτική Απορρήτου της Google</a> και στις ρυθμίσεις απορρήτου που εμφανίζονται στον ιστότοπο.</p><h2>Εξωτερικοί πάροχοι</h2><p>Η ιστοσελίδα χρησιμοποιεί υπηρεσίες φιλοξενίας και διανομής περιεχομένου της Vercel, βάση δεδομένων και λειτουργίες περιεχομένου μέσω Supabase, καθώς και υπηρεσίες της Google για γραμματοσειρές και διαφημίσεις. Επιμέρους λειτουργίες μπορεί να επικοινωνούν με υπηρεσίες δεδομένων και κοινωνικά δίκτυα.</p><h2>Χρόνος διατήρησης</h2><p>Τα τεχνικά αρχεία καταγραφής διατηρούνται για όσο απαιτείται για λόγους ασφάλειας και λειτουργίας. Τα στατιστικά επισκεψιμότητας και τα μηνύματα επικοινωνίας διατηρούνται για όσο απαιτείται για τους αντίστοιχους σκοπούς και τις νόμιμες υποχρεώσεις.</p><h2>Δικαιώματα και επικοινωνία</h2><p>Υπό τις προϋποθέσεις του GDPR, μπορείτε να ζητήσετε πρόσβαση, διόρθωση, διαγραφή, περιορισμό, φορητότητα ή να ασκήσετε δικαίωμα εναντίωσης. Όταν η επεξεργασία βασίζεται σε συγκατάθεση, μπορείτε να την ανακαλέσετε. Για σχετικά αιτήματα γράψτε στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>. Μπορείτε επίσης να απευθυνθείτε στην <a href="https://www.dpa.gr/" target="_blank" rel="noopener noreferrer">Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα</a>.</p>',
@@ -145,6 +149,10 @@ const pages = {
     title: 'Επικοινωνία | MOSWEB',
     description: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
   },
+  works: {
+    title: 'Jobs — Πλατφόρμες εύρεσης εργασίας και αποστολής βιογραφικού | MOSWEB',
+    description: 'Οργανωμένος κατάλογος με ελληνικές και διεθνείς πλατφόρμες εύρεσης εργασίας, επαγγελματικά δίκτυα, remote θέσεις και δημόσιες υπηρεσίες.',
+  },
   privacy: {
     title: 'Πολιτική Απορρήτου και Cookies | MOSWEB',
     description: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.',
@@ -177,7 +185,7 @@ export default async function handler(req, res) {
       }
     : pages[page];
   const hasSearchQuery = typeof req.query.search === 'string' && req.query.search.trim().length > 0;
-  const canonicalUrl = page === 'home' ? SITE + '/' : SITE + '/?page=' + encodeURIComponent(page) +
+  const canonicalUrl = page === 'home' ? SITE + '/' : page === 'works' ? SITE + '/works' : SITE + '/?page=' + encodeURIComponent(page) +
     (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
@@ -212,7 +220,7 @@ export default async function handler(req, res) {
 
     const schema = '<script id="mosweb-page-schema" type="application/ld+json">' + JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': page === 'contact' ? 'ContactPage' : page === 'topics' ? 'CollectionPage' : 'WebPage',
+      '@type': page === 'contact' ? 'ContactPage' : ['topics', 'works'].includes(page) ? 'CollectionPage' : 'WebPage',
       name: pageInfo.title,
       description: pageInfo.description,
       url: canonicalUrl,
@@ -235,6 +243,7 @@ export default async function handler(req, res) {
       const legalNavigation = '<nav aria-label="Νομικές πληροφορίες MOSWEB"><ul>' +
         '<li><a href="' + SITE + '/?page=about">Σχετικά με το MOSWEB</a></li>' +
         '<li><a href="' + SITE + '/?page=contact">Επικοινωνία</a></li>' +
+        '<li><a href="' + SITE + '/works">Jobs — Πλατφόρμες εύρεσης εργασίας</a></li>' +
         '<li><a href="' + SITE + '/?page=privacy">Πολιτική Απορρήτου και Cookies</a></li>' +
         '<li><a href="' + SITE + '/?page=gdpr">Προστασία Προσωπικών Δεδομένων (GDPR)</a></li>' +
         '<li><a href="' + SITE + '/?page=terms">Όροι Χρήσης</a></li>' +
