@@ -116,6 +116,7 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
     return res.status(200).send(xml);
   } catch (error) {
     console.error('MOSWEB RSS error:', error);
