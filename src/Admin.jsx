@@ -15,9 +15,17 @@ const emptyArticle = {
   canonical_url: '', og_title: '', og_description: '', og_image: '', robots: 'index,follow', status: 'draft',
 }
 
-const slugify = (value) => value.toLowerCase().trim()
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const slugify = (value) => {
+  const greekToLatin = {
+    α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th',
+    ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p',
+    ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o',
+  }
+  return value.toLowerCase().trim()
+    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[α-ως]/g, (character) => greekToLatin[character] || character)
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
 
 
 async function optimizeArticleImage(file) {
