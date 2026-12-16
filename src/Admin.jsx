@@ -121,6 +121,7 @@ export default function Admin() {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyArticle)
   const articleSubmitStatus = useRef('draft')
+  const coverImageUrlRef = useRef('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [uploadNotice, setUploadNotice] = useState('')
@@ -273,11 +274,12 @@ export default function Admin() {
 
   const signOut = async () => { await supabase.auth.signOut(); setArticles([]); setAuthorized(false) }
 
-  const startNew = () => { setActiveView('articles'); window.history.replaceState({}, '', '/admin'); setEditing(null); setForm(emptyArticle); setNotice('') }
+  const startNew = () => { setActiveView('articles'); window.history.replaceState({}, '', '/admin'); setEditing(null); coverImageUrlRef.current = ''; setForm(emptyArticle); setNotice('') }
   const startEdit = (article) => {
     setActiveView('articles')
     window.history.replaceState({}, '', '/admin')
     setEditing(article.id)
+    coverImageUrlRef.current = article.cover_image_url || ''
     setForm({ ...article, body: Array.isArray(article.body) ? article.body.map((block) => typeof block === 'string' ? { id: crypto.randomUUID(), type: 'paragraph', content: block } : { id: crypto.randomUUID(), ...block }) : article.body ? [{ id: crypto.randomUUID(), type: 'paragraph', content: String(article.body) }] : [], tags: (article.tags || []).join(', '), secondary_keywords: (article.secondary_keywords || []).join(', ') })
     setNotice('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -294,6 +296,7 @@ export default function Admin() {
       const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
       if (error) throw error
       const { data } = supabase.storage.from('article-images').getPublicUrl(path)
+      coverImageUrlRef.current = data.publicUrl
       setForm((current) => ({ ...current, cover_image_url: data.publicUrl }))
       setNotice('Η εικόνα ανέβηκε επιτυχώς.')
     } catch (error) {
@@ -325,7 +328,8 @@ export default function Admin() {
       setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.')
       return
     }
-    if (status === 'published' && !form.cover_image_url?.trim()) {
+    const coverImageUrl = (coverImageUrlRef.current || form.cover_image_url || '').trim()
+    if (status === 'published' && !coverImageUrl) {
       setNotice('Ανέβασε πρώτα κεντρική εικόνα για να δημοσιευτεί το άρθρο.')
       return
     }
@@ -340,7 +344,7 @@ export default function Admin() {
       source: form.source.trim() || null,
       source_label: form.source_label.trim() || null,
       tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
-      cover_image_url: form.cover_image_url || null,
+      cover_image_url: coverImageUrl || null,
       seo_title: form.seo_title.trim() || form.title.trim(),
       meta_description: form.meta_description.trim() || form.excerpt.trim(),
       focus_keyword: form.focus_keyword.trim() || (form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)[0] || null),
@@ -348,7 +352,7 @@ export default function Admin() {
       canonical_url: form.canonical_url.trim() || (editing ? ('https://www.mosweb.gr' + articleUrl({ ...(articles.find((a) => a.id === editing) || {}), category: form.category.trim() || 'General', slug: (form.slug.trim() || slugify(form.title)).toLowerCase() })) : null),
       og_title: form.og_title.trim() || form.seo_title.trim() || form.title.trim(),
       og_description: form.og_description.trim() || form.meta_description.trim() || form.excerpt.trim(),
-      og_image: (form.og_image || '').trim() || form.cover_image_url || null,
+      og_image: coverImageUrl || (form.og_image || '').trim() || null,
       robots: form.robots || 'index,follow',
       status,
       published_at: status === 'published' ? (editing ? (articles.find((a) => a.id === editing)?.published_at || new Date().toISOString()) : new Date().toISOString()) : null,
@@ -370,6 +374,7 @@ export default function Admin() {
       await bumpSiteCache()
       setArticles((current) => editing ? current.map((a) => a.id === editing ? result.data : a) : [result.data, ...current])
       setEditing(result.data.id)
+      coverImageUrlRef.current = result.data.cover_image_url || ''
       setForm({ ...result.data, body: Array.isArray(result.data.body) ? result.data.body : [], tags: (result.data.tags || []).join(', '), secondary_keywords: (result.data.secondary_keywords || []).join(', ') })
       if (shouldNotify) {
         try {
@@ -548,7 +553,7 @@ export default function Admin() {
           <div className="wide"><div className="mw-editor-heading"><label>Περιεχόμενο άρθρου</label><span>{articleWordCount} λέξεις · {estimatedReadingMinutes} λεπτά ανάγνωσης</span></div><ArticleBlockEditor blocks={form.body} onChange={(body) => setForm((current) => ({ ...current, body, reading_time: `${Math.max(1, Math.ceil(body.map((block) => block.content || '').join(' ').trim().split(/\s+/).filter(Boolean).length / 200))} MIN READ` }))} onUploadImage={uploadInlineImage} uploadNotice={uploadNotice} /></div>
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
-          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <a href={form.cover_image_url} target="_blank" rel="noreferrer">Preview uploaded image ↗</a>}</label>
+          <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <div className="wide admin-article-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση εξωφύλλου άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Προβολή εικόνας ↗</a></div>}</label>
           {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Saving…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
