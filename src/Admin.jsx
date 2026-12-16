@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
 import { articleUrl } from './article-url'
@@ -84,6 +84,7 @@ export default function Admin() {
   const [magazineForm, setMagazineForm] = useState({ title: '', slug: '', description: '', issue_number: '', published_at: new Date().toISOString().slice(0, 10), pdf_url: '', source_pdf_url: '', cover_image_url: '', status: 'draft' })
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyArticle)
+  const articleSubmitStatus = useRef('draft')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [filter, setFilter] = useState('all')
@@ -291,6 +292,7 @@ export default function Admin() {
 
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
+    setNotice('Έλεγχος στοιχείων άρθρου…')
     if (!supabase) { setNotice('Δεν υπάρχει σύνδεση με τη βάση δεδομένων.'); return }
     if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => String(block.content || block.url || '').trim())) {
       setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.')
@@ -327,7 +329,7 @@ export default function Admin() {
     const previousArticle = editing ? articles.find((a) => a.id === editing) : null
     const shouldNotify = status === 'published' && (!previousArticle || previousArticle.status !== 'published')
     setBusy(true)
-    setNotice('')
+    setNotice('Αποστολή άρθρου στη βάση δεδομένων…')
     try {
       const result = editing
         ? await supabase.from('articles').update(payload).eq('id', editing).select().single()
@@ -491,11 +493,11 @@ export default function Admin() {
     <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><a className={`admin-nav ${activeView === 'seo' ? 'active' : ''}`} href="/admin?view=seo">✦ &nbsp; SEO Manager</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
       <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'seo' ? 'SEO Manager' : activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics', 'seo'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
-      {notice && <p className="admin-notice">{notice}</p>}
+      {notice && activeView !== 'articles' && <p className="admin-notice">{notice}</p>}
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
-        <form onSubmit={(e) => saveArticle(e, 'draft')} className="admin-form">
+        <form onSubmit={(e) => { const status = articleSubmitStatus.current; articleSubmitStatus.current = 'draft'; saveArticle(e, status) }} className="admin-form">
           <label>Τίτλος άρθρου<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
           <label>Σύντομο URL<input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="article-url-slug" required /></label>
           <label className="wide">Σύντομη περιγραφή<textarea rows="2" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="A short introduction shown on article cards…" required /></label>
@@ -520,7 +522,8 @@ export default function Admin() {
           <label>URL πηγής<input type="url" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} placeholder="https://" /></label>
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα (υποχρεωτική για δημοσίευση)<div className="admin-upload"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" disabled={busy} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) uploadCover(file) }} /><span>JPG, PNG, WebP, GIF ή AVIF · έως 15 MB.</span></div>{form.cover_image_url && <div className="admin-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση κεντρικής εικόνας άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Άνοιγμα εικόνας ↗</a></div>}</label>
-          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(event) => saveArticle(event, 'draft')}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ως πρόχειρο'}</button><button type="button" className="admin-primary" disabled={busy} onClick={(event) => saveArticle(event, 'published')}>{busy ? 'Δημοσίευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
+          {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
+          <div className="admin-form-actions"><button type="submit" name="articleStatus" value="draft" className="admin-secondary" disabled={busy} onClick={() => { articleSubmitStatus.current = 'draft' }}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ως πρόχειρο'}</button><button type="submit" name="articleStatus" value="published" className="admin-primary" disabled={busy} onClick={() => { articleSubmitStatus.current = 'published' }}>{busy ? 'Δημοσίευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
       {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
