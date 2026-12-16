@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "src": "^/works/?$",
+      "dest": "/api/page-og?page=works"
+    },
+    {
       "src": "^/$",
       "has": [
         {
