@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import './WorkPage.css'
 
 const platforms = [
   { name: 'Kariera.gr', domain: 'kariera.gr', url: 'https://www.kariera.gr/', group: 'Ελλάδα', description: 'Μεγάλη ελληνική πλατφόρμα αγγελιών εργασίας για πολλούς κλάδους.' },
