@@ -282,11 +282,12 @@ export default function Admin() {
 
   const signOut = async () => { await supabase.auth.signOut(); setArticles([]); setAuthorized(false) }
 
-  const startNew = () => { setActiveView('articles'); window.history.replaceState({}, '', '/admin'); setEditing(null); coverImageUrlRef.current = ''; setForm(emptyArticle); setNotice('') }
+  const startNew = () => { setActiveView('articles'); window.history.replaceState({}, '', '/admin'); setEditing(null); coverImageUrlRef.current = ''; setForm(emptyArticle); setBusy(false); setNotice('') }
   const startEdit = (article) => {
     setActiveView('articles')
     window.history.replaceState({}, '', '/admin')
     setEditing(article.id)
+    setBusy(false)
     coverImageUrlRef.current = article.cover_image_url || ''
     setForm({ ...article, body: Array.isArray(article.body) ? article.body.map((block) => typeof block === 'string' ? { id: crypto.randomUUID(), type: 'paragraph', content: block } : { id: crypto.randomUUID(), ...block }) : article.body ? [{ id: crypto.randomUUID(), type: 'paragraph', content: String(article.body) }] : [], tags: (article.tags || []).join(', '), secondary_keywords: (article.secondary_keywords || []).join(', ') })
     setNotice('')
@@ -319,14 +320,20 @@ export default function Admin() {
     if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return null }
     if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return null }
     setBusy(true)
-    const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
-    const path = `${crypto.randomUUID()}-${safeName}`
-    const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
-    if (error) { setNotice(error.message); setBusy(false); return null }
-    const { data } = supabase.storage.from('article-images').getPublicUrl(path)
-    setBusy(false)
-    setNotice('Η εικόνα προστέθηκε στο άρθρο.')
-    return data.publicUrl
+    try {
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
+      const path = `${crypto.randomUUID()}-${safeName}`
+      const { error } = await supabase.storage.from('article-images').upload(path, file, { cacheControl: '31536000', upsert: false })
+      if (error) throw error
+      const { data } = supabase.storage.from('article-images').getPublicUrl(path)
+      setNotice('Η εικόνα προστέθηκε στο άρθρο.')
+      return data.publicUrl
+    } catch (error) {
+      setNotice('Αποτυχία ανεβάσματος εικόνας: ' + (error?.message || 'Άγνωστο σφάλμα'))
+      return null
+    } finally {
+      setBusy(false)
+    }
   }
 
   const saveArticle = async (event, status = form.status) => {
@@ -559,7 +566,7 @@ export default function Admin() {
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα (προαιρετική)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <div className="wide admin-article-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση εξωφύλλου άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Προβολή εικόνας ↗</a></div>}</label>
           {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
-          <div className="admin-form-actions"><button type="submit" value="draft" className="admin-secondary" disabled={busy}>Αποθήκευση ως πρόχειρο</button><button type="submit" value="published" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
+          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
       {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
