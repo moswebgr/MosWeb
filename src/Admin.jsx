@@ -533,7 +533,7 @@ export default function Admin() {
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
-        <form onSubmit={(e) => saveArticle(e, 'published')} className="admin-form">
+        <form noValidate onSubmit={(e) => saveArticle(e, 'published')} className="admin-form">
           <label>Τίτλος άρθρου<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
           <label>Σύντομο URL<input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="article-url-slug" required /></label>
           <label className="wide">Σύντομη περιγραφή<textarea rows="2" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="A short introduction shown on article cards…" required /></label>
