@@ -23,7 +23,7 @@ const slugify = (value) => {
   }
   return value.toLowerCase().trim()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[α-ως]/g, (character) => greekToLatin[character] || character)
+    .replace(/[α-ω]/g, (character) => greekToLatin[character] || character)
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
