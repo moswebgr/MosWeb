@@ -559,7 +559,7 @@ export default function Admin() {
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα (προαιρετική)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <div className="wide admin-article-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση εξωφύλλου άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Προβολή εικόνας ↗</a></div>}</label>
           {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
-          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="submit" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
+          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(e) => saveArticle(e, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} onClick={(e) => saveArticle(e, 'published')}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
       {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
