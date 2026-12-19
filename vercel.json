@@ -130,6 +130,17 @@
         {
           "type": "query",
           "key": "page",
+          "value": "work"
+        }
+      ],
+      "dest": "/api/page-og?page=works"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
           "value": "(?<page>.+)"
         }
       ],
@@ -247,6 +258,17 @@
     {
       "source": "/admin",
       "destination": "/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page",
+          "value": "work"
+        }
+      ],
+      "destination": "/api/page-og?page=works"
     },
     {
       "source": "/",
