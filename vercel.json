@@ -4,12 +4,15 @@
       "src": "^/works/?$",
       "status": 301,
       "headers": {
-        "Location": "/work"
+        "Location": "/?page=work"
       }
     },
     {
       "src": "^/work/?$",
-      "dest": "/api/page-og?page=works"
+      "status": 301,
+      "headers": {
+        "Location": "/?page=work"
+      }
     },
     {
       "src": "^/$",
@@ -145,10 +148,6 @@
   ],
   "rewrites": [
     {
-      "source": "/work",
-      "destination": "/api/page-og?page=works"
-    },
-    {
       "source": "/",
       "has": [
         {
@@ -271,8 +270,13 @@
   ],
   "redirects": [
     {
+      "source": "/work",
+      "destination": "/?page=work",
+      "statusCode": 301
+    },
+    {
       "source": "/works",
-      "destination": "/work",
+      "destination": "/?page=work",
       "statusCode": 301
     },
     {
