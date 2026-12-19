@@ -685,7 +685,8 @@ function Site() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const params = new URLSearchParams(window.location.search)
   const articlePathMatch = window.location.pathname.match(/^\/([^/]+)\/article\/(\d+)\/([^/]+)\/?$/)
-  const currentPage = params.get('page') || (window.location.pathname.replace(/\/$/, '') === '/work' ? 'works' : articlePathMatch ? 'article' : 'home')
+  const requestedPage = params.get('page')
+  const currentPage = (requestedPage === 'work' ? 'works' : requestedPage) || (window.location.pathname.replace(/\/$/, '') === '/work' ? 'works' : articlePathMatch ? 'article' : 'home')
 
   // Google requires privacy and cookie disclosure pages to remain free of ad tags.
   // Load AdSense only on editorial/content pages; site verification remains via
@@ -1035,7 +1036,7 @@ function Site() {
     const canonicalUrl = selectedArticle
       ? `${baseUrl}${articleUrl(selectedArticle)}`
       : currentPage === 'works'
-        ? `${baseUrl}work`
+        ? `${baseUrl}?page=work`
         : currentPage === 'news' && selectedCategory
           ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
           : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
@@ -1205,7 +1206,7 @@ function Site() {
             <a href="/" onClick={closeMenu}><span>01</span> Αρχική <Arrow /></a>
             <a href="/?page=news" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
             <a href="/?page=magazine" onClick={closeMenu}><span>03</span> Magazine <Arrow /></a>
-            <a href="/work" onClick={closeMenu}><span>04</span> Jobs <Arrow /></a>
+            <a href="/?page=work" onClick={closeMenu}><span>04</span> Jobs <Arrow /></a>
             <a href="/?page=topics" onClick={closeMenu}><span>03</span> Κατηγορίες <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
             <a href="/?page=contact" onClick={closeMenu}><span>06</span> Επικοινωνία <Arrow /></a>
