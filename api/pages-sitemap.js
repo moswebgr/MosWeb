@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     { loc: SITE + '/?page=news', priority: '0.9', changefreq: 'daily' },
     { loc: SITE + '/?page=topics', priority: '0.6', changefreq: 'monthly' },
     { loc: SITE + '/?page=magazine', priority: '0.7', changefreq: 'weekly' },
-    { loc: SITE + '/work', priority: '0.7', changefreq: 'monthly' },
+    { loc: SITE + '/?page=work', priority: '0.7', changefreq: 'monthly' },
     { loc: SITE + '/?page=about', priority: '0.4', changefreq: 'yearly' },
     { loc: SITE + '/?page=contact', priority: '0.4', changefreq: 'yearly' },
     { loc: SITE + '/?page=privacy', priority: '0.2', changefreq: 'yearly' },
