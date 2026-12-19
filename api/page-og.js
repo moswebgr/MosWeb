@@ -169,7 +169,7 @@ const pages = {
 
 export default async function handler(req, res) {
   const rawPage = typeof req.query.page === 'string' ? req.query.page : '';
-  const page = rawPage === 'blog' ? 'news' : rawPage;
+  const page = rawPage === 'blog' ? 'news' : rawPage === 'work' ? 'works' : rawPage;
   const category = typeof req.query.category === 'string' ? req.query.category.trim().slice(0, 120) : '';
   if (rawPage === 'blog') {
     const destination = SITE + '/?page=news' + (category ? '&category=' + encodeURIComponent(category) : '');
@@ -185,7 +185,7 @@ export default async function handler(req, res) {
       }
     : pages[page];
   const hasSearchQuery = typeof req.query.search === 'string' && req.query.search.trim().length > 0;
-  const canonicalUrl = page === 'home' ? SITE + '/' : page === 'works' ? SITE + '/work' : SITE + '/?page=' + encodeURIComponent(page) +
+  const canonicalUrl = page === 'home' ? SITE + '/' : page === 'works' ? SITE + '/?page=work' : SITE + '/?page=' + encodeURIComponent(page) +
     (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
@@ -243,7 +243,7 @@ export default async function handler(req, res) {
       const legalNavigation = '<nav aria-label="Νομικές πληροφορίες MOSWEB"><ul>' +
         '<li><a href="' + SITE + '/?page=about">Σχετικά με το MOSWEB</a></li>' +
         '<li><a href="' + SITE + '/?page=contact">Επικοινωνία</a></li>' +
-        '<li><a href="' + SITE + '/work">Jobs — Πλατφόρμες εύρεσης εργασίας</a></li>' +
+        '<li><a href="' + SITE + '/?page=work">Jobs — Πλατφόρμες εύρεσης εργασίας</a></li>' +
         '<li><a href="' + SITE + '/?page=privacy">Πολιτική Απορρήτου και Cookies</a></li>' +
         '<li><a href="' + SITE + '/?page=gdpr">Προστασία Προσωπικών Δεδομένων (GDPR)</a></li>' +
         '<li><a href="' + SITE + '/?page=terms">Όροι Χρήσης</a></li>' +
