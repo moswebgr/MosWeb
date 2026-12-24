@@ -3758,7 +3758,7 @@ html {
     right: auto !important;
     top: 50% !important;
     transform: translateY(-50%) !important;
-    width: min(125px, calc(100vw - 245px)) !important;
+    width: min(170px, calc(100vw - 245px)) !important;
     max-width: 125px !important;
     margin: 0 !important;
   }
