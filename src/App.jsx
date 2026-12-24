@@ -1041,7 +1041,7 @@ function Site() {
         ? `${baseUrl}?page=work`
         : currentPage === 'news' && selectedCategory
           ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
-          : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
+          : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms', 'editorial'].includes(currentPage)
             ? `${baseUrl}?page=${currentPage}`
             : baseUrl
     const setMeta = (selector, attribute, value) => {
