@@ -995,7 +995,7 @@ function Site() {
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
       home: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση',
-      news: 'Νέα - Ειδήσεις Από Τον Κόσμο Της Τεχνολογίας',
+      news: 'Νέα και αναλύσεις από τον ψηφιακό κόσμο',
       magazine: 'Το περιοδικό του MOSWEB',
       topics: 'Τεχνολογικά Νέα - Κατηγορίες',
       privacy: 'Πολιτική Απορρήτου και Cookies',
@@ -1006,14 +1006,14 @@ function Site() {
       works: 'Jobs – Πλατφόρμες Αναζήτησης Εργασίας',
     }
     const pageDescriptions = {
-      home: 'Το MOSWEB είναι ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικούς οδηγούς, συμβουλές και αναλύσεις για υπολογιστές, Windows, hardware, software, κινητά, Internet και AI.',
-      news: 'Διαβάστε τεχνολογικά νέα, άρθρα, πρακτικούς οδηγούς και αναλύσεις για υπολογιστές, λογισμικό, κινητά, δίκτυα και τεχνητή νοημοσύνη.',
+      home: 'Το MOSWEB είναι ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα για τεχνολογία, κυβερνοασφάλεια, gaming, κρυπτονομίσματα, ψηφιακή οικονομία και σημαντικές διεθνείς εξελίξεις.',
+      news: 'Διαβάστε ειδήσεις, αναλύσεις και πρακτικούς οδηγούς για τεχνολογία, κυβερνοασφάλεια, gaming, κρυπτονομίσματα και ψηφιακές εξελίξεις.',
       magazine: 'Ξεφυλλίστε δωρεάν τα μηνιαία ψηφιακά τεύχη του MOSWEB με όλα τα δημοσιευμένα άρθρα, οργανωμένα ανά μήνα.',
-      topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: λειτουργικά συστήματα, hardware, software, Android και iPhone, Internet, κυβερνοασφάλεια, AI, gaming, επιχειρήσεις και πολιτική.',
+      topics: 'Εξερευνήστε τις κατηγορίες του MOSWEB: τεχνολογία, λειτουργικά συστήματα, hardware, software, κυβερνοασφάλεια, AI, gaming, κρυπτονομίσματα, επιχειρήσεις και διεθνείς εξελίξεις.',
       privacy: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.',
       gdpr: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.',
       terms: 'Διαβάστε τους όρους χρήσης του MOSWEB σχετικά με το περιεχόμενο, την πνευματική ιδιοκτησία και την ευθύνη χρήσης της ιστοσελίδας.',
-      about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ενημερωτική ιστοσελίδα για την τεχνολογία, τα smartphones, τους υπολογιστές, το λογισμικό και τις ψηφιακές εξελίξεις.',
+      about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα για την τεχνολογία, το gaming, την κυβερνοασφάλεια, τα κρυπτονομίσματα και τον ψηφιακό κόσμο.',
       contact: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
       works: 'Ανακαλύψτε ελληνικές και διεθνείς πλατφόρμες εύρεσης εργασίας, στείλτε βιογραφικό και βρείτε ευκαιρίες στην Ελλάδα και το εξωτερικό.',
     }
@@ -1022,7 +1022,7 @@ function Site() {
       : selectedArticle
         ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
         : currentPage === 'news' && selectedCategory
-          ? `${selectedCategory} — Άρθρα τεχνολογίας | MOSWEB`
+          ? `${selectedCategory} — Άρθρα και αναλύσεις | MOSWEB`
           : currentPage === 'news'
             ? pageTitles.news
             : currentPage === 'about' || currentPage === 'topics'
@@ -1459,8 +1459,9 @@ function Site() {
 
         {currentPage === 'about' && <section className="tech-about section-wrap">
           <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
-          <p>Το MOSWEB είναι ένα ανεξάρτητο ελληνικό τεχνολογικό blog με πρακτικές γνώσεις, αναλυτικούς οδηγούς και κατανοητές λύσεις για υπολογιστές και λογισμικό.</p>
-          <p>Η θεματολογία καλύπτει Windows, hardware, software, Android και iPhone, Internet, δίκτυα, ασφάλεια, τεχνητή νοημοσύνη και gaming. Στόχος μας είναι να εξηγούμε την τεχνολογία απλά και πρακτικά.</p>
+          <p>Το MOSWEB είναι ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα που καλύπτει τεχνολογία, κυβερνοασφάλεια, gaming, κρυπτονομίσματα, ψηφιακή οικονομία και επιλεγμένες διεθνείς εξελίξεις.</p>
+          <p>Δημοσιεύουμε ειδήσεις, αναλύσεις και πρακτικούς οδηγούς με αναφορές στις πηγές, ώστε οι αναγνώστες να μπορούν να ελέγχουν την αρχική πληροφόρηση και να κατανοούν το ευρύτερο πλαίσιο κάθε θέματος.</p>
+          <p>Για ερωτήσεις, προτάσεις ή αιτήματα διόρθωσης και επικαιροποίησης, μπορείτε να επικοινωνήσετε μαζί μας μέσω της <a href="/?page=contact">σελίδας επικοινωνίας</a>.</p>
           <a className="text-link" style={{ color: "#000000" }} href="/?page=contact">Επικοινωνήστε μαζί μας <Arrow /></a>
         </section>}
 
@@ -1469,12 +1470,12 @@ function Site() {
 
       <footer className="site-footer">
         <section className="footer-home-promo" aria-label="MOSWEB τεχνολογία και άρθρα">
-          <h2>Όλα όσα συμβαίνουν στον κόσμο της τεχνολογίας.</h2>
+          <h2>Όλα όσα συμβαίνουν στον ψηφιακό κόσμο.</h2>
           <p>Ειδήσεις, εξελίξεις, αναλύσεις και οδηγοί για την τεχνολογία, την επιστήμη, το διαδίκτυο και τον ψηφιακό κόσμο.</p>
           <a className="button button-dark" href="/?page=news">Δείτε όλα τα άρθρα <Arrow /></a>
         </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
-        <p>Ελληνικό τεχνολογικό blog με οδηγούς, συμβουλές και λύσεις για υπολογιστές, κινητά, λογισμικό και Internet.</p>
+        <p>Ελληνική ενημέρωση για τεχνολογία, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και τον ψηφιακό κόσμο.</p>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/work">JOBS</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΑΠΟΡΡΗΤΟ</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
         <div className="footer-social-row"><a className="footer-social-link" href="https://www.facebook.com/MosWebGR" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Facebook" title="Facebook.com/MosWebGR"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg><span>FACEBOOK</span></a><a className="footer-social-link footer-instagram-link" href="https://www.instagram.com/mosweb.gr/" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Instagram" title="instagram.com/mosweb.gr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>INSTAGRAM</span></a><a className="footer-social-link footer-x-link" href="https://x.com/moswebgr" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο X" title="x.com/moswebgr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8zm-1.1 18h1.7L7.4 3.9H5.6z"/></svg></a><a className="footer-social-link footer-youtube-link" href="https://www.youtube.com/@mosweb-net" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο YouTube" title="youtube.com/@mosweb-net"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg><span>YOUTUBE</span></a></div>
       </footer>
