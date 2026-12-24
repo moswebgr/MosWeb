@@ -669,7 +669,6 @@ function Site() {
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   // Server-rendered HTML already contains the authoritative SEO for the first page load.
-  const initialDocumentMetadataRef = useRef(true)
   const [publishedArticles, setPublishedArticles] = useState(readCachedArticles)
   const [publishedMagazines, setPublishedMagazines] = useState([])
   const [homeWidgetsReady, setHomeWidgetsReady] = useState(false)
@@ -983,12 +982,8 @@ function Site() {
   }, [])
 
   useEffect(() => {
-    // Keep the server-rendered title/canonical/OG tags untouched during initial hydration.
-    // This prevents cached article data or the SPA shell from briefly restoring older SEO.
-    if (initialDocumentMetadataRef.current) {
-      initialDocumentMetadataRef.current = false
-      return
-    }
+    // Always synchronize browser-visible metadata with the active route on first render
+    // and on client-side navigation. Article routes still wait for their live record below.
     // Article URLs are server-rendered by /api/article-og. Preserve their correct metadata while client data loads.
     if (currentPage === 'article' && !selectedArticle && !articleConfirmedMissing) return
     const siteName = 'MOSWEB'
@@ -1084,7 +1079,7 @@ function Site() {
       headline: selectedArticle.seo_title || selectedArticle.title,
       description: selectedArticle.meta_description || selectedArticle.excerpt,
       articleSection: selectedArticle.category,
-      author: { '@type': 'Person', name: 'Vasilis Moskofidis' },
+      author: { '@type': 'Organization', name: 'MOSWEB' },
       publisher: { '@type': 'Organization', name: siteName, url: baseUrl },
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
       ...((selectedArticle.og_image || selectedArticle.cover_image_url) ? { image: selectedArticle.og_image || selectedArticle.cover_image_url } : {}),
