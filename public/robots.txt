@@ -2,4 +2,13 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
 Sitemap: https://www.mosweb.gr/sitemap.xml
