@@ -692,7 +692,7 @@ function Site() {
   // Load AdSense only on editorial/content pages; site verification remains via
   // the google-adsense-account meta tag in index.html.
   useEffect(() => {
-    const noAdPages = new Set(['privacy', 'gdpr', 'terms', 'contact', 'about', 'editorial'])
+
     if (noAdPages.has(currentPage)) return
     if (document.querySelector('script[data-mosweb-adsense="true"]')) return
 
@@ -888,7 +888,7 @@ function Site() {
     }
   }, [currentPage, currentSlug, selectedCategory])
   const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact', 'works', 'editorial'].includes(currentPage)
+  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact', 'works'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || window.location.pathname.replace(/\/$/, '') === '/work' || Boolean(articlePathMatch)
   const articleConfirmedMissing = articleRouteKey && articleResolution.key === articleRouteKey && articleResolution.status === 'not-found'
   const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articleConfirmedMissing))
@@ -1001,7 +1001,6 @@ function Site() {
       privacy: 'Πολιτική Απορρήτου και Cookies',
       gdpr: 'GDPR — Δικαιώματα Προστασίας Δεδομένων',
       terms: 'Όροι Χρήσης',
-      editorial: 'Συντακτική πολιτική',
       about: 'Λίγα Πράγματα Για το MosWeb',
       contact: 'Επικοινωνία',
       works: 'Jobs – Πλατφόρμες Αναζήτησης Εργασίας',
@@ -1014,7 +1013,6 @@ function Site() {
       privacy: 'Ενημερωθείτε για τα προσωπικά δεδομένα, τα cookies, τις διαφημίσεις και τα δικαιώματά σας κατά την επίσκεψη στο MOSWEB.',
       gdpr: 'Τα δικαιώματά σας βάσει του Γενικού Κανονισμού Προστασίας Δεδομένων (GDPR) και ο τρόπος άσκησής τους στο MOSWEB.',
       terms: 'Διαβάστε τους όρους χρήσης του MOSWEB σχετικά με το περιεχόμενο, την πνευματική ιδιοκτησία και την ευθύνη χρήσης της ιστοσελίδας.',
-      editorial: 'Πώς επιλέγονται, ελέγχονται, τεκμηριώνονται και διορθώνονται τα άρθρα του MOSWEB. Διαφάνεια για πηγές, συντάκτες και εμπορικό περιεχόμενο.',
       about: 'Γνωρίστε το MOSWEB, την ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα για την τεχνολογία, το gaming, την κυβερνοασφάλεια, τα κρυπτονομίσματα και τον ψηφιακό κόσμο.',
       contact: 'Επικοινωνήστε με το MOSWEB μέσω email για ερωτήσεις, προτάσεις, διορθώσεις ή συνεργασίες.',
       works: 'Ανακαλύψτε ελληνικές και διεθνείς πλατφόρμες εύρεσης εργασίας, στείλτε βιογραφικό και βρείτε ευκαιρίες στην Ελλάδα και το εξωτερικό.',
@@ -1041,7 +1039,7 @@ function Site() {
         ? `${baseUrl}?page=work`
         : currentPage === 'news' && selectedCategory
           ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
-          : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms', 'editorial'].includes(currentPage)
+          : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
             ? `${baseUrl}?page=${currentPage}`
             : baseUrl
     const setMeta = (selector, attribute, value) => {
@@ -1459,26 +1457,6 @@ function Site() {
           <p><strong>Email επικοινωνίας:</strong> <a className="text-link" style={{ color: "#000000" }} href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a></p>
         </section>}
 
-        {currentPage === 'editorial' && <section className="tech-about section-wrap legal-page">
-          <div className="section-label"><span>07</span> / ΣΥΝΤΑΚΤΙΚΗ ΔΙΑΦΑΝΕΙΑ</div>
-          <h1>Πώς δουλεύει <span>η σύνταξη.</span></h1>
-          <p><strong>Τελευταία ενημέρωση: 24 Δεκεμβρίου 2026.</strong></p>
-          <p>Η παρούσα πολιτική περιγράφει τις αρχές που ακολουθεί το MOSWEB κατά την επιλογή, την έρευνα, τη συγγραφή, την επιμέλεια και τη διόρθωση του περιεχομένου του.</p>
-          <h2>1. Επιλογή θεμάτων και προστιθέμενη αξία</h2>
-          <p>Επιλέγουμε θέματα με σαφές ενδιαφέρον για τους αναγνώστες. Τα άρθρα πρέπει να προσφέρουν πλαίσιο, εξήγηση, πρακτικές συνέπειες ή πρωτότυπη σύνθεση πληροφοριών. Αποφεύγουμε την επανάληψη του ίδιου θέματος με διαφορετικό τίτλο και δεν δημοσιεύουμε κείμενα μόνο για να αυξήσουμε τον αριθμό των σελίδων.</p>
-          <h2>2. Πηγές και διασταύρωση</h2>
-          <p>Όπου είναι δυνατόν, χρησιμοποιούμε πρωτογενείς πηγές, όπως επίσημες ανακοινώσεις, τεχνικά δελτία, έγγραφα και δεδομένα των αρμόδιων οργανισμών. Τις συμπληρώνουμε με αξιόπιστα ειδησεογραφικά μέσα και ανεξάρτητες αναλύσεις. Οι σύνδεσμοι πηγών πρέπει να οδηγούν στο σχετικό υλικό και όχι απλώς στην αρχική σελίδα ενός οργανισμού.</p>
-          <p>Διακρίνουμε τις επιβεβαιωμένες πληροφορίες από ισχυρισμούς, εκτιμήσεις και δημοσιογραφικές πληροφορίες που δεν έχουν επιβεβαιωθεί ανεξάρτητα. Όταν οι πηγές διαφωνούν, παρουσιάζουμε τη διαφωνία και αποφεύγουμε να εμφανίζουμε μία εκδοχή ως βεβαιότητα.</p>
-          <h2>3. Συντακτική επιμέλεια και τεχνητή νοημοσύνη</h2>
-          <p>Κάθε δημοσίευση οφείλει να ελέγχεται ως προς την ακρίβεια, τη σαφήνεια, τη γλώσσα, τις πηγές και τη χρησιμότητά της πριν δημοσιευθεί. Εργαλεία τεχνητής νοημοσύνης μπορούν να χρησιμοποιούνται επικουρικά για έρευνα, οργάνωση ή γλωσσική επιμέλεια, αλλά δεν αποτελούν πηγή αλήθειας και δεν υποκαθιστούν τον ανθρώπινο έλεγχο. Δεν πρέπει να επινοούνται δηλώσεις, γεγονότα, αριθμοί, πηγές ή προσωπικές εμπειρίες.</p>
-          <h2>4. Ενημερώσεις και διορθώσεις</h2>
-          <p>Ενημερώνουμε άρθρα όταν αλλάζουν ουσιώδη δεδομένα ή όταν εντοπίζεται σφάλμα. Οι σημαντικές διορθώσεις πρέπει να αποτυπώνουν με σαφήνεια το διορθωμένο σημείο και, όπου είναι χρήσιμο, την ημερομηνία ενημέρωσης. Οι αναγνώστες μπορούν να στέλνουν τεκμηριωμένες παρατηρήσεις στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>.</p>
-          <h2>5. Ανεξαρτησία και εμπορικό περιεχόμενο</h2>
-          <p>Οι διαφημίσεις δεν καθορίζουν τη συντακτική κάλυψη. Τυχόν χορηγούμενα άρθρα, πληρωμένες καταχωρίσεις ή εμπορικές συνεργασίες πρέπει να επισημαίνονται ευδιάκριτα. Η ύπαρξη διαφημίσεων δεν αποτελεί ένδειξη θετικής αξιολόγησης προϊόντος ή υπηρεσίας από τη σύνταξη.</p>
-          <h2>6. Επικοινωνία με τη σύνταξη</h2>
-          <p>Για διορθώσεις, δικαίωμα απάντησης, προτάσεις θεμάτων ή ερωτήσεις σχετικά με δημοσιεύσεις, επικοινωνήστε στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>.</p>
-        </section>}
-
         {currentPage === 'about' && <section className="tech-about section-wrap">
           <div className="section-label"><span>04</span> / ΣΧΕΤΙΚΑ ΜΕ ΤΟ MOSWEB</div><h1>Ένας χώρος για <span>ανήσυχα μυαλά.</span></h1>
           <p>Το MOSWEB είναι ανεξάρτητο ελληνικό ψηφιακό μέσο ενημέρωσης για την τεχνολογία, την κυβερνοασφάλεια, το gaming, τα κρυπτονομίσματα και τις σημαντικές εξελίξεις του ψηφιακού κόσμου. Στόχος του είναι να εξηγεί τι συνέβη, γιατί έχει σημασία και τι γνωρίζουμε — αλλά και τι παραμένει ανεπιβεβαίωτο.</p>
@@ -1488,7 +1466,6 @@ function Site() {
           <p>Δημοσιεύουμε ειδήσεις, επεξηγηματικά άρθρα, αναλύσεις και πρακτικούς οδηγούς. Προτεραιότητα έχουν η χρησιμότητα για τον αναγνώστη, η σαφής παρουσίαση των γεγονότων και η σύνδεση με πρωτογενείς ή αξιόπιστες πηγές. Δεν θεωρούμε την απλή αναδιατύπωση μιας ανακοίνωσης επαρκή προστιθέμενη αξία.</p>
           <h2>Διαφάνεια και διορθώσεις</h2>
           <p>Διαχωρίζουμε τα επιβεβαιωμένα γεγονότα από τις εκτιμήσεις και τις πληροφορίες που αποδίδονται σε τρίτες πηγές. Όταν εντοπίζεται ουσιαστικό λάθος, διορθώνουμε το άρθρο και, όπου χρειάζεται, διευκρινίζουμε τι άλλαξε. Για παρατηρήσεις, τεκμηριωμένες διορθώσεις ή ερωτήσεις, χρησιμοποιήστε τη <a href="/?page=contact">σελίδα επικοινωνίας</a>.</p>
-          <p>Για αναλυτικές πληροφορίες σχετικά με τις πηγές, την επαλήθευση, τη χρήση εργαλείων τεχνητής νοημοσύνης και τις εμπορικές συνεργασίες, διαβάστε τη <a href="/?page=editorial">Συντακτική πολιτική</a>.</p>
           <a className="text-link" style={{ color: "#000000" }} href="/?page=contact">Επικοινωνήστε μαζί μας <Arrow /></a>
         </section>}
 
@@ -1503,7 +1480,7 @@ function Site() {
         </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
         <p>Ελληνική ενημέρωση για τεχνολογία, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και τον ψηφιακό κόσμο.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/work">JOBS</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΑΠΟΡΡΗΤΟ</a><a href="/?page=editorial">ΣΥΝΤΑΚΤΙΚΗ ΠΟΛΙΤΙΚΗ</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/work">JOBS</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
         <div className="footer-social-row"><a className="footer-social-link" href="https://www.facebook.com/MosWebGR" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Facebook" title="Facebook.com/MosWebGR"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg><span>FACEBOOK</span></a><a className="footer-social-link footer-instagram-link" href="https://www.instagram.com/mosweb.gr/" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Instagram" title="instagram.com/mosweb.gr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>INSTAGRAM</span></a><a className="footer-social-link footer-x-link" href="https://x.com/moswebgr" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο X" title="x.com/moswebgr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8zm-1.1 18h1.7L7.4 3.9H5.6z"/></svg></a><a className="footer-social-link footer-youtube-link" href="https://www.youtube.com/@mosweb-net" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο YouTube" title="youtube.com/@mosweb-net"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg><span>YOUTUBE</span></a></div>
       </footer>
     </div>
