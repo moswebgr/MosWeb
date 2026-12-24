@@ -10,6 +10,9 @@ const Admin = lazy(() => import('./Admin.jsx'))
 
 let siteCacheConfigPromise = null
 
+// Keep legal/privacy disclosure pages free of AdSense scripts.
+const noAdPages = new Set(['privacy', 'gdpr', 'terms'])
+
 function readCachedArticles() {
   try {
     const cached = JSON.parse(window.localStorage.getItem('mosweb:data:articles') || 'null')
