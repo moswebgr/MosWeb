@@ -1220,6 +1220,7 @@ function Site() {
         <a className="brand" href="/?page=home" aria-label="Αρχική σελίδα MosWeb" onClick={closeMenu}>
           <img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" />
         </a>
+        <EuropeanLanguageMenu />
         <button
           className={`menu-toggle ${menuOpen ? 'is-open' : ''}`}
           type="button"
@@ -1259,7 +1260,6 @@ function Site() {
           <button className="search-close" type="button" aria-label="Κλείσιμο αναζήτησης" onClick={() => setSearchOpen(false)}>×</button>
         </form>}
       </header>
-      <EuropeanLanguageMenu />
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
       {homeTransitionLoading || (currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) ? <LoadingScreen /> : null}
