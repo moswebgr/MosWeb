@@ -543,50 +543,76 @@ function MagazinePage({ magazines = [] }) {
   </section>
 }
 
-const europeanLanguageCodes = [
-  'sq', 'hy', 'az', 'eu', 'be', 'bs', 'br', 'bg', 'ca', 'co', 'hr', 'cs',
-  'da', 'nl', 'en', 'et', 'fo', 'fi', 'fr', 'fy', 'gl', 'ka', 'de', 'el',
-  'hu', 'is', 'ga', 'it', 'lv', 'lt', 'lb', 'mk', 'mt', 'no', 'oc', 'pl',
-  'pt', 'rm', 'ro', 'ru', 'gd', 'sr', 'sk', 'sl', 'es', 'sv', 'tr', 'uk',
-  'cy', 'yi', 'la'
-].join(',')
+const europeanLanguages = [
+  ['sq','🇦🇱','Shqip'],['hy','🇦🇲','Հայերեն'],['az','🇦🇿','Azərbaycanca'],['be','🇧🇾','Беларуская'],
+  ['bs','🇧🇦','Bosanski'],['bg','🇧🇬','Български'],['ca','🇦🇩','Català'],['hr','🇭🇷','Hrvatski'],
+  ['cs','🇨🇿','Čeština'],['da','🇩🇰','Dansk'],['nl','🇳🇱','Nederlands'],['en','🇬🇧','English'],
+  ['et','🇪🇪','Eesti'],['fi','🇫🇮','Suomi'],['fr','🇫🇷','Français'],['ka','🇬🇪','ქართული'],
+  ['de','🇩🇪','Deutsch'],['el','🇬🇷','Ελληνικά'],['hu','🇭🇺','Magyar'],['is','🇮🇸','Íslenska'],
+  ['ga','🇮🇪','Gaeilge'],['it','🇮🇹','Italiano'],['lv','🇱🇻','Latviešu'],['lt','🇱🇹','Lietuvių'],
+  ['lb','🇱🇺','Lëtzebuergesch'],['mk','🇲🇰','Македонски'],['mt','🇲🇹','Malti'],['no','🇳🇴','Norsk'],
+  ['pl','🇵🇱','Polski'],['pt','🇵🇹','Português'],['ro','🇷🇴','Română'],['ru','🇷🇺','Русский'],
+  ['sr','🇷🇸','Српски'],['sk','🇸🇰','Slovenčina'],['sl','🇸🇮','Slovenščina'],['es','🇪🇸','Español'],
+  ['sv','🇸🇪','Svenska'],['tr','🇹🇷','Türkçe'],['uk','🇺🇦','Українська'],['cy','🏴','Cymraeg'],
+  ['fo','🇫🇴','Føroyskt'],['gl','🇪🇸','Galego'],['eu','🇪🇸','Euskara'],['br','🇫🇷','Brezhoneg'],
+  ['co','🇫🇷','Corsu'],['gd','🏴','Gàidhlig'],['rm','🇨🇭','Rumantsch'],['oc','🇫🇷','Occitan'],
+  ['yi','🇪🇺','ייִדיש'],['la','🇻🇦','Latina']
+]
 
-function EuropeanLanguageSelector() {
+function EuropeanLanguageMenu() {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState('el')
+
   useEffect(() => {
     const initializeTranslator = () => {
       if (!window.google?.translate?.TranslateElement) return
+      if (!document.getElementById('google_translate_element')) {
+        const mount = document.createElement('div')
+        mount.id = 'google_translate_element'
+        mount.hidden = true
+        document.body.appendChild(mount)
+      }
       const mount = document.getElementById('google_translate_element')
-      if (!mount || mount.querySelector('.goog-te-gadget')) return
-      new window.google.translate.TranslateElement({
-        pageLanguage: 'el',
-        includedLanguages: europeanLanguageCodes,
-        autoDisplay: false,
-        layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
-      }, 'google_translate_element')
+      if (!mount.querySelector('.goog-te-gadget')) {
+        new window.google.translate.TranslateElement({
+          pageLanguage: 'el',
+          includedLanguages: europeanLanguages.map(([code]) => code).join(','),
+          autoDisplay: false
+        }, 'google_translate_element')
+      }
     }
-
     window.googleTranslateElementInit = initializeTranslator
-    if (window.google?.translate?.TranslateElement) {
-      initializeTranslator()
-    } else if (!document.getElementById('mosweb-google-translate')) {
+    if (window.google?.translate?.TranslateElement) initializeTranslator()
+    else if (!document.getElementById('mosweb-google-translate')) {
       const script = document.createElement('script')
       script.id = 'mosweb-google-translate'
       script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
       script.async = true
-      script.onerror = () => {
-        const status = document.getElementById('mosweb-translation-status')
-        if (status) status.textContent = 'Η υπηρεσία μετάφρασης δεν είναι προσωρινά διαθέσιμη.'
-      }
       document.head.appendChild(script)
     }
   }, [])
 
+  const chooseLanguage = (code) => {
+    setSelected(code)
+    const combo = document.querySelector('.goog-te-combo')
+    if (!combo) return
+    combo.value = code
+    combo.dispatchEvent(new Event('change', { bubbles: true }))
+    setOpen(false)
+  }
+
   return (
-    <section className="menu-language-section" aria-label="Επιλογή γλώσσας">
-      <div className="menu-language-heading">ΕΠΙΛΟΓΗ ΓΛΩΣΣΑΣ</div>
-      <div id="google_translate_element" />
-      <p id="mosweb-translation-status">Μετάφραση της ιστοσελίδας σε ευρωπαϊκές γλώσσες μέσω Google Translate.</p>
-    </section>
+    <div className="language-picker">
+      <button className="language-picker-trigger" type="button" aria-expanded={open} aria-label="Επιλογή γλώσσας" onClick={() => setOpen(value => !value)}>
+        <span className="language-globe">🌐</span><span>Γλώσσα</span><span className="language-current-flag">{europeanLanguages.find(([code]) => code === selected)?.[1] || '🇬🇷'}</span><span className="language-chevron">⌄</span>
+      </button>
+      {open && <div className="language-picker-panel" role="dialog" aria-label="Ευρωπαϊκές γλώσσες">
+        <div className="language-picker-title">ΕΠΙΛΕΞΤΕ ΓΛΩΣΣΑ</div>
+        <div className="language-picker-grid">
+          {europeanLanguages.map(([code, flag, name]) => <button key={code} type="button" className={selected === code ? 'language-option is-selected' : 'language-option'} onClick={() => chooseLanguage(code)}><span>{flag}</span><span>{name}</span></button>)}
+        </div>
+      </div>}
+    </div>
   )
 }
 
@@ -1233,6 +1259,7 @@ function Site() {
           <button className="search-close" type="button" aria-label="Κλείσιμο αναζήτησης" onClick={() => setSearchOpen(false)}>×</button>
         </form>}
       </header>
+      <EuropeanLanguageMenu />
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
       {homeTransitionLoading || (currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) ? <LoadingScreen /> : null}
@@ -1256,7 +1283,6 @@ function Site() {
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
             <a href="/?page=contact" onClick={closeMenu}><span>06</span> Επικοινωνία <Arrow /></a>
           </nav>
-          <EuropeanLanguageSelector />
           <div className="fullscreen-menu-bottom">
             <a href="mailto:moswebgr@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
           </div>
