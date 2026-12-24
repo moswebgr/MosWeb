@@ -543,72 +543,6 @@ function MagazinePage({ magazines = [] }) {
   </section>
 }
 
-const europeanLanguages = [
-  ['bg','🇧🇬','Български'],['hr','🇭🇷','Hrvatski'],['cs','🇨🇿','Čeština'],['da','🇩🇰','Dansk'],
-  ['nl','🇳🇱','Nederlands'],['en','🇪🇺','English'],['et','🇪🇪','Eesti'],['fi','🇫🇮','Suomi'],
-  ['fr','🇫🇷','Français'],['de','🇩🇪','Deutsch'],['el','🇬🇷','Ελληνικά'],['hu','🇭🇺','Magyar'],
-  ['ga','🇮🇪','Gaeilge'],['it','🇮🇹','Italiano'],['lv','🇱🇻','Latviešu'],['lt','🇱🇹','Lietuvių'],
-  ['mt','🇲🇹','Malti'],['pl','🇵🇱','Polski'],['pt','🇵🇹','Português'],['ro','🇷🇴','Română'],
-  ['sk','🇸🇰','Slovenčina'],['sl','🇸🇮','Slovenščina'],['es','🇪🇸','Español'],['sv','🇸🇪','Svenska']
-]
-function EuropeanLanguageMenu() {
-  const [open, setOpen] = useState(false)
-  const [selected, setSelected] = useState('el')
-
-  useEffect(() => {
-    const initializeTranslator = () => {
-      if (!window.google?.translate?.TranslateElement) return
-      if (!document.getElementById('google_translate_element')) {
-        const mount = document.createElement('div')
-        mount.id = 'google_translate_element'
-        mount.hidden = true
-        document.body.appendChild(mount)
-      }
-      const mount = document.getElementById('google_translate_element')
-      if (!mount.querySelector('.goog-te-gadget')) {
-        new window.google.translate.TranslateElement({
-          pageLanguage: 'el',
-          includedLanguages: europeanLanguages.map(([code]) => code).join(','),
-          autoDisplay: false
-        }, 'google_translate_element')
-      }
-    }
-    window.googleTranslateElementInit = initializeTranslator
-    if (window.google?.translate?.TranslateElement) initializeTranslator()
-    else if (!document.getElementById('mosweb-google-translate')) {
-      const script = document.createElement('script')
-      script.id = 'mosweb-google-translate'
-      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
-      script.async = true
-      document.head.appendChild(script)
-    }
-  }, [])
-
-  const chooseLanguage = (code) => {
-    if (!europeanLanguages.some(([allowedCode]) => allowedCode === code)) return
-    setSelected(code)
-    const combo = document.querySelector('.goog-te-combo')
-    if (!combo) return
-    combo.value = code
-    combo.dispatchEvent(new Event('change', { bubbles: true }))
-    setOpen(false)
-  }
-
-  return (
-    <div className="language-picker">
-      <button className="language-picker-trigger" type="button" aria-expanded={open} aria-label="Επιλογή γλώσσας" onClick={() => setOpen(value => !value)}>
-        <span className="language-globe">🌐</span><span>Γλώσσα</span><span className="language-current-flag">{europeanLanguages.find(([code]) => code === selected)?.[1] || '🇬🇷'}</span><span className="language-chevron">⌄</span>
-      </button>
-      {open && <div className="language-picker-panel" role="dialog" aria-label="Ευρωπαϊκές γλώσσες">
-        <div className="language-picker-title">ΕΠΙΣΗΜΕΣ ΓΛΩΣΣΕΣ ΤΗΣ ΕΥΡΩΠΑΪΚΗΣ ΕΝΩΣΗΣ · 24</div>
-        <div className="language-picker-list">
-          {europeanLanguages.map(([code, flag, name]) => <button key={code} type="button" className={selected === code ? 'language-option is-selected' : 'language-option'} onClick={() => chooseLanguage(code)}><span>{flag}</span><span>{name}</span></button>)}
-        </div>
-      </div>}
-    </div>
-  )
-}
-
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Smartphones', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις', 'Πολιτική']
 
 function App() {
@@ -1213,7 +1147,6 @@ function Site() {
         <a className="brand" href="/?page=home" aria-label="Αρχική σελίδα MosWeb" onClick={closeMenu}>
           <img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" />
         </a>
-        <EuropeanLanguageMenu />
         <button
           className={`menu-toggle ${menuOpen ? 'is-open' : ''}`}
           type="button"
