@@ -544,21 +544,13 @@ function MagazinePage({ magazines = [] }) {
 }
 
 const europeanLanguages = [
-  ['sq','🇦🇱','Shqip'],['hy','🇦🇲','Հայերեն'],['az','🇦🇿','Azərbaycanca'],['be','🇧🇾','Беларуская'],
-  ['bs','🇧🇦','Bosanski'],['bg','🇧🇬','Български'],['ca','🇦🇩','Català'],['hr','🇭🇷','Hrvatski'],
-  ['cs','🇨🇿','Čeština'],['da','🇩🇰','Dansk'],['nl','🇳🇱','Nederlands'],['en','🇬🇧','English'],
-  ['et','🇪🇪','Eesti'],['fi','🇫🇮','Suomi'],['fr','🇫🇷','Français'],['ka','🇬🇪','ქართული'],
-  ['de','🇩🇪','Deutsch'],['el','🇬🇷','Ελληνικά'],['hu','🇭🇺','Magyar'],['is','🇮🇸','Íslenska'],
+  ['bg','🇧🇬','Български'],['hr','🇭🇷','Hrvatski'],['cs','🇨🇿','Čeština'],['da','🇩🇰','Dansk'],
+  ['nl','🇳🇱','Nederlands'],['en','🇪🇺','English'],['et','🇪🇪','Eesti'],['fi','🇫🇮','Suomi'],
+  ['fr','🇫🇷','Français'],['de','🇩🇪','Deutsch'],['el','🇬🇷','Ελληνικά'],['hu','🇭🇺','Magyar'],
   ['ga','🇮🇪','Gaeilge'],['it','🇮🇹','Italiano'],['lv','🇱🇻','Latviešu'],['lt','🇱🇹','Lietuvių'],
-  ['lb','🇱🇺','Lëtzebuergesch'],['mk','🇲🇰','Македонски'],['mt','🇲🇹','Malti'],['no','🇳🇴','Norsk'],
-  ['pl','🇵🇱','Polski'],['pt','🇵🇹','Português'],['ro','🇷🇴','Română'],['ru','🇷🇺','Русский'],
-  ['sr','🇷🇸','Српски'],['sk','🇸🇰','Slovenčina'],['sl','🇸🇮','Slovenščina'],['es','🇪🇸','Español'],
-  ['sv','🇸🇪','Svenska'],['tr','🇹🇷','Türkçe'],['uk','🇺🇦','Українська'],['cy','🏴','Cymraeg'],
-  ['fo','🇫🇴','Føroyskt'],['gl','🇪🇸','Galego'],['eu','🇪🇸','Euskara'],['br','🇫🇷','Brezhoneg'],
-  ['co','🇫🇷','Corsu'],['gd','🏴','Gàidhlig'],['rm','🇨🇭','Rumantsch'],['oc','🇫🇷','Occitan'],
-  ['yi','🇪🇺','ייִדיש'],['la','🇻🇦','Latina']
+  ['mt','🇲🇹','Malti'],['pl','🇵🇱','Polski'],['pt','🇵🇹','Português'],['ro','🇷🇴','Română'],
+  ['sk','🇸🇰','Slovenčina'],['sl','🇸🇮','Slovenščina'],['es','🇪🇸','Español'],['sv','🇸🇪','Svenska']
 ]
-
 function EuropeanLanguageMenu() {
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState('el')
