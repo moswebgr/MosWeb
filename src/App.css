@@ -3701,3 +3701,30 @@ html {
   .menu-language-section { margin: 24px 0 18px; padding: 18px; }
   #google_translate_element .goog-te-gadget .goog-te-combo { width: 100%; }
 }
+
+
+/* Standalone European language picker with country flags */
+.language-picker { position: fixed; z-index: 1200; top: 92px; right: 22px; }
+.language-picker-trigger {
+  display:flex; align-items:center; gap:9px; padding:10px 14px; border:1px solid rgba(255,255,255,.18);
+  border-radius:999px; background:#111827; color:#fff; font:inherit; font-size:13px; font-weight:700;
+  box-shadow:0 8px 28px rgba(0,0,0,.22); cursor:pointer;
+}
+.language-globe { font-size:17px; }
+.language-current-flag { font-size:19px; }
+.language-chevron { opacity:.7; font-size:17px; }
+.language-picker-panel {
+  position:absolute; top:calc(100% + 10px); right:0; width:min(390px, calc(100vw - 28px)); max-height:min(65vh,560px);
+  overflow:auto; padding:17px; border:1px solid rgba(255,255,255,.12); border-radius:16px;
+  background:#101722; color:#fff; box-shadow:0 18px 55px rgba(0,0,0,.38);
+}
+.language-picker-title { margin:0 0 13px; font-size:11px; font-weight:800; letter-spacing:.14em; color:#aab5c5; }
+.language-picker-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.language-option { display:flex; align-items:center; gap:9px; min-width:0; padding:9px 8px; border:1px solid transparent; border-radius:8px; background:transparent; color:#f5f7fa; text-align:left; font:inherit; font-size:13px; cursor:pointer; }
+.language-option span:first-child { font-size:19px; flex:none; }
+.language-option:hover,.language-option.is-selected { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2); }
+@media(max-width:600px) {
+  .language-picker { top:82px; right:12px; }
+  .language-picker-trigger { padding:8px 11px; font-size:12px; }
+  .language-picker-panel { width:min(350px,calc(100vw - 24px)); }
+}
