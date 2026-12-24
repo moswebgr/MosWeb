@@ -3720,8 +3720,9 @@ html {
   background:#101722; color:#fff; box-shadow:0 18px 55px rgba(0,0,0,.38);
 }
 .language-picker-title { margin:0 0 13px; font-size:11px; font-weight:800; letter-spacing:.14em; color:#aab5c5; }
-.language-picker-list { display:flex; flex-direction:column; gap:3px; }
+.language-picker-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
 .language-picker-list .language-option { width:100%; min-height:40px; box-sizing:border-box; }
+@media (max-width:700px) { .language-picker-list { grid-template-columns:1fr; } }
 .language-option { display:flex; align-items:center; gap:9px; min-width:0; padding:9px 8px; border:1px solid transparent; border-radius:8px; background:transparent; color:#f5f7fa; text-align:left; font:inherit; font-size:13px; cursor:pointer; }
 .language-option span:first-child { font-size:19px; flex:none; }
 .language-option:hover,.language-option.is-selected { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.2); }
