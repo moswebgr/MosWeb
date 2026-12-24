@@ -3817,3 +3817,17 @@ html {
   .site-header > .language-picker { right: 92px !important; }
   .site-header > .push-toggle { right: 46px !important; }
 }
+
+
+/* Desktop language picker: keep it in the left control area, never over the centered logo. */
+@media (min-width: 701px) {
+  .site-header > .language-picker {
+    position: absolute !important;
+    left: clamp(96px, 8vw, 132px) !important;
+    right: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    z-index: 20 !important;
+  }
+}
