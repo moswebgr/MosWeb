@@ -561,6 +561,15 @@ function App() {
 }
 
 function Site() {
+  const [cookieChoice, setCookieChoice] = useState(() => {
+    try { return window.localStorage.getItem('mosweb_cookie_choice') || '' } catch { return '' }
+  })
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false)
+  const saveCookieChoice = (choice) => {
+    try { window.localStorage.setItem('mosweb_cookie_choice', choice) } catch { /* Storage may be unavailable. */ }
+    setCookieChoice(choice)
+    setCookieSettingsOpen(false)
+  }
   const [menuOpen, setMenuOpen] = useState(false)
   const [, setRouteVersion] = useState(0)
   const [articleTransitionLoading, setArticleTransitionLoading] = useState(() => {
@@ -1491,6 +1500,25 @@ function Site() {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/work">JOBS</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ</a><a href="/?page=privacy#cookies" onClick={openCookieSettings}>ΡΥΘΜΙΣΕΙΣ COOKIES</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
         <div className="footer-social-row"><a className="footer-social-link" href="https://www.facebook.com/MosWebGR" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Facebook" title="Facebook.com/MosWebGR"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg><span>FACEBOOK</span></a><a className="footer-social-link footer-instagram-link" href="https://www.instagram.com/mosweb.gr/" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Instagram" title="instagram.com/mosweb.gr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>INSTAGRAM</span></a><a className="footer-social-link footer-x-link" href="https://x.com/moswebgr" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο X" title="x.com/moswebgr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8zm-1.1 18h1.7L7.4 3.9H5.6z"/></svg></a><a className="footer-social-link footer-youtube-link" href="https://www.youtube.com/@mosweb-net" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο YouTube" title="youtube.com/@mosweb-net"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg><span>YOUTUBE</span></a></div>
       </footer>
+      {!cookieChoice && <div className="cookie-consent-backdrop" role="presentation">
+        <section className="cookie-consent" role="dialog" aria-modal="true" aria-labelledby="cookie-consent-title">
+          <div className="cookie-consent-kicker">MOSWEB · ΑΠΟΡΡΗΤΟ</div>
+          <h2 id="cookie-consent-title">Η επιλογή σου για τα cookies.</h2>
+          <p>Χρησιμοποιούμε απαραίτητα cookies για τη λειτουργία του site. Με τη συγκατάθεσή σου μπορούν να χρησιμοποιηθούν και προαιρετικές τεχνολογίες στατιστικών ή διαφήμισης. Μπορείς να αλλάξεις την επιλογή σου οποτεδήποτε.</p>
+          {cookieSettingsOpen && <div className="cookie-consent-details">
+            <strong>Κατηγορίες cookies</strong>
+            <p><b>Απαραίτητα:</b> ενεργά πάντα για βασικές λειτουργίες και ασφάλεια.</p>
+            <p><b>Στατιστικά και διαφήμιση:</b> δεν ενεργοποιούνται από αυτή την επιλογή. Για υπηρεσίες Google απαιτείται το επίσημο μήνυμα συγκατάθεσης (CMP), εφόσον είναι διαθέσιμο στον ιστότοπο.</p>
+          </div>}
+          <div className="cookie-consent-actions">
+            <button type="button" className="cookie-button cookie-button-secondary" onClick={() => saveCookieChoice('necessary')}>Μόνο απαραίτητα</button>
+            <button type="button" className="cookie-button cookie-button-secondary" onClick={() => setCookieSettingsOpen((open) => !open)}>{cookieSettingsOpen ? 'Απόκρυψη επιλογών' : 'Ρυθμίσεις'}</button>
+            <button type="button" className="cookie-button cookie-button-primary" onClick={() => saveCookieChoice('all')}>Αποδοχή όλων</button>
+          </div>
+          <a className="cookie-consent-policy" href="/?page=privacy#cookies">Πολιτική απορρήτου και cookies</a>
+        </section>
+      </div>}
+      {cookieChoice && <button className="cookie-settings-fab" type="button" onClick={() => { setCookieChoice(''); setCookieSettingsOpen(true) }}>Ρυθμίσεις cookies</button>}
     </div>
   )
 }
