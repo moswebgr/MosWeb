@@ -3729,3 +3729,89 @@ html {
   .site-header .language-picker-trigger { padding:8px 10px; font-size:11px; gap:5px; }
   .language-picker-panel { width:min(350px,calc(100vw - 24px)); }
 }
+
+
+/* Mobile header layout: reserve a dedicated visible slot for the language switcher. */
+@media (max-width: 700px) {
+  .site-header {
+    position: relative !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    height: 74px !important;
+    min-height: 74px !important;
+    padding: 0 8px !important;
+    overflow: visible !important;
+  }
+  .site-header > .menu-toggle {
+    position: absolute !important;
+    left: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 8 !important;
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  .site-header > .brand {
+    position: absolute !important;
+    left: 52px !important;
+    right: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: min(125px, calc(100vw - 245px)) !important;
+    max-width: 125px !important;
+    margin: 0 !important;
+  }
+  .site-header > .language-picker {
+    position: absolute !important;
+    top: 50% !important;
+    right: 96px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    z-index: 20 !important;
+  }
+  .site-header .language-picker-trigger {
+    min-height: 36px !important;
+    padding: 6px 8px !important;
+    gap: 5px !important;
+    font-size: 11px !important;
+  }
+  .site-header .language-globe { font-size: 15px !important; }
+  .site-header .language-current-flag { font-size: 16px !important; }
+  .site-header > .push-toggle {
+    position: absolute !important;
+    top: 50% !important;
+    right: 50px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 8 !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+  .site-header > .search-toggle {
+    position: absolute !important;
+    top: 50% !important;
+    right: 5px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 8 !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+  }
+  .site-header .language-picker-panel {
+    right: -88px !important;
+    width: min(350px, calc(100vw - 20px)) !important;
+  }
+}
+@media (max-width: 370px) {
+  .site-header > .brand { width: 78px !important; }
+  .site-header .language-picker-trigger { padding: 6px 6px !important; gap: 3px !important; }
+  .site-header .language-picker-trigger > span:nth-child(2) { display: none !important; }
+  .site-header > .language-picker { right: 92px !important; }
+  .site-header > .push-toggle { right: 46px !important; }
+}
