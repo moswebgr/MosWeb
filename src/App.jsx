@@ -68,6 +68,15 @@ function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
 
+function openCookieSettings(event) {
+  event.preventDefault()
+  if (typeof window.__tcfapi === 'function') {
+    window.__tcfapi('displayConsentUi', 2, () => {})
+    return
+  }
+  window.location.assign('/?page=privacy#cookies')
+}
+
 function ShareIcon({ name }) {
   const common = { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' }
   const marks = {
@@ -1351,7 +1360,7 @@ function Site() {
           <p>Για τις κατηγορίες δεδομένων, τους σκοπούς και τις νομικές βάσεις επεξεργασίας, τους παρόχους υπηρεσιών και τους χρόνους διατήρησης, συμβουλευτείτε την <a href="/?page=privacy">Πολιτική Απορρήτου και Cookies</a>. Η παρούσα ενημέρωση δεν υποκαθιστά την εξατομικευμένη νομική αξιολόγηση των πραγματικών πρακτικών και ρυθμίσεων του ιστοτόπου.</p>
         </section>}
 
-        {currentPage === 'privacy' && <section className="tech-about section-wrap legal-page">
+        {currentPage === 'privacy' && <section id="cookies" className="tech-about section-wrap legal-page">
           <div className="section-label"><span>05</span> / ΑΠΟΡΡΗΤΟ & COOKIES</div>
           <h1>Πολιτική απορρήτου <span>και cookies.</span></h1>
           <p><strong>Τελευταία ενημέρωση: 5 Δεκεμβρίου 2026.</strong></p>
@@ -1378,6 +1387,7 @@ function Site() {
 
           <h2>4. Cookies και διαφημίσεις</h2>
           <p>Η ιστοσελίδα μπορεί να χρησιμοποιεί απολύτως απαραίτητες τεχνολογίες για τη βασική λειτουργία και την ασφάλειά της, καθώς και τεχνολογίες μέτρησης επισκεψιμότητας και διαφημίσεων. Το εσωτερικό εργαλείο Analytics χρησιμοποιεί προσωρινό αναγνωριστικό συνεδρίας στο sessionStorage για συγκεντρωτική μέτρηση προβολών και δεν χρησιμοποιεί μόνιμο cookie παρακολούθησης. Οι τεχνολογίες διαφήμισης και τυχόν μη απαραίτητα cookies χρησιμοποιούνται σύμφωνα με τις απαιτήσεις συγκατάθεσης που ισχύουν στην περιοχή σας.</p>
+          <p>Μπορείτε να επανεξετάσετε ή να ανακαλέσετε τις επιλογές συγκατάθεσής σας οποτεδήποτε από τον σύνδεσμο «Ρυθμίσεις cookies» στο κάτω μέρος κάθε σελίδας. Ο σύνδεσμος ανοίγει το εργαλείο συγκατάθεσης της Google, εφόσον είναι ενεργό για τον ιστότοπο.</p>
           <p>Το MOSWEB έχει ενσωματώσει τον κώδικα Google AdSense. Η Google και οι συνεργάτες της ενδέχεται να χρησιμοποιούν cookies ή παρόμοια αναγνωριστικά για την προβολή, τη μέτρηση και, όπου επιτρέπεται, την εξατομίκευση διαφημίσεων. Η διαθεσιμότητα και ο τρόπος προβολής των διαφημίσεων εξαρτώνται και από την έγκριση του λογαριασμού, τις ρυθμίσεις της υπηρεσίας και τις επιλογές συγκατάθεσης.</p>
           <p>Μπορείτε να διαχειριστείτε τις επιλογές που εμφανίζονται από το εργαλείο συγκατάθεσης/απορρήτου της Google, εφόσον αυτό προβάλλεται, καθώς και από τις ρυθμίσεις του προγράμματος περιήγησής σας. Η απενεργοποίηση ορισμένων cookies μπορεί να επηρεάσει λειτουργίες της ιστοσελίδας. Για περισσότερες πληροφορίες σχετικά με τη χρήση δεδομένων από την Google, ανατρέξτε στην <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Πολιτική Απορρήτου της Google</a>.</p>
 
@@ -1478,7 +1488,7 @@ function Site() {
         </section>
         <a className="brand footer-brand" href="/?page=home"><img className="brand-logo" src="/mosweb-logo.png" alt="MOSWEB" /></a>
         <p>Ελληνική ενημέρωση για τεχνολογία, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και τον ψηφιακό κόσμο.</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/work">JOBS</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} MosWeb. Με επιφύλαξη παντός δικαιώματος.</span><span className="footer-credit">Made by <strong>mosweb</strong></span><a href="/?page=news">ΑΡΘΡΑ</a><a href="/work">JOBS</a><a href="/?page=topics">ΚΑΤΗΓΟΡΙΕΣ</a><a href="/?page=contact">ΕΠΙΚΟΙΝΩΝΙΑ</a><a href="/?page=privacy">ΠΟΛΙΤΙΚΗ ΑΠΟΡΡΗΤΟΥ</a><a href="/?page=privacy#cookies" onClick={openCookieSettings}>ΡΥΘΜΙΣΕΙΣ COOKIES</a><a href="/?page=gdpr">GDPR</a><a href="/?page=terms">ΟΡΟΙ ΧΡΗΣΗΣ</a><a href="/rss.xml" download="mosweb-rss.xml" type="application/rss+xml" title="Κατεβάστε το RSS feed του MOSWEB">RSS / ΛΗΨΗ RSS</a></div>
         <div className="footer-social-row"><a className="footer-social-link" href="https://www.facebook.com/MosWebGR" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Facebook" title="Facebook.com/MosWebGR"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7Z"/></svg><span>FACEBOOK</span></a><a className="footer-social-link footer-instagram-link" href="https://www.instagram.com/mosweb.gr/" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο Instagram" title="instagram.com/mosweb.gr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>INSTAGRAM</span></a><a className="footer-social-link footer-x-link" href="https://x.com/moswebgr" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο X" title="x.com/moswebgr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8zm-1.1 18h1.7L7.4 3.9H5.6z"/></svg></a><a className="footer-social-link footer-youtube-link" href="https://www.youtube.com/@mosweb-net" target="_blank" rel="noopener noreferrer" aria-label="MOSWEB στο YouTube" title="youtube.com/@mosweb-net"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg><span>YOUTUBE</span></a></div>
       </footer>
     </div>
