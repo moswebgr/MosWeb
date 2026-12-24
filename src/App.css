@@ -3831,3 +3831,37 @@ html {
     z-index: 20 !important;
   }
 }
+
+
+/* Responsive language control across desktop, tablet and mobile widths. */
+@media (min-width: 1024px) {
+  .site-header > .language-picker {
+    left: clamp(96px, 8vw, 132px) !important;
+    right: auto !important;
+  }
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+  .site-header > .language-picker {
+    position: absolute !important;
+    left: 64px !important;
+    right: auto !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+  }
+  .site-header .language-picker-trigger {
+    padding: 8px 9px !important;
+    gap: 5px !important;
+  }
+  .site-header .language-picker-trigger > span:nth-child(2) {
+    display: none !important;
+  }
+  .site-header .language-picker-panel {
+    width: min(390px, calc(100vw - 24px)) !important;
+  }
+}
+@media (max-width: 700px) {
+  .site-header .language-picker-panel {
+    max-width: calc(100vw - 20px) !important;
+  }
+}
