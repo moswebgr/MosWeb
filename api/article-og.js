@@ -132,7 +132,7 @@ export default async function handler(req, res) {
       datePublished: article.published_at || undefined,
       dateModified: article.updated_at || article.published_at || undefined,
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
-      author: { '@type': 'Person', name: 'Vasilis Moskofidis' },
+      author: { '@type': 'Organization', name: 'MOSWEB' },
       publisher: { '@type': 'Organization', name: 'MOSWEB' },
       articleSection: article.category || undefined,
       keywords: [...new Set([article.focus_keyword, ...(Array.isArray(article.secondary_keywords) ? article.secondary_keywords : []), ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ') || undefined,
