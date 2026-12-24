@@ -543,6 +543,53 @@ function MagazinePage({ magazines = [] }) {
   </section>
 }
 
+const europeanLanguageCodes = [
+  'sq', 'hy', 'az', 'eu', 'be', 'bs', 'br', 'bg', 'ca', 'co', 'hr', 'cs',
+  'da', 'nl', 'en', 'et', 'fo', 'fi', 'fr', 'fy', 'gl', 'ka', 'de', 'el',
+  'hu', 'is', 'ga', 'it', 'lv', 'lt', 'lb', 'mk', 'mt', 'no', 'oc', 'pl',
+  'pt', 'rm', 'ro', 'ru', 'gd', 'sr', 'sk', 'sl', 'es', 'sv', 'tr', 'uk',
+  'cy', 'yi', 'la'
+].join(',')
+
+function EuropeanLanguageSelector() {
+  useEffect(() => {
+    const initializeTranslator = () => {
+      if (!window.google?.translate?.TranslateElement) return
+      const mount = document.getElementById('google_translate_element')
+      if (!mount || mount.querySelector('.goog-te-gadget')) return
+      new window.google.translate.TranslateElement({
+        pageLanguage: 'el',
+        includedLanguages: europeanLanguageCodes,
+        autoDisplay: false,
+        layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+      }, 'google_translate_element')
+    }
+
+    window.googleTranslateElementInit = initializeTranslator
+    if (window.google?.translate?.TranslateElement) {
+      initializeTranslator()
+    } else if (!document.getElementById('mosweb-google-translate')) {
+      const script = document.createElement('script')
+      script.id = 'mosweb-google-translate'
+      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+      script.async = true
+      script.onerror = () => {
+        const status = document.getElementById('mosweb-translation-status')
+        if (status) status.textContent = 'Η υπηρεσία μετάφρασης δεν είναι προσωρινά διαθέσιμη.'
+      }
+      document.head.appendChild(script)
+    }
+  }, [])
+
+  return (
+    <section className="menu-language-section" aria-label="Επιλογή γλώσσας">
+      <div className="menu-language-heading">ΕΠΙΛΟΓΗ ΓΛΩΣΣΑΣ</div>
+      <div id="google_translate_element" />
+      <p id="mosweb-translation-status">Μετάφραση της ιστοσελίδας σε ευρωπαϊκές γλώσσες μέσω Google Translate.</p>
+    </section>
+  )
+}
+
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Smartphones', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις', 'Πολιτική']
 
 function App() {
@@ -1209,6 +1256,7 @@ function Site() {
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
             <a href="/?page=contact" onClick={closeMenu}><span>06</span> Επικοινωνία <Arrow /></a>
           </nav>
+          <EuropeanLanguageSelector />
           <div className="fullscreen-menu-bottom">
             <a href="mailto:moswebgr@gmail.com" onClick={closeMenu}>Let’s talk <Arrow /></a>
           </div>
