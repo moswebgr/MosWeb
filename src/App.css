@@ -3865,3 +3865,31 @@ html {
     max-width: calc(100vw - 20px) !important;
   }
 }
+
+
+/* Keep the main hamburger menu visible and separate from the language control. */
+@media (min-width: 701px) {
+  .site-header > .menu-toggle {
+    position: relative !important;
+    z-index: 21 !important;
+    flex: 0 0 48px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .site-header > .language-picker {
+    left: clamp(112px, 12vw, 170px) !important;
+    z-index: 20 !important;
+  }
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+  .site-header > .language-picker {
+    left: 100px !important;
+  }
+}
+@media (max-width: 700px) {
+  .site-header > .menu-toggle {
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 21 !important;
+  }
+}
