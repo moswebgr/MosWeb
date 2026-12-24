@@ -1518,7 +1518,7 @@ function Site() {
           <a className="cookie-consent-policy" href="/?page=privacy#cookies">Πολιτική απορρήτου και cookies</a>
         </section>
       </div>}
-      {cookieChoice && <button className="cookie-settings-fab" type="button" onClick={() => { setCookieChoice(''); setCookieSettingsOpen(true) }}>Ρυθμίσεις cookies</button>}
+      {cookieChoice && <button className="cookie-settings-fab" type="button" onClick={() => { try { window.localStorage.removeItem('mosweb_cookie_choice') } catch { /* Ignore unavailable storage. */ } setCookieChoice(''); setCookieSettingsOpen(true) }}>Ρυθμίσεις cookies</button>}
     </div>
   )
 }
