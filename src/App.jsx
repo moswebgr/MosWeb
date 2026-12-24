@@ -585,6 +585,7 @@ function EuropeanLanguageMenu() {
   }, [])
 
   const chooseLanguage = (code) => {
+    if (!europeanLanguages.some(([allowedCode]) => allowedCode === code)) return
     setSelected(code)
     const combo = document.querySelector('.goog-te-combo')
     if (!combo) return
@@ -599,7 +600,7 @@ function EuropeanLanguageMenu() {
         <span className="language-globe">🌐</span><span>Γλώσσα</span><span className="language-current-flag">{europeanLanguages.find(([code]) => code === selected)?.[1] || '🇬🇷'}</span><span className="language-chevron">⌄</span>
       </button>
       {open && <div className="language-picker-panel" role="dialog" aria-label="Ευρωπαϊκές γλώσσες">
-        <div className="language-picker-title">ΕΠΙΛΕΞΤΕ ΕΥΡΩΠΑΪΚΗ ΓΛΩΣΣΑ</div>
+        <div className="language-picker-title">ΕΠΙΣΗΜΕΣ ΓΛΩΣΣΕΣ ΤΗΣ ΕΥΡΩΠΑΪΚΗΣ ΕΝΩΣΗΣ · 24</div>
         <div className="language-picker-list">
           {europeanLanguages.map(([code, flag, name]) => <button key={code} type="button" className={selected === code ? 'language-option is-selected' : 'language-option'} onClick={() => chooseLanguage(code)}><span>{flag}</span><span>{name}</span></button>)}
         </div>
