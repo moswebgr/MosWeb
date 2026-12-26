@@ -3879,3 +3879,69 @@ html {
  .privacy-page-redesign > p,.privacy-page-redesign > ul { font-size:14px; line-height:1.85; }
 }
 @media (max-width:380px) { .privacy-page-redesign .privacy-highlights small { font-size:9px; } .privacy-page-redesign .privacy-index-links { grid-template-columns:1fr; } }
+
+
+/* MOSWEB GDPR page redesign — isolated styles */
+.gdpr-page-redesign { --gdpr-accent:#f47721; }
+.gdpr-page-redesign .gdpr-hero { position:relative; overflow:hidden; min-height:330px; padding:34px 38px 38px; border:1px solid #dedede; border-top:4px solid var(--gdpr-accent); background:linear-gradient(115deg,#fff 0%,#fff 58%,#fff5ed 100%); }
+.gdpr-page-redesign .gdpr-hero .section-label { margin-bottom:52px; }
+.gdpr-page-redesign .gdpr-hero-copy { position:relative; z-index:1; max-width:760px; }
+.gdpr-page-redesign .gdpr-eyebrow { color:var(--gdpr-accent); font:700 10px Arial,sans-serif; letter-spacing:.14em; }
+.gdpr-page-redesign .gdpr-hero h1 { max-width:760px; margin:15px 0 14px; color:#111; font-size:clamp(42px,6.2vw,72px); line-height:1.02; letter-spacing:-.06em; font-weight:800; }
+.gdpr-page-redesign .gdpr-hero h1 span { color:var(--gdpr-accent); }
+.gdpr-page-redesign .gdpr-hero-copy > p { max-width:610px; margin:0; color:#555; font-size:16px; line-height:1.8; }
+.gdpr-page-redesign .gdpr-updated { display:flex; align-items:center; gap:9px; margin-top:26px; color:#666; font:700 9px Arial,sans-serif; letter-spacing:.1em; }
+.gdpr-page-redesign .gdpr-updated span { width:8px; height:8px; border-radius:50%; background:var(--gdpr-accent); }
+.gdpr-page-redesign .gdpr-hero-symbol { position:absolute; right:40px; bottom:25px; width:190px; height:190px; display:grid; place-items:center; border:1px solid rgba(244,119,33,.2); border-radius:50%; color:rgba(244,119,33,.14); transform:rotate(-12deg); }
+.gdpr-page-redesign .gdpr-hero-symbol:before,.gdpr-page-redesign .gdpr-hero-symbol:after { content:""; position:absolute; inset:15px; border:1px solid rgba(244,119,33,.18); border-radius:50%; }
+.gdpr-page-redesign .gdpr-hero-symbol:after { inset:32px; }
+.gdpr-page-redesign .gdpr-hero-symbol span { font:900 34px Arial,sans-serif; letter-spacing:-.08em; }
+.gdpr-page-redesign .gdpr-hero-symbol i { position:absolute; top:15px; right:22px; color:var(--gdpr-accent); font-size:25px; font-style:normal; }
+.gdpr-page-redesign .gdpr-principles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0 30px; }
+.gdpr-page-redesign .gdpr-principles > div { min-height:100px; display:grid; grid-template-columns:34px 1fr; align-content:center; column-gap:12px; padding:17px 19px; border:1px solid #e3e3e3; background:#fff; }
+.gdpr-page-redesign .gdpr-principles b { grid-row:span 2; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff1e7; color:var(--gdpr-accent); font:700 11px Arial,sans-serif; }
+.gdpr-page-redesign .gdpr-principles strong { color:#171717; font-size:14px; }
+.gdpr-page-redesign .gdpr-principles small { margin-top:4px; color:#777; font-size:11px; }
+.gdpr-page-redesign .gdpr-index { margin:0 0 30px; padding:22px 24px 24px; border:1px solid #dedede; background:#fafafa; }
+.gdpr-page-redesign .gdpr-index-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+.gdpr-page-redesign .gdpr-index-heading strong { color:#222; font:800 10px Arial,sans-serif; letter-spacing:.14em; }
+.gdpr-page-redesign .gdpr-index-heading small { color:#888; font-size:11px; }
+.gdpr-page-redesign .gdpr-index-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.gdpr-page-redesign .gdpr-index-links a { min-width:0; display:grid; grid-template-columns:25px minmax(0,1fr) 14px; align-items:center; gap:8px; padding:12px 10px; border:1px solid #e5e5e5; background:#fff; color:#222; text-decoration:none; transition:border-color .18s ease,background .18s ease; }
+.gdpr-page-redesign .gdpr-index-links a:hover { border-color:var(--gdpr-accent); background:#fff8f3; }
+.gdpr-page-redesign .gdpr-index-links b { color:var(--gdpr-accent); font:700 10px Arial,sans-serif; }
+.gdpr-page-redesign .gdpr-index-links span { overflow-wrap:anywhere; font-size:12px; font-weight:700; }
+.gdpr-page-redesign .gdpr-index-links i { color:#999; font-size:12px; font-style:normal; }
+.gdpr-page-redesign .gdpr-intro { display:grid; grid-template-columns:150px minmax(0,1fr); gap:22px; align-items:start; margin:0 0 36px; padding:22px 24px; border-left:3px solid var(--gdpr-accent); background:#fff7f1; }
+.gdpr-page-redesign .gdpr-intro > span { padding-top:5px; color:var(--gdpr-accent); font:700 9px Arial,sans-serif; letter-spacing:.14em; }
+.gdpr-page-redesign .gdpr-intro p { max-width:760px; margin:0; color:#444; font-size:14px; line-height:1.85; }
+.gdpr-page-redesign .gdpr-intro a,.gdpr-page-redesign > p a { color:#c65a12; text-decoration:underline; text-underline-offset:3px; }
+.gdpr-page-redesign > h2 { scroll-margin-top:28px; display:flex; align-items:baseline; gap:12px; margin:38px 0 14px; padding:18px 0 12px; border-top:2px solid #171717; color:#171717; font-size:clamp(19px,2.4vw,25px); line-height:1.3; letter-spacing:-.035em; }
+.gdpr-page-redesign > h2:before { content:""; flex:0 0 5px; align-self:stretch; min-height:22px; background:var(--gdpr-accent); }
+.gdpr-page-redesign > p,.gdpr-page-redesign > ul { max-width:900px; margin:0 0 18px; color:#505050; font-size:15px; line-height:1.9; }
+.gdpr-page-redesign > ul { padding-left:25px; }
+.gdpr-page-redesign > ul li { padding:5px 0 5px 5px; }
+.gdpr-page-redesign > ul li::marker { color:var(--gdpr-accent); }
+.gdpr-page-redesign > p strong,.gdpr-page-redesign > ul strong { color:#222; }
+.gdpr-page-redesign > p:last-child { margin-top:26px; padding:20px 22px; border:1px solid #e4e4e4; background:#fafafa; }
+@media (max-width:760px) {
+ .gdpr-page-redesign .gdpr-hero { min-height:0; padding:24px 20px 26px; }
+ .gdpr-page-redesign .gdpr-hero .section-label { margin-bottom:38px; }
+ .gdpr-page-redesign .gdpr-hero h1 { max-width:560px; font-size:clamp(39px,10vw,58px); }
+ .gdpr-page-redesign .gdpr-hero-copy > p { max-width:480px; font-size:14px; }
+ .gdpr-page-redesign .gdpr-hero-symbol { right:-38px; bottom:-54px; width:145px; height:145px; opacity:.65; }
+ .gdpr-page-redesign .gdpr-hero-symbol span { font-size:28px; }
+ .gdpr-page-redesign .gdpr-principles { gap:7px; margin:12px 0 24px; }
+ .gdpr-page-redesign .gdpr-principles > div { grid-template-columns:1fr; gap:7px; min-height:94px; padding:12px 10px; }
+ .gdpr-page-redesign .gdpr-principles b { grid-row:auto; width:29px; height:29px; }
+ .gdpr-page-redesign .gdpr-principles strong { font-size:12px; }
+ .gdpr-page-redesign .gdpr-principles small { font-size:10px; line-height:1.4; }
+ .gdpr-page-redesign .gdpr-index { padding:17px 13px; }
+ .gdpr-page-redesign .gdpr-index-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+ .gdpr-page-redesign .gdpr-index-links a { grid-template-columns:22px minmax(0,1fr) 10px; gap:5px; padding:11px 8px; }
+ .gdpr-page-redesign .gdpr-index-links span { font-size:11px; }
+ .gdpr-page-redesign .gdpr-intro { grid-template-columns:1fr; gap:9px; padding:17px; }
+ .gdpr-page-redesign > h2 { margin-top:30px; font-size:20px; }
+ .gdpr-page-redesign > p,.gdpr-page-redesign > ul { font-size:14px; line-height:1.85; }
+}
+@media (max-width:380px) { .gdpr-page-redesign .gdpr-index-links { grid-template-columns:1fr; } }
