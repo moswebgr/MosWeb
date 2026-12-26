@@ -15,6 +15,8 @@ const emptyArticle = {
   canonical_url: '', og_title: '', og_description: '', og_image: '', robots: 'index,follow', status: 'draft',
 }
 
+const trimField = (value) => (typeof value === 'string' ? value : '').trim()
+
 const slugify = (value) => {
   const greekToLatin = {
     α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th',
@@ -345,30 +347,30 @@ export default function Admin() {
   const saveArticle = async (event, status = form.status) => {
     event?.preventDefault()
     if (!supabase) { setNotice('Δεν υπάρχει σύνδεση με τη βάση δεδομένων.'); return }
-    if (!form.title.trim() || !form.excerpt.trim() || !form.body.some((block) => String(block.content || block.url || '').trim())) {
+    if (!trimField(form.title) || !trimField(form.excerpt) || !form.body.some((block) => String(block.content || block.url || '').trim())) {
       setNotice('Ο τίτλος, η περιγραφή και το περιεχόμενο είναι υποχρεωτικά.')
       return
     }
     const coverImageUrl = (coverImageUrlRef.current || form.cover_image_url || '').trim()
     const payload = {
-      title: form.title.trim(),
-      slug: (form.slug.trim() || slugify(form.title)).toLowerCase(),
-      excerpt: form.excerpt.trim(),
-      category: form.category.trim() || 'General',
+      title: trimField(form.title),
+      slug: (trimField(form.slug) || slugify(form.title)).toLowerCase(),
+      excerpt: trimField(form.excerpt),
+      category: trimField(form.category) || 'General',
       article_type: form.article_type,
       reading_time: form.reading_time,
       body: form.body,
-      source: form.source.trim() || null,
-      source_label: form.source_label.trim() || null,
-      tags: form.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+      source: trimField(form.source) || null,
+      source_label: trimField(form.source_label) || null,
+      tags: trimField(form.tags).split(',').map((tag) => tag.trim()).filter(Boolean),
       cover_image_url: coverImageUrl || null,
-      seo_title: form.seo_title.trim() || form.title.trim(),
-      meta_description: form.meta_description.trim() || form.excerpt.trim(),
-      focus_keyword: form.focus_keyword.trim() || (form.tags.split(',').map((tag) => tag.trim()).filter(Boolean)[0] || null),
-      secondary_keywords: form.secondary_keywords.split(',').map((tag) => tag.trim()).filter(Boolean),
-      canonical_url: form.canonical_url.trim() || (editing ? ('https://www.mosweb.gr' + articleUrl({ ...(articles.find((a) => a.id === editing) || {}), category: form.category.trim() || 'General', slug: (form.slug.trim() || slugify(form.title)).toLowerCase() })) : null),
-      og_title: form.og_title.trim() || form.seo_title.trim() || form.title.trim(),
-      og_description: form.og_description.trim() || form.meta_description.trim() || form.excerpt.trim(),
+      seo_title: trimField(form.seo_title) || trimField(form.title),
+      meta_description: trimField(form.meta_description) || trimField(form.excerpt),
+      focus_keyword: trimField(form.focus_keyword) || (trimField(form.tags).split(',').map((tag) => tag.trim()).filter(Boolean)[0] || null),
+      secondary_keywords: trimField(form.secondary_keywords).split(',').map((tag) => tag.trim()).filter(Boolean),
+      canonical_url: trimField(form.canonical_url) || (editing ? ('https://www.mosweb.gr' + articleUrl({ ...(articles.find((a) => a.id === editing) || {}), category: trimField(form.category) || 'General', slug: (trimField(form.slug) || slugify(form.title)).toLowerCase() })) : null),
+      og_title: trimField(form.og_title) || trimField(form.seo_title) || trimField(form.title),
+      og_description: trimField(form.og_description) || trimField(form.meta_description) || trimField(form.excerpt),
       og_image: coverImageUrl || (form.og_image || '').trim() || null,
       robots: form.robots || 'index,follow',
       status,
