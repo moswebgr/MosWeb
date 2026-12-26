@@ -131,6 +131,8 @@ export default function Admin() {
   const articleSubmitStatus = useRef('draft')
   const coverImageUrlRef = useRef('')
   const [busy, setBusy] = useState(false)
+  const [articleSaving, setArticleSaving] = useState(false)
+  const [articleUploading, setArticleUploading] = useState(false)
   const [notice, setNotice] = useState('')
   const [uploadNotice, setUploadNotice] = useState('')
   const [filter, setFilter] = useState('all')
@@ -298,6 +300,7 @@ export default function Admin() {
     if (!file || !supabase) return
     if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return }
     if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return }
+    setArticleUploading(true)
     setBusy(true)
     try {
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
@@ -312,6 +315,7 @@ export default function Admin() {
       setNotice('Αποτυχία ανεβάσματος εξωφύλλου: ' + (error?.message || 'Άγνωστο σφάλμα'))
     } finally {
       setBusy(false)
+      setArticleUploading(false)
     }
   }
 
@@ -319,6 +323,7 @@ export default function Admin() {
     if (!file || !supabase) return null
     if (!file.type.startsWith('image/')) { setNotice('Επιλέξτε ένα αρχείο εικόνας.'); return null }
     if (file.size > 5 * 1024 * 1024) { setNotice('Οι εικόνες πρέπει να είναι μικρότερες από 5 MB.'); return null }
+    setArticleUploading(true)
     setBusy(true)
     try {
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-')
@@ -333,6 +338,7 @@ export default function Admin() {
       return null
     } finally {
       setBusy(false)
+      setArticleUploading(false)
     }
   }
 
@@ -370,6 +376,7 @@ export default function Admin() {
     }
     const previousArticle = editing ? articles.find((a) => a.id === editing) : null
     const shouldNotify = status === 'published' && (!previousArticle || previousArticle.status !== 'published')
+    setArticleSaving(true)
     setBusy(true)
     setNotice('')
     try {
@@ -405,6 +412,7 @@ export default function Admin() {
       setNotice('Δεν έγινε η δημοσίευση: ' + (error?.message || 'Άγνωστο σφάλμα'))
     } finally {
       setBusy(false)
+      setArticleSaving(false)
     }
   }
 
@@ -566,7 +574,7 @@ export default function Admin() {
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα (προαιρετική)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <div className="wide admin-article-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση εξωφύλλου άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Προβολή εικόνας ↗</a></div>}</label>
           {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
-          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={() => saveArticle(undefined, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} aria-busy={busy} onClick={() => saveArticle(undefined, 'published')}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
+          <div className="admin-form-actions"><button type="submit" className="admin-secondary" disabled={articleSaving || articleUploading} onClick={() => { articleSubmitStatus.current = 'draft' }}>Αποθήκευση ως πρόχειρο</button><button type="submit" className="admin-primary" disabled={articleSaving || articleUploading} aria-busy={articleSaving} onClick={() => { articleSubmitStatus.current = 'published' }}>{articleSaving ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
       {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
