@@ -4011,3 +4011,54 @@ html {
  .terms-page-redesign > p,.terms-page-redesign > ul { font-size:14px; line-height:1.85; }
 }
 @media (max-width:380px) { .terms-page-redesign .terms-index-links { grid-template-columns:1fr; } }
+
+
+/* MOSWEB contact page redesign — scoped to contact only */
+.contact-page-redesign { --contact-accent:#f47721; }
+.contact-page-redesign .contact-hero { position:relative; isolation:isolate; overflow:hidden; min-height:440px; padding:34px 40px 24px; border:1px solid #dedede; border-top:4px solid var(--contact-accent); background:linear-gradient(112deg,#fff 0%,#fff 58%,#fff3e9 100%); }
+.contact-page-redesign .contact-hero .section-label { margin-bottom:55px; }
+.contact-page-redesign .contact-hero-content { position:relative; z-index:2; max-width:650px; }
+.contact-page-redesign .contact-eyebrow,.contact-page-redesign .contact-kicker { color:var(--contact-accent); font:800 10px Arial,sans-serif; letter-spacing:.16em; }
+.contact-page-redesign .contact-hero h1 { margin:16px 0 15px; color:#111; font-size:clamp(54px,8vw,88px); line-height:.94; letter-spacing:-.075em; font-weight:850; }
+.contact-page-redesign .contact-hero h1 span { color:var(--contact-accent); }
+.contact-page-redesign .contact-hero-content > p { max-width:500px; margin:0; color:#555; font-size:15px; line-height:1.85; }
+.contact-page-redesign .contact-main-cta { display:inline-flex; align-items:center; gap:30px; margin-top:25px; padding:14px 18px; background:#151515; color:#fff; font-size:12px; font-weight:750; text-decoration:none; transition:background .2s ease,transform .2s ease; }
+.contact-page-redesign .contact-main-cta:hover { background:var(--contact-accent); transform:translateY(-2px); }
+.contact-page-redesign .contact-main-cta span { font-size:17px; }
+.contact-page-redesign .contact-graphic { position:absolute; z-index:0; right:6%; top:95px; width:270px; height:270px; display:grid; place-items:center; border:1px solid rgba(244,119,33,.2); border-radius:50%; color:rgba(244,119,33,.9); }
+.contact-page-redesign .contact-graphic-ring { position:absolute; inset:22px; border:1px solid rgba(244,119,33,.24); border-radius:50%; }
+.contact-page-redesign .contact-graphic-ring:before,.contact-page-redesign .contact-graphic-ring:after { content:""; position:absolute; inset:23px; border:1px dashed rgba(244,119,33,.25); border-radius:50%; }
+.contact-page-redesign .contact-graphic-ring:after { inset:48px; border-style:solid; }
+.contact-page-redesign .contact-graphic > span { font:900 118px Arial,sans-serif; letter-spacing:-.1em; }
+.contact-page-redesign .contact-graphic i { position:absolute; top:23px; right:26px; font-size:28px; font-style:normal; }
+.contact-page-redesign .contact-hero-foot { position:absolute; right:40px; bottom:23px; left:40px; display:flex; justify-content:space-between; gap:12px; padding-top:14px; border-top:1px solid #e8d8ca; color:#888; font:700 8px Arial,sans-serif; letter-spacing:.13em; }
+.contact-page-redesign .contact-content-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,.85fr); gap:35px; align-items:center; margin:38px 0 28px; }
+.contact-page-redesign .contact-copy h2 { margin:13px 0 12px; color:#151515; font-size:clamp(30px,4vw,43px); line-height:1.06; letter-spacing:-.06em; }
+.contact-page-redesign .contact-copy p { max-width:490px; margin:0; color:#666; font-size:14px; line-height:1.9; }
+.contact-page-redesign .contact-email-card { display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:25px; border:1px solid #dedede; background:#fafafa; color:#171717; text-decoration:none; transition:border-color .2s ease,background .2s ease,transform .2s ease; }
+.contact-page-redesign .contact-email-card:hover { border-color:var(--contact-accent); background:#fff8f3; transform:translateY(-3px); }
+.contact-page-redesign .contact-email-icon { display:grid; place-items:center; width:42px; height:42px; margin-bottom:22px; border-radius:50%; background:#fff0e5; color:var(--contact-accent); font-size:21px; }
+.contact-page-redesign .contact-email-label { color:#888; font:800 9px Arial,sans-serif; letter-spacing:.15em; }
+.contact-page-redesign .contact-email-card strong { max-width:100%; margin-top:9px; overflow-wrap:anywhere; font-size:clamp(16px,2.1vw,22px); letter-spacing:-.035em; }
+.contact-page-redesign .contact-email-action { display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:22px; padding-top:13px; border-top:1px solid #e4e4e4; color:#555; font-size:11px; font-weight:700; }
+.contact-page-redesign .contact-email-action i { color:var(--contact-accent); font-size:16px; font-style:normal; }
+.contact-page-redesign .contact-topics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:15px; }
+.contact-page-redesign .contact-topics > div { display:flex; flex-direction:column; align-items:flex-start; min-height:150px; padding:20px; border:1px solid #e2e2e2; background:#fff; }
+.contact-page-redesign .contact-topics b { margin-bottom:19px; color:var(--contact-accent); font:800 11px Arial,sans-serif; }
+.contact-page-redesign .contact-topics strong { color:#222; font-size:14px; }
+.contact-page-redesign .contact-topics span { margin-top:7px; color:#777; font-size:11px; line-height:1.7; }
+@media (max-width:760px) {
+ .contact-page-redesign .contact-hero { min-height:430px; padding:24px 20px 24px; }
+ .contact-page-redesign .contact-hero .section-label { margin-bottom:48px; }
+ .contact-page-redesign .contact-hero h1 { font-size:clamp(52px,13vw,74px); }
+ .contact-page-redesign .contact-hero-content > p { max-width:400px; font-size:13px; }
+ .contact-page-redesign .contact-graphic { top:auto; right:-85px; bottom:48px; width:205px; height:205px; opacity:.34; }
+ .contact-page-redesign .contact-graphic > span { font-size:90px; }
+ .contact-page-redesign .contact-hero-foot { right:20px; left:20px; font-size:7px; }
+ .contact-page-redesign .contact-content-grid { grid-template-columns:1fr; gap:20px; margin:30px 0 22px; }
+ .contact-page-redesign .contact-email-card { padding:21px; }
+ .contact-page-redesign .contact-topics { grid-template-columns:1fr; gap:8px; }
+ .contact-page-redesign .contact-topics > div { min-height:0; display:grid; grid-template-columns:35px minmax(0,1fr); column-gap:10px; padding:15px; }
+ .contact-page-redesign .contact-topics b { grid-row:span 2; margin:1px 0 0; }
+ .contact-page-redesign .contact-topics span { margin-top:4px; }
+}
