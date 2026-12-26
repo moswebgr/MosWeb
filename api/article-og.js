@@ -111,7 +111,7 @@ export default async function handler(req, res) {
     html = setMeta(html, 'property', 'og:image', safeImage);
     html = setMeta(html, 'property', 'og:image:secure_url', safeImage);
     html = setMeta(html, 'property', 'og:image:alt', article.title);
-    html = setMeta(html, 'property', 'og:site_name', 'MOSWEB.gr');
+    html = setMeta(html, 'property', 'og:site_name', 'mosweb');
     html = setMeta(html, 'name', 'twitter:card', 'summary_large_image');
     html = setMeta(html, 'name', 'twitter:title', socialTitle);
     html = setMeta(html, 'name', 'twitter:description', socialDescription);
@@ -132,7 +132,7 @@ export default async function handler(req, res) {
       datePublished: article.published_at || undefined,
       dateModified: article.updated_at || article.published_at || undefined,
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
-      author: { '@type': 'Organization', name: 'MOSWEB' },
+      author: { '@type': 'Organization', name: 'mosweb' },
       publisher: { '@type': 'Organization', name: 'MOSWEB' },
       articleSection: article.category || undefined,
       keywords: [...new Set([article.focus_keyword, ...(Array.isArray(article.secondary_keywords) ? article.secondary_keywords : []), ...(Array.isArray(article.tags) ? article.tags : [])].filter(Boolean))].join(', ') || undefined,
