@@ -568,6 +568,7 @@ function Site() {
       /^\/[^/]+\/article\/\d+\/[^/]+\/?$/.test(window.location.pathname)
   })
   const [homeTransitionLoading, setHomeTransitionLoading] = useState(false)
+  const [workPageLoading, setWorkPageLoading] = useState(true)
 
   // Keep article-to-article navigation inside the SPA. This updates the URL and
   // SEO metadata without a document reload (and therefore without a tab spinner).
@@ -696,6 +697,19 @@ function Site() {
   const articlePathMatch = window.location.pathname.match(/^\/([^/]+)\/article\/(\d+)\/([^/]+)\/?$/)
   const requestedPage = params.get('page')
   const currentPage = (requestedPage === 'work' ? 'works' : requestedPage) || (window.location.pathname.replace(/\/$/, '') === '/work' ? 'works' : articlePathMatch ? 'article' : 'home')
+
+  // Give the Work directory a slightly longer, consistent first-load screen.
+  // This is scoped to the Work page and does not change other site loaders.
+  useEffect(() => {
+    if (currentPage !== 'works') {
+      setWorkPageLoading(false)
+      return
+    }
+    setWorkPageLoading(true)
+    const timer = window.setTimeout(() => setWorkPageLoading(false), 2200)
+    return () => window.clearTimeout(timer)
+  }, [currentPage, window.location.pathname, window.location.search])
+
 
   // Load the Google AdSense script site-wide so its Privacy & Messaging CMP
   // can manage consent and reopen preferences on every public page.
@@ -1193,7 +1207,7 @@ function Site() {
       </header>
       {pushMessage && <p className="push-feedback" role="status">{pushMessage}</p>}
       <NewsTicker articles={siteArticles} />
-      {homeTransitionLoading || (currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) ? <LoadingScreen /> : null}
+      {homeTransitionLoading || (currentPage === 'works' && workPageLoading) || (currentPage === 'article' ? (articleTransitionLoading || (!selectedArticle && articleResolution.key === articleRouteKey && articleResolution.status === 'loading')) : !articlesResolved) ? <LoadingScreen /> : null}
       {articleTransitionLoading && <div className="article-route-progress" role="status" aria-label="Φόρτωση άρθρου"><span /></div>}
       <CryptoTicker />
       <div
