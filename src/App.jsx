@@ -1233,7 +1233,7 @@ function Site() {
           <div className="mosweb-404-bottom"><span>PAGE NOT FOUND</span><span>KEEP EXPLORING / MOSWEB</span></div>
         </section> : <>
         {currentPage === 'home' && <section className="tech-home section-wrap">
-          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Επιλεγμένα <span>άρθρα.</span></h2></div><a href="/?page=news">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
+          <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Προτεινόμενα <span>άρθρα.</span></h2></div><a href="/?page=news">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
             <div className="tech-home-lead">
               <a className="tech-home-feature" href={articleUrl(siteArticles[0])}>
