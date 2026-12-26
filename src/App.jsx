@@ -1159,6 +1159,10 @@ function Site() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  // On the Work page, render only the loading screen until its minimum display time ends.
+  // This prevents the header, tickers, and page content from flashing before the loader.
+  if (currentPage === 'works' && workPageLoading) return <LoadingScreen />
+
   return (
     <div className="site-shell">
       <div className="reading-progress" style={{ width: `${scrollProgress}%` }} aria-hidden="true" />
