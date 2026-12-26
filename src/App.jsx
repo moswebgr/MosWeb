@@ -232,6 +232,43 @@ function NewsTicker({ articles = [] }) {
 }
 
 
+function NewsFeedSidebar({ articles = [] }) {
+  const latest = articles
+    .filter((article) => article?.title && article?.slug)
+    .slice(0, 8)
+
+  return (
+    <aside className="home-news-feed" aria-label="Ροή ειδήσεων MOSWEB">
+      <div className="home-news-feed-heading">
+        <div className="home-news-feed-title">
+          <span className="news-live-dot" />
+          <h3>Ροή ειδήσεων</h3>
+        </div>
+        <span className="home-news-feed-live">LIVE</span>
+      </div>
+      <div className="home-news-feed-list">
+        {latest.map((article) => {
+          const publishedAt = article.published_at || article.created_at
+          const timestamp = publishedAt ? new Date(publishedAt) : null
+          const timeLabel = timestamp && !Number.isNaN(timestamp.getTime())
+            ? timestamp.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Athens' })
+            : ''
+          return (
+            <a className="home-news-feed-item" href={articleUrl(article)} key={article.slug}>
+              <time className="home-news-feed-time" dateTime={publishedAt || undefined}>{timeLabel || 'MOSWEB'}</time>
+              <strong>{article.title}</strong>
+              {article.category && <span className="home-news-feed-category">{article.category}</span>}
+            </a>
+          )
+        })}
+        {latest.length === 0 && <p className="home-news-feed-empty">Οι τελευταίες ειδήσεις θα εμφανιστούν εδώ.</p>}
+      </div>
+      <a className="home-news-feed-more" href="/?page=news">ΟΛΕΣ ΟΙ ΕΙΔΗΣΕΙΣ <Arrow /></a>
+    </aside>
+  )
+}
+
+
 
 
 
@@ -1254,6 +1291,7 @@ function Site() {
           <div className="tech-section-heading"><div><div className="section-label"><span>01</span> / ΤΕΛΕΥΤΑΙΑ ΑΡΘΡΑ</div><h2>Προτεινόμενα <span>άρθρα.</span></h2></div><a href="/?page=news">ΟΛΑ ΤΑ ΑΡΘΡΑ <Arrow /></a></div>
           {siteArticles.length > 0 ? <>
             <div className="tech-home-lead">
+              <div className="tech-home-lead-main">
               <a className="tech-home-feature" href={articleUrl(siteArticles[0])}>
                 <div className="tech-home-feature-image">{siteArticles[0].cover_image_url ? <img src={siteArticles[0].cover_image_url} alt={siteArticles[0].title} /> : <span className="tech-home-feature-placeholder">MOSWEB</span>}</div>
                 <div className="tech-home-feature-copy">
@@ -1261,6 +1299,8 @@ function Site() {
                   <h2>{siteArticles[0].title}</h2><p>{siteArticles[0].excerpt}</p><span className="tech-card-link">ΔΙΑΒΑΣΤΕ ΤΟ ΑΡΘΡΟ <Arrow /></span>
                 </div>
               </a>
+              </div>
+              <NewsFeedSidebar articles={siteArticles} />
             </div>
             {siteArticles.length > 1 && <div className="tech-home-rail" aria-label="Περισσότερα πρόσφατα άρθρα">
               {siteArticles.slice(1, 6).map((article, index) => <a className="tech-home-rail-card" href={articleUrl(article)} key={article.slug}>
