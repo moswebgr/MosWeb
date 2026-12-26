@@ -11,8 +11,8 @@ function setMeta(html, attribute, name, content) {
 }
 
 export default async function handler(req, res) {
-  const title = 'Σχετικά με το MOSWEB | Ελληνικό Ψηφιακό Μέσο';
-  const description = 'Γνωρίστε το MOSWEB, το ανεξάρτητο ελληνικό ψηφιακό μέσο για τεχνολογία, AI, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και ψηφιακές εξελίξεις.';
+  const title = 'Σχετικά με το mosweb | Ελληνικό Ψηφιακό Μέσο';
+  const description = 'Γνωρίστε το mosweb, το ανεξάρτητο ελληνικό ψηφιακό μέσο για τεχνολογία, AI, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και ψηφιακές εξελίξεις.';
   const pageUrl = 'https://www.mosweb.gr/?page=about';
   const imageUrl = 'https://www.mosweb.gr/mosweb-favicon-share.png';
 
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     html = setMeta(html, 'name', 'description', description);
     html = setMeta(html, 'name', 'robots', 'index,follow,max-image-preview:large');
     html = setMeta(html, 'property', 'og:type', 'website');
-    html = setMeta(html, 'property', 'og:site_name', 'MOSWEB');
+    html = setMeta(html, 'property', 'og:site_name', 'mosweb');
     html = setMeta(html, 'property', 'og:title', title);
     html = setMeta(html, 'property', 'og:description', description);
     html = setMeta(html, 'property', 'og:url', pageUrl);
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       name: title,
       description,
       url: pageUrl,
-      isPartOf: { '@type': 'WebSite', name: 'MOSWEB', url: 'https://www.mosweb.gr/' },
+      isPartOf: { '@type': 'WebSite', name: 'mosweb', url: 'https://www.mosweb.gr/' },
     }).replace(/</g, '\\u003c') + '</script>';
     html = html.replace('</head>', '  ' + schema + '\n  </head>');
 
