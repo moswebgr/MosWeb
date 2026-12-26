@@ -572,7 +572,7 @@ function MagazinePage({ magazines = [] }) {
   </a>
   return <section className="magazine-page section-wrap">
     <div className="magazine-masthead"><span className="section-label"><span>MOSWEB</span> / ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span><strong>100% ΔΩΡΕΑΝ · ΧΩΡΙΣ ΣΥΝΔΡΟΜΗ</strong></div>
-    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>του MOSWEB.</span></h1><p>Κάθε τεύχος του MOSWEB σε PDF, με το δικό του εξώφυλλο. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
+    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>MosWeb</span></h1><p>Κάθε τεύχος του MOSWEB σε PDF, με το δικό του εξώφυλλο. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
     {latestIssue ? <>
       <div className="magazine-featured-issue">
         {latestIssue.cover_image_url ? <div className="magazine-current-cover-wrap"><img className="magazine-current-cover" src={latestIssue.cover_image_url} alt={'Εξώφυλλο ' + latestIssue.title} /></div> : <div className="magazine-current-cover-placeholder"><span>MOSWEB</span><strong>{issueLabel(latestIssue)}</strong><small>ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</small></div>}
