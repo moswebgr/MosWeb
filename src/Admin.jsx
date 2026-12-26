@@ -128,7 +128,6 @@ export default function Admin() {
   const [magazineForm, setMagazineForm] = useState({ title: '', slug: '', description: '', issue_number: '', published_at: new Date().toISOString().slice(0, 10), pdf_url: '', source_pdf_url: '', cover_image_url: '', status: 'draft' })
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyArticle)
-  const articleSubmitStatus = useRef('draft')
   const coverImageUrlRef = useRef('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -540,7 +539,7 @@ export default function Admin() {
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
         <div className="admin-section-title"><div><p className="admin-eyebrow">{editing ? 'ΕΠΕΞΕΡΓΑΣΙΑ ΑΡΘΡΟΥ' : 'ΝΕΟ ΑΡΘΡΟ'}</p><h2>{editing ? 'Επεξεργασία άρθρου.' : 'Δημιουργία άρθρου.'}</h2></div>{editing && <button className="admin-text-button" onClick={startNew}>＋ Start new</button>}</div>
-        <form noValidate onSubmit={(e) => saveArticle(e, articleSubmitStatus.current)} className="admin-form">
+        <form noValidate onSubmit={(e) => saveArticle(e, form.status || 'draft')} className="admin-form">
           <label>Τίτλος άρθρου<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} placeholder="A clear, descriptive headline" required /></label>
           <label>Σύντομο URL<input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="article-url-slug" required /></label>
           <label className="wide">Σύντομη περιγραφή<textarea rows="2" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="A short introduction shown on article cards…" required /></label>
@@ -566,7 +565,7 @@ export default function Admin() {
           <label>Τίτλος πηγής<input value={form.source_label} onChange={(e) => setForm({ ...form, source_label: e.target.value })} placeholder="Source name" /></label>
           <label className="wide">Κεντρική εικόνα (προαιρετική)<div className="admin-upload"><input type="file" accept="image/*" onChange={(e) => uploadCover(e.target.files?.[0])} /><span>Maximum 5 MB. JPG, PNG, WebP.</span></div>{form.cover_image_url && <div className="wide admin-article-cover-preview"><img src={form.cover_image_url} alt="Προεπισκόπηση εξωφύλλου άρθρου" /><a href={form.cover_image_url} target="_blank" rel="noreferrer">Προβολή εικόνας ↗</a></div>}</label>
           {notice && <p className="admin-notice wide" role="status" aria-live="polite">{notice}</p>}
-          <div className="admin-form-actions"><button type="submit" className="admin-secondary" disabled={busy} onClick={() => { articleSubmitStatus.current = 'draft' }}>Αποθήκευση ως πρόχειρο</button><button type="submit" className="admin-primary" disabled={busy} aria-busy={busy} onClick={() => { articleSubmitStatus.current = 'published' }}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
+          <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={(event) => saveArticle(event, 'draft')}>Αποθήκευση ως πρόχειρο</button><button type="button" className="admin-primary" disabled={busy} aria-busy={busy} onClick={(event) => saveArticle(event, 'published')}>{busy ? 'Αποθήκευση…' : 'Δημοσίευση άρθρου'} <span>↗</span></button></div>
         </form>
       </section>}
       {activeView === 'seo' && <SeoDashboard articles={articles} onEdit={startEdit} accessToken={session?.access_token} />}
