@@ -1551,11 +1551,36 @@ function Site() {
           <p>Οι όροι διέπονται από το ελληνικό και το εφαρμοστέο ενωσιακό δίκαιο, με την επιφύλαξη των αναγκαστικών διατάξεων που προστατεύουν τον επισκέπτη ή καταναλωτή. Για ερωτήσεις ή αναφορές σχετικά με το περιεχόμενο, μπορείτε να επικοινωνήσετε στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>.</p>
         </section>}
 
-        {currentPage === 'contact' && <section className="tech-about section-wrap">
-          <div className="section-label"><span>06</span> / ΕΠΙΚΟΙΝΩΝΙΑ</div>
-          <h1>Επικοινωνήστε <span>μαζί μας.</span></h1>
-          <p>Για ερωτήσεις, προτάσεις, παρατηρήσεις, διορθώσεις ή θέματα συνεργασίας, μπορείτε να επικοινωνήσετε με το MOSWEB μέσω email.</p>
-          <p><strong>Email επικοινωνίας:</strong> <a className="text-link" style={{ color: "#000000" }} href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a></p>
+        {currentPage === 'contact' && <section className="tech-about section-wrap contact-page-redesign">
+          <div className="contact-hero">
+            <div className="section-label"><span>06</span> / ΕΠΙΚΟΙΝΩΝΙΑ</div>
+            <div className="contact-hero-content">
+              <span className="contact-eyebrow">MOSWEB / GET IN TOUCH</span>
+              <h1>Η συζήτηση<br />ξεκινά <span>εδώ.</span></h1>
+              <p>Έχεις κάποια ερώτηση, πρόταση ή παρατήρηση; Η ομάδα του MOSWEB είναι διαθέσιμη μέσω email.</p>
+              <a className="contact-main-cta" href="mailto:moswebgr@gmail.com">Στείλτε μας email <span aria-hidden="true">↗</span></a>
+            </div>
+            <div className="contact-graphic" aria-hidden="true"><div className="contact-graphic-ring"></div><span>@</span><i>✳</i></div>
+            <div className="contact-hero-foot"><span>ΕΠΙΚΟΙΝΩΝΙΑ ΜΕ ΤΟ MOSWEB</span><span>ΑΚΟΥΜΕ ΤΙ ΕΧΕΤΕ ΝΑ ΠΕΙΤΕ</span></div>
+          </div>
+          <div className="contact-content-grid">
+            <div className="contact-copy">
+              <span className="contact-kicker">ΠΩΣ ΜΠΟΡΟΥΜΕ ΝΑ ΒΟΗΘΗΣΟΥΜΕ;</span>
+              <h2>Κάθε μήνυμα<br />έχει τη θέση του.</h2>
+              <p>Για ερωτήσεις σχετικά με το περιεχόμενο, προτάσεις θεμάτων, αναφορές για διορθώσεις ή θέματα συνεργασίας, επικοινωνήστε μαζί μας.</p>
+            </div>
+            <a className="contact-email-card" href="mailto:moswebgr@gmail.com">
+              <span className="contact-email-icon" aria-hidden="true">✉</span>
+              <span className="contact-email-label">EMAIL ΕΠΙΚΟΙΝΩΝΙΑΣ</span>
+              <strong>moswebgr@gmail.com</strong>
+              <span className="contact-email-action">Αποστολή μηνύματος <i aria-hidden="true">↗</i></span>
+            </a>
+          </div>
+          <div className="contact-topics">
+            <div><b>01</b><strong>Ερωτήσεις & προτάσεις</strong><span>Μοιραστείτε απορίες, ιδέες και θέματα που θα θέλατε να καλύψουμε.</span></div>
+            <div><b>02</b><strong>Διορθώσεις άρθρων</strong><span>Ενημερώστε μας αν εντοπίσετε κάποιο λάθος ή χρειάζεται διευκρίνιση.</span></div>
+            <div><b>03</b><strong>Συνεργασίες</strong><span>Για προτάσεις συνεργασίας και επαγγελματική επικοινωνία.</span></div>
+          </div>
         </section>}
 
         {currentPage === 'about' && <section className="tech-about section-wrap">
