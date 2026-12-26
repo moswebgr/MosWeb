@@ -994,47 +994,47 @@ function Site() {
     // and on client-side navigation. Article routes still wait for their live record below.
     // Article URLs are server-rendered by /api/article-og. Preserve their correct metadata while client data loads.
     if (currentPage === 'article' && !selectedArticle && !articleConfirmedMissing) return
-    const siteName = 'MOSWEB'
+    const siteName = 'mosweb'
     const baseUrl = 'https://www.mosweb.gr/'
     const pageTitles = {
-      home: 'MOSWEB – Εκεί που η Τεχνολογία Γίνεται Είδηση',
-      news: 'Τεχνολογικά Νέα & Ψηφιακές Εξελίξεις | MOSWEB',
-      magazine: 'Ψηφιακό Περιοδικό MOSWEB | Τεύχη & Αρχείο',
-      topics: 'Κατηγορίες Τεχνολογίας, Gaming & Crypto | MOSWEB',
-      privacy: 'Πολιτική Απορρήτου & Cookies | MOSWEB',
-      gdpr: 'GDPR: Δικαιώματα Προστασίας Δεδομένων | MOSWEB',
-      terms: 'Όροι Χρήσης Ιστοσελίδας | MOSWEB',
-      about: 'Σχετικά με το MOSWEB | Ελληνικό Ψηφιακό Μέσο',
-      contact: 'Επικοινωνία με το MOSWEB | Στοιχεία & Προτάσεις',
-      works: 'Πλατφόρμες Εύρεσης Εργασίας & Καριέρας | MOSWEB',
+      home: 'mosweb – Εκεί που η Τεχνολογία Γίνεται Είδηση',
+      news: 'Τεχνολογικά Νέα & Ψηφιακές Εξελίξεις | mosweb',
+      magazine: 'Ψηφιακό Περιοδικό mosweb | Τεύχη & Αρχείο',
+      topics: 'Κατηγορίες Τεχνολογίας, Gaming & Crypto | mosweb',
+      privacy: 'Πολιτική Απορρήτου & Cookies | mosweb',
+      gdpr: 'GDPR: Δικαιώματα Προστασίας Δεδομένων | mosweb',
+      terms: 'Όροι Χρήσης Ιστοσελίδας | mosweb',
+      about: 'Σχετικά με το mosweb | Ελληνικό Ψηφιακό Μέσο',
+      contact: 'Επικοινωνία με το mosweb | Στοιχεία & Προτάσεις',
+      works: 'Πλατφόρμες Εύρεσης Εργασίας & Καριέρας | mosweb',
     }
     const pageDescriptions = {
-      home: 'Το MOSWEB είναι ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα για τεχνολογία, κυβερνοασφάλεια, gaming, κρυπτονομίσματα, ψηφιακή οικονομία και σημαντικές διεθνείς εξελίξεις.',
-      news: 'Οι τελευταίες ειδήσεις τεχνολογίας, αναλύσεις και οδηγοί για AI, gaming, κυβερνοασφάλεια, smartphones και κρυπτονομίσματα από το MOSWEB.',
-      magazine: 'Διαβάστε τα ψηφιακά τεύχη του MOSWEB και εξερευνήστε το αρχείο με επιλεγμένα άρθρα, τεχνολογικές αναλύσεις και οδηγούς.',
-      topics: 'Περιηγηθείτε στις θεματικές ενότητες του MOSWEB: τεχνητή νοημοσύνη, gaming, smartphones, λογισμικό, κυβερνοασφάλεια και κρυπτονομίσματα.',
-      privacy: 'Μάθετε πώς το MOSWEB διαχειρίζεται προσωπικά δεδομένα και cookies, ποιες πληροφορίες συλλέγονται και πώς μπορείτε να ασκήσετε τα δικαιώματά σας.',
-      gdpr: 'Ενημερωθείτε για τα δικαιώματά σας βάσει του GDPR και για τον τρόπο υποβολής αιτημάτων σχετικά με τα προσωπικά δεδομένα σας στο MOSWEB.',
-      terms: 'Διαβάστε τους όρους χρήσης του MOSWEB για το περιεχόμενο, την πνευματική ιδιοκτησία, τις πηγές και την επιτρεπόμενη χρήση της ιστοσελίδας.',
-      about: 'Γνωρίστε το MOSWEB, το ανεξάρτητο ελληνικό ψηφιακό μέσο για τεχνολογία, AI, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και ψηφιακές εξελίξεις.',
-      contact: 'Επικοινωνήστε με το MOSWEB για ερωτήσεις, προτάσεις, διορθώσεις, σχόλια αναγνωστών ή θέματα συνεργασίας.',
+      home: 'Το mosweb είναι ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα για τεχνολογία, κυβερνοασφάλεια, gaming, κρυπτονομίσματα, ψηφιακή οικονομία και σημαντικές διεθνείς εξελίξεις.',
+      news: 'Οι τελευταίες ειδήσεις τεχνολογίας, αναλύσεις και οδηγοί για AI, gaming, κυβερνοασφάλεια, smartphones και κρυπτονομίσματα από το mosweb.',
+      magazine: 'Διαβάστε τα ψηφιακά τεύχη του mosweb και εξερευνήστε το αρχείο με επιλεγμένα άρθρα, τεχνολογικές αναλύσεις και οδηγούς.',
+      topics: 'Περιηγηθείτε στις θεματικές ενότητες του mosweb: τεχνητή νοημοσύνη, gaming, smartphones, λογισμικό, κυβερνοασφάλεια και κρυπτονομίσματα.',
+      privacy: 'Μάθετε πώς το mosweb διαχειρίζεται προσωπικά δεδομένα και cookies, ποιες πληροφορίες συλλέγονται και πώς μπορείτε να ασκήσετε τα δικαιώματά σας.',
+      gdpr: 'Ενημερωθείτε για τα δικαιώματά σας βάσει του GDPR και για τον τρόπο υποβολής αιτημάτων σχετικά με τα προσωπικά δεδομένα σας στο mosweb.',
+      terms: 'Διαβάστε τους όρους χρήσης του mosweb για το περιεχόμενο, την πνευματική ιδιοκτησία, τις πηγές και την επιτρεπόμενη χρήση της ιστοσελίδας.',
+      about: 'Γνωρίστε το mosweb, το ανεξάρτητο ελληνικό ψηφιακό μέσο για τεχνολογία, AI, gaming, κυβερνοασφάλεια, κρυπτονομίσματα και ψηφιακές εξελίξεις.',
+      contact: 'Επικοινωνήστε με το mosweb για ερωτήσεις, προτάσεις, διορθώσεις, σχόλια αναγνωστών ή θέματα συνεργασίας.',
       works: 'Βρείτε ελληνικές και διεθνείς πλατφόρμες εύρεσης εργασίας, επαγγελματικά δίκτυα, remote ευκαιρίες και υπηρεσίες αποστολής βιογραφικού.',
     }
     const title = isNotFound
-      ? '404 — Η σελίδα δεν βρέθηκε | MOSWEB'
+      ? '404 — Η σελίδα δεν βρέθηκε | mosweb'
       : selectedArticle
-        ? `${selectedArticle.seo_title || selectedArticle.title} | MOSWEB`
+        ? `${selectedArticle.seo_title || selectedArticle.title} | mosweb`
         : currentPage === 'news' && selectedCategory
-          ? `${selectedCategory} — Άρθρα και αναλύσεις | MOSWEB`
+          ? `${selectedCategory} — Άρθρα και αναλύσεις | mosweb`
           : currentPage === 'news'
             ? pageTitles.news
             : currentPage === 'about' || currentPage === 'topics'
               ? pageTitles[currentPage]
               : currentPage === 'home'
                 ? pageTitles.home
-                : `${pageTitles[currentPage] || pageTitles.home} | MOSWEB`
+                : `${pageTitles[currentPage] || pageTitles.home} | mosweb`
     const description = isNotFound
-      ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο MOSWEB για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
+      ? 'Η σελίδα που αναζητάτε δεν βρέθηκε. Επιστρέψτε στο mosweb για τεχνολογικά νέα, οδηγούς και αναλύσεις.'
       : selectedArticle?.meta_description || selectedArticle?.excerpt || pageDescriptions[currentPage] || pageDescriptions.home
     const canonicalUrl = selectedArticle
       ? `${baseUrl}${articleUrl(selectedArticle)}`
@@ -1087,7 +1087,7 @@ function Site() {
       headline: selectedArticle.seo_title || selectedArticle.title,
       description: selectedArticle.meta_description || selectedArticle.excerpt,
       articleSection: selectedArticle.category,
-      author: { '@type': 'Organization', name: 'MOSWEB' },
+      author: { '@type': 'Organization', name: 'mosweb' },
       publisher: { '@type': 'Organization', name: siteName, url: baseUrl },
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
       ...((selectedArticle.og_image || selectedArticle.cover_image_url) ? { image: selectedArticle.og_image || selectedArticle.cover_image_url } : {}),
