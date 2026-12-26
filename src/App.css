@@ -3787,3 +3787,28 @@ html {
   .home-news-feed-item strong{font-size:11px}
   .home-news-feed-time{font-size:9px}
 }
+
+
+/* Consistent fine borders around article cards throughout the site */
+.tech-article-card{
+  border:1px solid var(--mw-line)!important;
+  padding:14px 14px 20px!important;
+  background:#fff!important;
+}
+.tech-article-card:hover{
+  border-color:var(--mw-accent)!important;
+}
+.tech-home-feature{
+  border:1px solid var(--mw-line);
+}
+.tech-home-rail-card{
+  border-top:1px solid var(--mw-line);
+  border-bottom:1px solid var(--mw-line);
+}
+.tech-home-rail-card:not(:last-child){
+  border-right:1px solid var(--mw-line);
+}
+@media(max-width:700px){
+  .tech-article-card{padding:10px 10px 16px!important}
+  .tech-home-feature{border:1px solid var(--mw-line)}
+}
