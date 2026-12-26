@@ -560,33 +560,6 @@ function ArticleBody({ blocks = [] }) {
   })
 }
 
-function MagazinePage({ magazines = [] }) {
-  const issues = [...magazines].filter((magazine) => magazine.status === 'published' && magazine.pdf_url)
-    .sort((left, right) => new Date(right.published_at || right.created_at) - new Date(left.published_at || left.created_at))
-  const [latestIssue, ...archiveIssues] = issues
-  const issueLabel = (issue) => issue.issue_number || new Intl.DateTimeFormat('el-GR', { month: 'long', year: 'numeric', timeZone: 'Europe/Athens' }).format(new Date(issue.published_at || issue.created_at))
-  const renderArchiveIssue = (issue) => <a className="magazine-archive-card" href={issue.pdf_url} target="_blank" rel="noopener noreferrer" key={issue.id}>
-    {issue.cover_image_url ? <img className="magazine-archive-cover" src={issue.cover_image_url} alt={'Εξώφυλλο ' + issue.title} loading="lazy" /> : <span className="magazine-archive-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h10l4 4v13H5zM15 3.5v4h4M8 12h8M8 15.5h8M8 8.5h3" /></svg></span>}
-    <span className="magazine-archive-card-copy"><small>{issue.issue_number || 'MOSWEB MAGAZINE'}</small><strong>{issue.title}</strong><em>Άνοιγμα πλήρους PDF</em></span>
-    <span className="magazine-archive-card-arrow">↗</span>
-  </a>
-  return <section className="magazine-page section-wrap">
-    <div className="magazine-masthead"><span className="section-label"><span>MOSWEB</span> / ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</span><strong>100% ΔΩΡΕΑΝ · ΧΩΡΙΣ ΣΥΝΔΡΟΜΗ</strong></div>
-    <div className="magazine-intro"><div><small>THE MOSWEB JOURNAL</small><h1>Το περιοδικό<br/><span>MosWeb</span></h1><p>Κάθε τεύχος του MOSWEB σε PDF, με το δικό του εξώφυλλο. Διαβάστε το online ή ανοίξτε το σε πλήρη οθόνη.</p></div><div className="magazine-stats"><strong>{issues.length}</strong><span>ΔΙΑΘΕΣΙΜΑ ΤΕΥΧΗ</span></div></div>
-    {latestIssue ? <>
-      <div className="magazine-featured-issue">
-        {latestIssue.cover_image_url ? <div className="magazine-current-cover-wrap"><img className="magazine-current-cover" src={latestIssue.cover_image_url} alt={'Εξώφυλλο ' + latestIssue.title} /></div> : <div className="magazine-current-cover-placeholder"><span>MOSWEB</span><strong>{issueLabel(latestIssue)}</strong><small>ΨΗΦΙΑΚΟ ΠΕΡΙΟΔΙΚΟ</small></div>}
-        <div className="magazine-current-heading"><div><small>ΤΡΕΧΟΝ ΤΕΥΧΟΣ</small><h2>{latestIssue.title}</h2><p>{issueLabel(latestIssue)} · Πλήρες ψηφιακό τεύχος · Δωρεάν PDF</p><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer" className="magazine-open-pdf">↗ ΑΝΟΙΓΜΑ PDF</a></div></div>
-      </div>
-      <div className="magazine-pdf-viewer"><iframe title={latestIssue.title} src={latestIssue.pdf_url + '#toolbar=1&navpanes=0&view=FitH'} loading="lazy" /></div>
-      <div className="magazine-pdf-mobile-link"><a href={latestIssue.pdf_url} target="_blank" rel="noopener noreferrer">Άνοιγμα PDF σε πλήρη οθόνη <span>↗</span></a></div>
-      <div className="magazine-archive-heading"><h2>Αρχείο τευχών</h2><span>{archiveIssues.length} παλαιότερα τεύχη</span></div>
-      {archiveIssues.length ? <div className="magazine-archive-grid">{archiveIssues.map(renderArchiveIssue)}</div> : <p className="magazine-no-archive">Το αρχείο θα εμπλουτίζεται με κάθε νέα έκδοση.</p>}
-    </> : <p className="tech-empty">Το πρώτο τεύχος MOSWEB θα εμφανιστεί εδώ μόλις δημοσιευτεί από το διαχειριστικό.</p>}
-    <div className="magazine-footer-note">MOSWEB MAGAZINE · ΨΗΦΙΑΚΑ ΤΕΥΧΗ ΣΕ PDF</div>
-  </section>
-}
-
 const topics = ['Λειτουργικά Συστήματα', 'Υλικό Υπολογιστών', 'Λογισμικό', 'Smartphones', 'Internet & Δίκτυα', 'Κυβερνο-ασφάλεια', 'AI & Τεχνητή Νοημοσύνη', 'Κρυπτονομίσματα', 'Gaming', 'Επιχειρήσεις', 'Πολιτική']
 
 function App() {
@@ -718,7 +691,6 @@ function Site() {
   const searchInputRef = useRef(null)
   // Server-rendered HTML already contains the authoritative SEO for the first page load.
   const [publishedArticles, setPublishedArticles] = useState(readCachedArticles)
-  const [publishedMagazines, setPublishedMagazines] = useState([])
   const [homeWidgetsReady, setHomeWidgetsReady] = useState(false)
   const [articlesLoading, setArticlesLoading] = useState(() => Boolean(supabase && readCachedArticles().length === 0))
   const [articlesLoadError, setArticlesLoadError] = useState(false)
@@ -946,7 +918,7 @@ function Site() {
     }
   }, [currentPage, currentSlug, selectedCategory])
   const currentSearch = params.get('search') || ''
-  const isKnownPage = ['home', 'news', 'magazine', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact', 'works'].includes(currentPage)
+  const isKnownPage = ['home', 'news', 'article', 'topics', 'privacy', 'gdpr', 'terms', 'about', 'contact', 'works'].includes(currentPage)
   const isKnownPath = window.location.pathname === '/' || window.location.pathname.replace(/\/$/, '') === '/work' || Boolean(articlePathMatch)
   const articleConfirmedMissing = articleRouteKey && articleResolution.key === articleRouteKey && articleResolution.status === 'not-found'
   const isNotFound = !articlesLoadError && (!isKnownPath || !isKnownPage || (currentPage === 'article' && articleConfirmedMissing))
@@ -981,21 +953,6 @@ function Site() {
     const timer = window.setTimeout(() => setHomeWidgetsReady(true), 1200)
     return () => window.clearTimeout(timer)
   }, [currentPage])
-
-  useEffect(() => {
-    if (!supabase || currentPage === 'article') return
-    let active = true
-    fetchSiteDataWithCache('magazines', 'magazines_cache_ttl', () => supabase.from('magazines').select('*').eq('status', 'published').order('published_at', { ascending: false }))
-      .then(({ data, error }) => {
-        if (!active) return
-        if (error) {
-          console.error('MOSWEB magazine sync failed:', error)
-          return
-        }
-        setPublishedMagazines(data || [])
-      })
-    return () => { active = false }
-  }, [])
 
   useEffect(() => {
     if (currentPage === 'article') {
@@ -1050,7 +1007,6 @@ function Site() {
     const pageTitles = {
       home: 'mosweb – Εκεί που η Τεχνολογία Γίνεται Είδηση',
       news: 'Τεχνολογικά Νέα & Ψηφιακές Εξελίξεις | mosweb',
-      magazine: 'Ψηφιακό Περιοδικό mosweb | Τεύχη & Αρχείο',
       topics: 'Κατηγορίες Τεχνολογίας, Gaming & Crypto | mosweb',
       privacy: 'Πολιτική Απορρήτου & Cookies | mosweb',
       gdpr: 'GDPR: Δικαιώματα Προστασίας Δεδομένων | mosweb',
@@ -1062,7 +1018,6 @@ function Site() {
     const pageDescriptions = {
       home: 'Το mosweb είναι ανεξάρτητη ελληνική ενημερωτική ιστοσελίδα για τεχνολογία, κυβερνοασφάλεια, gaming, κρυπτονομίσματα, ψηφιακή οικονομία και σημαντικές διεθνείς εξελίξεις.',
       news: 'Οι τελευταίες ειδήσεις τεχνολογίας, αναλύσεις και οδηγοί για AI, gaming, κυβερνοασφάλεια, smartphones και κρυπτονομίσματα από το mosweb.',
-      magazine: 'Διαβάστε τα ψηφιακά τεύχη του mosweb και εξερευνήστε το αρχείο με επιλεγμένα άρθρα, τεχνολογικές αναλύσεις και οδηγούς.',
       topics: 'Περιηγηθείτε στις θεματικές ενότητες του mosweb: τεχνητή νοημοσύνη, gaming, smartphones, λογισμικό, κυβερνοασφάλεια και κρυπτονομίσματα.',
       privacy: 'Μάθετε πώς το mosweb διαχειρίζεται προσωπικά δεδομένα και cookies, ποιες πληροφορίες συλλέγονται και πώς μπορείτε να ασκήσετε τα δικαιώματά σας.',
       gdpr: 'Ενημερωθείτε για τα δικαιώματά σας βάσει του GDPR και για τον τρόπο υποβολής αιτημάτων σχετικά με τα προσωπικά δεδομένα σας στο mosweb.',
@@ -1093,7 +1048,7 @@ function Site() {
         ? `${baseUrl}?page=work`
         : currentPage === 'news' && selectedCategory
           ? `${baseUrl}?page=news&category=${encodeURIComponent(selectedCategory)}`
-          : ['news', 'magazine', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
+          : ['news', 'topics', 'about', 'contact', 'privacy', 'gdpr', 'terms'].includes(currentPage)
             ? `${baseUrl}?page=${currentPage}`
             : baseUrl
     const setMeta = (selector, attribute, value) => {
@@ -1263,7 +1218,6 @@ function Site() {
           <nav className="fullscreen-menu-links" aria-label="Main navigation">
             <a href="/" onClick={closeMenu}><span>01</span> Αρχική <Arrow /></a>
             <a href="/?page=news" onClick={closeMenu}><span>02</span> Άρθρα <Arrow /></a>
-            <a href="/?page=magazine" onClick={closeMenu}><span>03</span> Magazine <Arrow /></a>
             <a href="/?page=work" onClick={closeMenu}><span>04</span> Jobs <Arrow /></a>
             <a href="/?page=topics" onClick={closeMenu}><span>03</span> Κατηγορίες <Arrow /></a>
             <a href="/?page=about" onClick={closeMenu}><span>04</span> Σχετικά <Arrow /></a>
@@ -1327,7 +1281,6 @@ function Site() {
         {currentPage === 'home' && homeWidgetsReady && <FrontPages />}
         {currentPage === 'home' && homeWidgetsReady && <FootballLive />}
 
-        {currentPage === 'magazine' && <MagazinePage magazines={publishedMagazines} />}
         {currentPage === 'works' && <WorkPage />}
 
         {currentPage === 'news' && <section className="tech-listing section-wrap">
