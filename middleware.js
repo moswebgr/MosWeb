@@ -211,12 +211,6 @@ export default async function middleware(request) {
     const settings = settingsRows[0].anti_vpn_settings;
     if (settings.enabled === false) return next();
 
-    const apiKey = process.env.IPAPI_KEY;
-    if (!apiKey) {
-      console.error("[MosWeb Anti-VPN] Missing IPAPI_KEY environment variable.");
-      return htmlResponse(UNAVAILABLE_HTML, 503);
-    }
-
     // Use Vercel's trusted platform resolver. Do not trust client-supplied
     // forwarded headers: a visitor can prepend a forged address to X-Forwarded-For.
     const ip = ipAddress(request);
@@ -228,6 +222,12 @@ export default async function middleware(request) {
     // Allow only crawlers whose claimed identity is proven by reverse + forward DNS.
     // Spoofed User-Agents and failed DNS checks continue through normal Anti-VPN checks.
     if (await isVerifiedCrawler(request, ip)) return next();
+
+    const apiKey = process.env.IPAPI_KEY;
+    if (!apiKey) {
+      console.error("[MosWeb Anti-VPN] Missing IPAPI_KEY environment variable.");
+      return htmlResponse(UNAVAILABLE_HTML, 503);
+    }
 
     const endpoint = new URL("https://api.ipapi.is/");
     endpoint.searchParams.set("q", ip);
