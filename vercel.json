@@ -333,5 +333,11 @@
       "destination": "/share/:slug",
       "permanent": true
     }
-  ]
+  ],
+  "proxy": {
+    "entrypoint": "middleware.js",
+    "matcher": [
+      "/((?!assets/|favicon\\\\.ico$|robots\\\\.txt$|.*\\\\.(?:css|js|mjs|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|map|mp4|webm|pdf)$).*)"
+    ]
+  }
 }
