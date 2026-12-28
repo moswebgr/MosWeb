@@ -21,15 +21,6 @@ function htmlResponse(html, status) {
   });
 }
 
-export const config = {
-  runtime: "nodejs",
-  // Protect all page and API routes, including /admin and SEO endpoints.
-  // Static assets are excluded to avoid spending an IP lookup on every CSS/image/font request.
-  matcher: [
-    "/((?!assets/|favicon\\.ico$|robots\\.txt$|.*\\.(?:css|js|mjs|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|map|mp4|webm|pdf)$).*)",
-  ],
-};
-
 export default async function middleware(request) {
   const apiKey = process.env.IPAPI_KEY;
   if (!apiKey) {
