@@ -43,6 +43,7 @@ const BLOCKED_HTML = `<!doctype html>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <p><strong>Τι μπορείτε να κάνετε;</strong><br>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά να επισκεφθείτε την ιστοσελίδα χρησιμοποιώντας την κανονική σύνδεσή σας.</p>
     </div>
+    <p style="margin:18px 0 0;color:#aebdd1;font-size:14px;line-height:1.7">Για βοήθεια, επικοινωνήστε με τον διαχειριστή του MOSWEB στο <a href="mailto:moswebgr@gmail.com" style="color:#8db8ff;text-decoration:none;font-weight:700">moswebgr@gmail.com</a>.</p>
     <div class="english"><strong>Access blocked</strong>Your connection appears to be using a VPN, proxy or Tor. Disable the anonymization service and try again using your regular internet connection.</div>
     <footer>© MOSWEB · SECURITY GATEWAY</footer>
   </main>
