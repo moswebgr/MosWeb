@@ -138,7 +138,7 @@ export default function Admin() {
   const [notice, setNotice] = useState('')
   const [uploadNotice, setUploadNotice] = useState('')
   const [filter, setFilter] = useState('all')
-  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics', 'seo'].includes(view) ? view : 'articles' })
+  const [activeView, setActiveView] = useState(() => { const view = new URLSearchParams(window.location.search).get('view'); return ['published', 'security', 'magazines', 'cache', 'analytics', 'seo', 'anti-vpn'].includes(view) ? view : 'articles' })
   const [securityLogs, setSecurityLogs] = useState([])
   const [securitySearch, setSecuritySearch] = useState('')
   const [securityLoading, setSecurityLoading] = useState(false)
@@ -149,6 +149,8 @@ export default function Admin() {
   const [analyticsDays, setAnalyticsDays] = useState(30)
   const [analyticsLoading, setAnalyticsLoading] = useState(false)
   const [analyticsRefresh, setAnalyticsRefresh] = useState(0)
+  const [antiVpnSettings, setAntiVpnSettings] = useState({ enabled: true, block_vpn: true, block_proxy: true, block_tor: true, block_datacenter: true, block_abuser: true })
+  const [antiVpnLoading, setAntiVpnLoading] = useState(false)
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return }
@@ -226,6 +228,34 @@ export default function Admin() {
     })
     return () => { alive = false }
   }, [authorized, activeView, analyticsDays, analyticsRefresh])
+
+  useEffect(() => {
+    if (!authorized || activeView !== 'anti-vpn' || !supabase) return
+    let alive = true
+    setAntiVpnLoading(true)
+    supabase.from('site_settings').select('anti_vpn_settings').eq('id', 'global').single()
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) setNotice('Δεν ήταν δυνατή η φόρτωση Anti-VPN ρυθμίσεων: ' + error.message)
+        else setAntiVpnSettings({ enabled: true, block_vpn: true, block_proxy: true, block_tor: true, block_datacenter: true, block_abuser: true, ...(data?.anti_vpn_settings || {}) })
+        setAntiVpnLoading(false)
+      })
+    return () => { alive = false }
+  }, [authorized, activeView])
+
+  const saveAntiVpnSettings = async (event) => {
+    event?.preventDefault()
+    setBusy(true)
+    setNotice('')
+    try {
+      const { data, error } = await supabase.from('site_settings').update({ anti_vpn_settings: antiVpnSettings, updated_at: new Date().toISOString() }).eq('id', 'global').select('anti_vpn_settings').single()
+      if (error) throw error
+      setAntiVpnSettings({ enabled: true, block_vpn: true, block_proxy: true, block_tor: true, block_datacenter: true, block_abuser: true, ...(data?.anti_vpn_settings || {}) })
+      setNotice('Οι ρυθμίσεις Anti-VPN αποθηκεύτηκαν. Ισχύουν για τις νέες επισκέψεις.')
+    } catch (error) {
+      setNotice('Δεν αποθηκεύτηκαν οι ρυθμίσεις Anti-VPN: ' + (error?.message || 'Άγνωστο σφάλμα'))
+    } finally { setBusy(false) }
+  }
 
   const bumpSiteCache = async () => {
     const { data, error } = await supabase.from('site_settings').select('cache_version').eq('id', 'global').single()
@@ -543,9 +573,9 @@ export default function Admin() {
   if (!authorized) return <div className="admin-setup"><div className="admin-login-card"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><h1>Access restricted.</h1><p>This account is authenticated but does not have the MosWeb administrator role. Ask the project owner to assign <code>app_metadata.role = admin</code>.</p><button className="admin-primary" onClick={signOut}>Sign out</button></div></div>
 
   return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><a className={`admin-nav ${activeView === 'seo' ? 'active' : ''}`} href="/admin?view=seo">✦ &nbsp; SEO Manager</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
+    <aside className="admin-sidebar"><a className="admin-brand" href="/" aria-label="MOSWEB.gr"><img src="/mosweb-logo.png" alt="MOSWEB.gr" /></a><p className="admin-eyebrow">PUBLICATION</p><a className={`admin-nav ${activeView === 'articles' ? 'active' : ''}`} href="/admin">▤ &nbsp; Άρθρα</a><a className={`admin-nav ${activeView === 'published' ? 'active' : ''}`} href="/admin?view=published">◉ &nbsp; Δημοσιεύσεις</a><a className={`admin-nav ${activeView === 'magazines' ? 'active' : ''}`} href="/admin?view=magazines">▣ &nbsp; Περιοδικά</a><a className={`admin-nav ${activeView === 'security' ? 'active' : ''}`} href="/admin?view=security">⌁ &nbsp; Security</a><a className={`admin-nav ${activeView === 'anti-vpn' ? 'active' : ''}`} href="/admin?view=anti-vpn">⛨ &nbsp; Anti-VPN</a><a className={`admin-nav ${activeView === 'cache' ? 'active' : ''}`} href="/admin?view=cache">◷ &nbsp; Ρυθμίσεις Cache</a><a className={`admin-nav ${activeView === 'analytics' ? 'active' : ''}`} href="/admin?view=analytics">▥ &nbsp; Analytics</a><a className={`admin-nav ${activeView === 'seo' ? 'active' : ''}`} href="/admin?view=seo">✦ &nbsp; SEO Manager</a><button className="admin-nav" onClick={saveCategory}>＋ &nbsp; Add category</button><a className="admin-nav" href="/" target="_blank" rel="noreferrer">↗ &nbsp; View website</a><div className="admin-sidebar-bottom"><span>Signed in as</span><strong>{session.user.email}</strong><button onClick={signOut}>Sign out ↗</button></div></aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'seo' ? 'SEO Manager' : activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics', 'seo'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
+      <header className="admin-topbar"><div><p className="admin-eyebrow">MOSWEB / ADMINISTRATION</p><h1>{activeView === 'seo' ? 'SEO Manager' : activeView === 'anti-vpn' ? 'Anti-VPN' : activeView === 'security' ? 'Security' : activeView === 'analytics' ? 'Analytics' : activeView === 'cache' ? 'Ρυθμίσεις Cache' : activeView === 'magazines' ? 'Περιοδικά' : activeView === 'published' ? 'Δημοσιεύσεις' : 'Κέντρο περιεχομένου'}</h1></div>{activeView === 'magazines' ? <button className="admin-primary compact" onClick={startNewMagazine}>＋ Νέο περιοδικό</button> : !['security', 'cache', 'analytics', 'seo', 'anti-vpn'].includes(activeView) && <button className="admin-primary compact" onClick={startNew}>＋ Νέο άρθρο</button>}</header>
       {notice && activeView !== 'articles' && <p className="admin-notice">{notice}</p>}
       {['articles', 'published'].includes(activeView) && <section className="admin-stats"><div><span>Σύνολο άρθρων</span><strong>{counts.all}</strong></div><div><span>Δημοσιευμένα</span><strong>{counts.published}</strong></div><div><span>Πρόχειρα</span><strong>{counts.draft}</strong></div><div><span>Κατηγορίες</span><strong>{categories.length}</strong></div></section>}
       {activeView === 'articles' && <section className="admin-editor">
@@ -636,6 +666,16 @@ export default function Admin() {
           <label>Cache περιοδικών<select value={cacheSettings.magazines_cache_ttl} onChange={(event) => setCacheSettings((current) => ({ ...current, magazines_cache_ttl: Number(event.target.value) }))}><option value={60}>1 λεπτό</option><option value={300}>5 λεπτά</option><option value={900}>15 λεπτά</option><option value={1800}>30 λεπτά</option><option value={3600}>1 ώρα</option><option value={21600}>6 ώρες</option><option value={86400}>24 ώρες</option><option value={0}>Χωρίς cache</option></select></label>
           <div className="wide admin-cache-note">Η cache ακυρώνεται αυτόματα όταν αποθηκεύεις, δημοσιεύεις ή διαγράφεις άρθρο ή περιοδικό. Η αλλαγή έκδοσης αναγκάζει τους επισκέπτες να λάβουν τα νέα δεδομένα.</div>
           <div className="admin-form-actions"><button type="button" className="admin-secondary" disabled={busy} onClick={clearSiteCache}>↻ Εκκαθάριση Cache τώρα</button><button type="submit" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση ρυθμίσεων'} <span>↗</span></button></div>
+        </form>}
+      </section>}
+      {activeView === 'anti-vpn' && <section className="admin-editor admin-cache-settings">
+        <div className="admin-section-title"><div><p className="admin-eyebrow">NETWORK ACCESS CONTROL</p><h2>Έλεγχος VPN και ανωνυμοποίησης.</h2><p className="admin-cache-description">Διαχειρίσου από εδώ ποιες κατηγορίες συνδέσεων αποκλείονται στο MOSWEB. Οι αλλαγές αποθηκεύονται στη βάση και εφαρμόζονται στον έλεγχο εισόδου.</p></div></div>
+        {antiVpnLoading ? <p className="admin-empty">Φόρτωση ρυθμίσεων Anti-VPN…</p> : <form className="admin-form" onSubmit={saveAntiVpnSettings}>
+          <label className="wide admin-cache-toggle"><span><strong>Ενεργοποίηση Anti-VPN προστασίας</strong><small>Όταν απενεργοποιηθεί, δεν γίνεται έλεγχος ανωνυμοποίησης και επιτρέπεται η κανονική πρόσβαση.</small></span><input type="checkbox" checked={Boolean(antiVpnSettings.enabled)} onChange={(event) => setAntiVpnSettings((current) => ({ ...current, enabled: event.target.checked }))} /></label>
+          <div className="wide admin-cache-note">Κατηγορίες προς αποκλεισμό. Οι επιλογές ισχύουν όταν η κεντρική προστασία είναι ενεργή.</div>
+          { [["block_vpn","VPN"],["block_proxy","Proxy"],["block_tor","Tor"],["block_datacenter","Datacenter / Hosting IPs"],["block_abuser","IP με ένδειξη κακόβουλης δραστηριότητας"]].map(([key,label]) => <label className="wide admin-cache-toggle" key={key}><span><strong>Αποκλεισμός {label}</strong><small>Επιστρέφεται η σελίδα αποκλεισμού HTTP 403 όταν εντοπιστεί αυτή η κατηγορία.</small></span><input type="checkbox" checked={Boolean(antiVpnSettings[key])} disabled={!antiVpnSettings.enabled} onChange={(event) => setAntiVpnSettings((current) => ({ ...current, [key]: event.target.checked }))} /></label>)}
+          <div className="wide admin-cache-note">Σημείωση: η ανίχνευση βασίζεται στα δεδομένα του παρόχου IP reputation. Δεν είναι δυνατό να εντοπίζονται όλες οι υπηρεσίες VPN ή proxy με απόλυτη βεβαιότητα.</div>
+          <div className="admin-form-actions"><button type="submit" className="admin-primary" disabled={busy}>{busy ? 'Αποθήκευση…' : 'Αποθήκευση Anti-VPN ρυθμίσεων'} <span>↗</span></button></div>
         </form>}
       </section>}
       {activeView === 'security' && <section className="admin-security">
