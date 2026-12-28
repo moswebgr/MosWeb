@@ -6,45 +6,59 @@ const BLOCKED_HTML = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#080d18">
+  <meta name="theme-color" content="#f5f6f7">
   <title>Η πρόσβαση αποκλείστηκε | MOSWEB</title>
   <style>
-    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    :root{color-scheme:light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#313a45;background:#f5f6f7}
     *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;background:#080d18;color:#f4f7fc}
-    body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;position:relative;overflow-x:hidden}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(47,104,190,.22),transparent 58%),linear-gradient(135deg,rgba(255,255,255,.025) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.025) 50%,rgba(255,255,255,.025) 75%,transparent 75%);background-size:auto,34px 34px;opacity:.65}
-    main{position:relative;width:min(100%,620px);padding:clamp(28px,6vw,52px);border:1px solid rgba(148,173,207,.2);border-radius:24px;background:linear-gradient(160deg,rgba(21,34,55,.98),rgba(12,21,36,.98));box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.05);text-align:center}
-    .brand{display:inline-flex;align-items:center;gap:11px;font-size:15px;font-weight:800;letter-spacing:.2em;color:#eaf1ff}
-    .brand-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(116,166,255,.4);border-radius:10px;background:rgba(65,126,220,.13);color:#83b3ff}
-    .status{width:88px;height:88px;margin:34px auto 22px;display:grid;place-items:center;border-radius:26px;border:1px solid rgba(255,104,104,.28);background:linear-gradient(145deg,rgba(239,68,68,.18),rgba(127,29,29,.12));color:#ff8585;box-shadow:0 12px 36px rgba(239,68,68,.1)}
-    .eyebrow{margin:0;color:#ff9999;font-size:11px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
-    h1{margin:12px 0 14px;font-size:clamp(27px,5.5vw,39px);line-height:1.13;letter-spacing:-.035em}
-    .lead{max-width:470px;margin:0 auto;color:#c5d0e0;font-size:16px;line-height:1.75}
-    .divider{height:1px;margin:28px 0;background:linear-gradient(90deg,transparent,rgba(148,173,207,.24),transparent)}
-    .instruction{display:flex;align-items:flex-start;gap:13px;padding:16px;text-align:left;border:1px solid rgba(148,173,207,.15);border-radius:14px;background:rgba(5,12,23,.32)}
-    .instruction svg{flex:0 0 20px;margin-top:2px;color:#8db8ff}
-    .instruction p{margin:0;color:#d9e3f1;font-size:14px;line-height:1.65}
-    .english{margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(148,173,207,.12);color:#91a1b8;font-size:13px;line-height:1.65}
-    .english strong{display:block;margin-bottom:5px;color:#c4d0e1;font-size:14px}
-    footer{margin-top:30px;color:#71829b;font-size:12px;letter-spacing:.04em}
-    @media(max-width:420px){body{padding:14px}main{border-radius:19px}.status{width:76px;height:76px;margin-top:28px}}
+    html,body{margin:0;min-height:100%;background:#f5f6f7}
+    body{min-height:100vh;min-height:100svh}
+    .topbar{height:5px;background:#f48120}
+    header{height:76px;display:flex;align-items:center;border-bottom:1px solid #e2e5e9;background:#fff}
+    .header-inner{width:min(100% - 48px,1080px);margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px;color:#202a35;font-size:18px;font-weight:750;letter-spacing:.13em}
+    .brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:7px;background:#fff3e8;color:#e87516}
+    .header-label{font-size:12px;color:#697582;letter-spacing:.04em}
+    main{width:min(100% - 48px,900px);margin:0 auto;padding:clamp(58px,9vw,104px) 0 56px}
+    .status{display:inline-flex;align-items:center;gap:9px;margin-bottom:24px;color:#d66b13;font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+    .status-dot{width:9px;height:9px;border-radius:50%;background:#f48120;box-shadow:0 0 0 4px #ffead8}
+    h1{max-width:760px;margin:0 0 20px;color:#202a35;font-size:clamp(34px,5.2vw,48px);line-height:1.12;letter-spacing:-.04em;font-weight:650}
+    .lead{max-width:760px;margin:0;color:#4f5b67;font-size:17px;line-height:1.75}
+    .rule{height:1px;margin:42px 0 30px;background:#dfe3e7}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+    .details h2{margin:0 0 10px;color:#293440;font-size:16px;font-weight:650}
+    .details p{margin:0;color:#596572;font-size:14px;line-height:1.75}
+    .code{display:inline-block;margin-top:28px;padding:9px 12px;border:1px solid #dfe3e7;border-radius:5px;background:#fff;color:#5d6874;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}
+    footer{margin-top:48px;padding-top:20px;border-top:1px solid #dfe3e7;color:#78838e;font-size:12px;line-height:1.7}
+    footer strong{color:#596572;font-weight:650}
+    @media(max-width:600px){header{height:66px}.header-inner,main{width:calc(100% - 36px)}.header-label{display:none}main{padding-top:54px}.details{grid-template-columns:1fr;gap:24px}.rule{margin:32px 0 25px}.lead{font-size:16px}}
   </style>
 </head>
 <body>
-  <main role="alert" aria-labelledby="blocked-title">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 4l8 3.5v5.2c0 4.2-3.1 6.8-8 9.3-4.9-2.5-8-5.1-8-9.3V7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>MOSWEB</div>
-    <div class="status" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3M5.5 10h13v10h-13V10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m9.5 14 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-    <p class="eyebrow">ACCESS RESTRICTED · 403</p>
-    <h1 id="blocked-title">Η πρόσβαση αποκλείστηκε</h1>
-    <p class="lead">Η διεύθυνση σύνδεσής σας έχει αναγνωριστεί ως VPN, Proxy, Tor, δίκτυο φιλοξενίας (Datacenter) ή πηγή κακόβουλης δραστηριότητας. Για λόγους ασφάλειας, η πρόσβαση στο MOSWEB αποκλείστηκε.</p>
-    <div class="divider"></div>
-    <div class="instruction">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <p><strong>Τι μπορείτε να κάνετε;</strong><br>Απενεργοποιήστε VPN, Proxy, Tor ή υπηρεσίες ανωνυμοποίησης και δοκιμάστε ξανά από την κανονική σύνδεση του παρόχου internet σας. Αν πιστεύετε ότι έγινε λάθος, επικοινωνήστε με το MOSWEB.</p>
+  <div class="topbar" aria-hidden="true"></div>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6.5v5.2c0 4.2-3.1 7.2-8 9.3-4.9-2.1-8-5.1-8-9.3V6.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>MOSWEB</div>
+      <div class="header-label">SECURITY · ACCESS CONTROL</div>
     </div>
-    <div class="english"><strong>Access blocked</strong>Your connection was identified as VPN, proxy, Tor, datacenter hosting or an abusive source. Disable anonymization services and retry from your regular ISP connection.</div>
-    <footer>© MOSWEB · SECURITY GATEWAY</footer>
+  </header>
+  <main role="alert" aria-labelledby="blocked-title">
+    <div class="status"><span class="status-dot"></span>Access denied · HTTP 403</div>
+    <h1 id="blocked-title">Η πρόσβαση αποκλείστηκε</h1>
+    <p class="lead">Δεν μπορείτε να αποκτήσετε πρόσβαση στο <strong>mosweb.gr</strong>, επειδή η σύνδεσή σας αναγνωρίστηκε ως VPN, Proxy, Tor, δίκτυο φιλοξενίας (Datacenter) ή πηγή κακόβουλης δραστηριότητας. Το σύστημα ασφαλείας του MOSWEB απέκλεισε το αίτημά σας.</p>
+    <div class="rule"></div>
+    <section class="details" aria-label="Πληροφορίες αποκλεισμού">
+      <div>
+        <h2>Γιατί αποκλείστηκα;</h2>
+        <p>Η διεύθυνση IP ή το δίκτυο από το οποίο συνδέεστε αντιστοιχεί σε υπηρεσία ανωνυμοποίησης ή σε κατηγορία δικτύου που δεν επιτρέπεται από την πολιτική ασφαλείας της ιστοσελίδας.</p>
+      </div>
+      <div>
+        <h2>Τι μπορώ να κάνω;</h2>
+        <p>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά μέσω της κανονικής σύνδεσης internet. Αν θεωρείτε ότι ο αποκλεισμός είναι λανθασμένος, επικοινωνήστε με την ομάδα του MOSWEB.</p>
+      </div>
+    </section>
+    <div class="code">MOSWEB SECURITY GATEWAY · ERROR 403</div>
+    <footer><strong>Ελέγχεται από το MOSWEB Security.</strong><br>Η προστασία της ιστοσελίδας βρίσκεται σε λειτουργία. © MOSWEB</footer>
   </main>
 </body>
 </html>`;
