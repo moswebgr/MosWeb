@@ -66,19 +66,48 @@ function htmlResponse(html, status) {
 }
 
 export default async function middleware(request) {
-  const apiKey = process.env.IPAPI_KEY;
-  if (!apiKey) {
-    console.error("[MosWeb Anti-VPN] Missing IPAPI_KEY environment variable.");
-    return htmlResponse(UNAVAILABLE_HTML, 503);
-  }
-
-  const ip = ipAddress(request);
-  if (!ip) {
-    console.error("[MosWeb Anti-VPN] Client IP could not be resolved.");
-    return htmlResponse(UNAVAILABLE_HTML, 503);
-  }
-
   try {
+    const supabaseUrl = process.env.VITE_SUPABASE_URL;
+    const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!supabaseUrl || !supabaseKey) {
+      console.error("[MosWeb Anti-VPN] Missing Supabase public configuration.");
+      return htmlResponse(UNAVAILABLE_HTML, 503);
+    }
+
+    // Read the current controls from the existing public-read/admin-write settings row.
+    const settingsUrl = new URL("/rest/v1/site_settings", supabaseUrl);
+    settingsUrl.searchParams.set("select", "anti_vpn_settings");
+    settingsUrl.searchParams.set("id", "eq.global");
+    const settingsResponse = await fetch(settingsUrl, {
+      method: "GET",
+      headers: { apikey: supabaseKey, authorization: `Bearer ${supabaseKey}`, accept: "application/json" },
+      signal: AbortSignal.timeout(2500),
+      cache: "no-store",
+    });
+    if (!settingsResponse.ok) {
+      console.error("[MosWeb Anti-VPN] Could not load administrator controls:", settingsResponse.status);
+      return htmlResponse(UNAVAILABLE_HTML, 503);
+    }
+    const settingsRows = await settingsResponse.json();
+    if (!Array.isArray(settingsRows) || !settingsRows[0]?.anti_vpn_settings) {
+      console.error("[MosWeb Anti-VPN] Administrator controls are missing.");
+      return htmlResponse(UNAVAILABLE_HTML, 503);
+    }
+    const settings = settingsRows[0].anti_vpn_settings;
+    if (settings.enabled === false) return next();
+
+    const apiKey = process.env.IPAPI_KEY;
+    if (!apiKey) {
+      console.error("[MosWeb Anti-VPN] Missing IPAPI_KEY environment variable.");
+      return htmlResponse(UNAVAILABLE_HTML, 503);
+    }
+
+    const ip = ipAddress(request);
+    if (!ip) {
+      console.error("[MosWeb Anti-VPN] Client IP could not be resolved.");
+      return htmlResponse(UNAVAILABLE_HTML, 503);
+    }
+
     const endpoint = new URL("https://api.ipapi.is/");
     endpoint.searchParams.set("q", ip);
     const response = await fetch(endpoint, {
@@ -100,11 +129,14 @@ export default async function middleware(request) {
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
-    // ipapi.is may return a truthy non-boolean VPN verdict for some VPN records.
-    if (result.is_vpn || result.is_proxy || result.is_tor || result.is_datacenter || result.is_abuser) {
-      return htmlResponse(BLOCKED_HTML, 403);
-    }
+    const shouldBlock =
+      (settings.block_vpn !== false && result.is_vpn) ||
+      (settings.block_proxy !== false && result.is_proxy) ||
+      (settings.block_tor !== false && result.is_tor) ||
+      (settings.block_datacenter !== false && result.is_datacenter) ||
+      (settings.block_abuser !== false && result.is_abuser);
 
+    if (shouldBlock) return htmlResponse(BLOCKED_HTML, 403);
     return next();
   } catch (error) {
     console.error("[MosWeb Anti-VPN] Verification failed:", error);
