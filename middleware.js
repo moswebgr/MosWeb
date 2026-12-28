@@ -1,9 +1,53 @@
 import { ipAddress, next } from "@vercel/functions";
 
 const BLOCKED_HTML = `<!doctype html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Πρόσβαση μη επιτρεπτή | MosWeb</title>
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0b1220;color:#e8edf5;font-family:Arial,Helvetica,sans-serif}main{width:min(100%,560px);padding:40px 32px;border:1px solid #26354d;border-radius:18px;background:#111c2e;text-align:center;box-shadow:0 24px 80px #0006}.brand{font-size:14px;font-weight:700;letter-spacing:.18em;color:#8fb7ff}h1{font-size:clamp(25px,5vw,34px);margin:22px 0 14px}p{color:#bac7d9;line-height:1.7;margin:0}.line{height:3px;width:54px;margin:26px auto;background:#4f8cff;border-radius:3px}footer{margin-top:30px;color:#8090a7;font-size:13px}</style></head>
-<body><main><div class="brand">MOSWEB</div><h1>Η πρόσβαση δεν επιτρέπεται</h1><p>Η πρόσβαση στο MosWeb από συνδέσεις VPN, Proxy ή Tor δεν επιτρέπεται σύμφωνα με την πολιτική ασφαλείας της ιστοσελίδας.</p><div class="line"></div><p>Απενεργοποιήστε την υπηρεσία ανωνυμοποίησης και δοκιμάστε ξανά με την κανονική σύνδεσή σας.</p><footer>© MosWeb</footer></main></body></html>`;
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080d18">
+  <title>Η πρόσβαση αποκλείστηκε | MOSWEB</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:#080d18;color:#f4f7fc}
+    body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;position:relative;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(47,104,190,.22),transparent 58%),linear-gradient(135deg,rgba(255,255,255,.025) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.025) 50%,rgba(255,255,255,.025) 75%,transparent 75%);background-size:auto,34px 34px;opacity:.65}
+    main{position:relative;width:min(100%,620px);padding:clamp(28px,6vw,52px);border:1px solid rgba(148,173,207,.2);border-radius:24px;background:linear-gradient(160deg,rgba(21,34,55,.98),rgba(12,21,36,.98));box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.05);text-align:center}
+    .brand{display:inline-flex;align-items:center;gap:11px;font-size:15px;font-weight:800;letter-spacing:.2em;color:#eaf1ff}
+    .brand-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(116,166,255,.4);border-radius:10px;background:rgba(65,126,220,.13);color:#83b3ff}
+    .status{width:88px;height:88px;margin:34px auto 22px;display:grid;place-items:center;border-radius:26px;border:1px solid rgba(255,104,104,.28);background:linear-gradient(145deg,rgba(239,68,68,.18),rgba(127,29,29,.12));color:#ff8585;box-shadow:0 12px 36px rgba(239,68,68,.1)}
+    .eyebrow{margin:0;color:#ff9999;font-size:11px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
+    h1{margin:12px 0 14px;font-size:clamp(27px,5.5vw,39px);line-height:1.13;letter-spacing:-.035em}
+    .lead{max-width:470px;margin:0 auto;color:#c5d0e0;font-size:16px;line-height:1.75}
+    .divider{height:1px;margin:28px 0;background:linear-gradient(90deg,transparent,rgba(148,173,207,.24),transparent)}
+    .instruction{display:flex;align-items:flex-start;gap:13px;padding:16px;text-align:left;border:1px solid rgba(148,173,207,.15);border-radius:14px;background:rgba(5,12,23,.32)}
+    .instruction svg{flex:0 0 20px;margin-top:2px;color:#8db8ff}
+    .instruction p{margin:0;color:#d9e3f1;font-size:14px;line-height:1.65}
+    .english{margin:20px 0 0;padding-top:18px;border-top:1px solid rgba(148,173,207,.12);color:#91a1b8;font-size:13px;line-height:1.65}
+    .english strong{display:block;margin-bottom:5px;color:#c4d0e1;font-size:14px}
+    footer{margin-top:30px;color:#71829b;font-size:12px;letter-spacing:.04em}
+    @media(max-width:420px){body{padding:14px}main{border-radius:19px}.status{width:76px;height:76px;margin-top:28px}}
+  </style>
+</head>
+<body>
+  <main role="alert" aria-labelledby="blocked-title">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 4l8 3.5v5.2c0 4.2-3.1 6.8-8 9.3-4.9-2.5-8-5.1-8-9.3V7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>MOSWEB</div>
+    <div class="status" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3M5.5 10h13v10h-13V10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m9.5 14 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <p class="eyebrow">ACCESS RESTRICTED · 403</p>
+    <h1 id="blocked-title">Η πρόσβαση αποκλείστηκε</h1>
+    <p class="lead">Εντοπίσαμε ότι η σύνδεσή σας χρησιμοποιεί VPN, Proxy ή Tor. Για λόγους ασφάλειας, η πρόσβαση στο MOSWEB δεν είναι διαθέσιμη μέσω αυτών των υπηρεσιών.</p>
+    <div class="divider"></div>
+    <div class="instruction">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <p><strong>Τι μπορείτε να κάνετε;</strong><br>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά να επισκεφθείτε την ιστοσελίδα χρησιμοποιώντας την κανονική σύνδεσή σας.</p>
+    </div>
+    <div class="english"><strong>Access blocked</strong>Your connection appears to be using a VPN, proxy or Tor. Disable the anonymization service and try again using your regular internet connection.</div>
+    <footer>© MOSWEB · SECURITY GATEWAY</footer>
+  </main>
+</body>
+</html>`;
 
 const UNAVAILABLE_HTML = `<!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Προσωρινά μη διαθέσιμο | MosWeb</title>
