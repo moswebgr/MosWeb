@@ -69,7 +69,7 @@ const BLOCKED_HTML = `<!doctype html>
       </article>
     </section>
     <div class="code"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>MOSWEB SECURITY GATEWAY · ERROR 403</div>
-    <footer><span class="footer-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6.5v5.2c0 4.2-3.1 7.2-8 9.3-4.9-2.1-8-5.1-8-9.3V6.5L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Ελέγχεται από το MOSWEB Security.</strong><br>Η προστασία της ιστοσελίδας βρίσκεται σε λειτουργία. © MOSWEB</span></footer>
+    <footer><span class="footer-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6.5v5.2c0 4.2-3.1 7.2-8 9.3-4.9-2.1-8-5.1-8-9.3V6.5L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Ελέγχετε από το MosWeb Security.</strong><br>Η προστασία της ιστοσελίδας βρίσκεται σε λειτουργία. © MOSWEB</span></footer>
   </main>
 </body>
 </html>`;
