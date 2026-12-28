@@ -2,7 +2,7 @@ const SITE = 'https://www.mosweb.gr';
 
 function isCrawlerRequest(req) {
   const userAgent = String(req.headers['user-agent'] || '');
-  return /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|GoogleOther|bingbot|DuckDuckBot|Slurp|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|crawler|spider/i.test(userAgent);
+  return /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|GoogleOther|bingbot|DuckDuckBot|Slurp|Baiduspider|YandexBot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|crawler|spider/i.test(userAgent);
 }
 const CATEGORY_SLUGS = {
   'AI & Τεχνητή Νοημοσύνη': 'ai-texniti-noimosyni', 'Gaming': 'gaming',
@@ -95,7 +95,14 @@ export default async function handler(req, res) {
     const imageUrl = article.og_image || article.cover_image_url || '';
     const safeImage = /^https:\/\//i.test(imageUrl) ? imageUrl : '';
 
-    const siteResponse = await fetch('https://www.mosweb.gr/index.html', { headers: { 'User-Agent': 'MOSWEB-OpenGraph/1.0' } });
+    const siteResponse = await fetch('https://www.mosweb.gr/index.html', {
+      headers: {
+        'User-Agent': 'MOSWEB-OpenGraph/1.0',
+        ...(process.env.ANTI_VPN_INTERNAL_KEY
+          ? { 'x-mosweb-internal-key': process.env.ANTI_VPN_INTERNAL_KEY }
+          : {}),
+      },
+    });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
 
