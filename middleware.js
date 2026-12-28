@@ -66,6 +66,10 @@ function htmlResponse(html, status) {
 }
 
 export default async function middleware(request) {
+  // Permit only the authenticated server-side metadata template fetch; all visitor requests remain subject to Anti-VPN.
+  const internalKey = process.env.ANTI_VPN_INTERNAL_KEY;
+  if (internalKey && request.headers.get("x-mosweb-internal-key") === internalKey) return next();
+
   try {
     const supabaseUrl = process.env.VITE_SUPABASE_URL;
     const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
