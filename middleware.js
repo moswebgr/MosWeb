@@ -24,14 +24,20 @@ const BLOCKED_HTML = `<!doctype html>
     .status-dot{width:9px;height:9px;border-radius:50%;background:#f48120;box-shadow:0 0 0 4px #ffead8}
     h1{max-width:760px;margin:0 0 20px;color:#202a35;font-size:clamp(34px,5.2vw,48px);line-height:1.12;letter-spacing:-.04em;font-weight:650}
     .lead{max-width:760px;margin:0;color:#4f5b67;font-size:17px;line-height:1.75}
+    .hero{display:flex;align-items:flex-start;gap:22px}
+    .hero-icon{flex:0 0 76px;width:76px;height:76px;display:grid;place-items:center;border:1px solid #f5d2b5;border-radius:18px;background:linear-gradient(145deg,#fff8f1,#ffead8);color:#e87516;box-shadow:0 8px 24px rgba(201,105,27,.08)}
+    .hero-copy{min-width:0}
     .rule{height:1px;margin:42px 0 30px;background:#dfe3e7}
-    .details{display:grid;grid-template-columns:1fr 1fr;gap:34px}
-    .details h2{margin:0 0 10px;color:#293440;font-size:16px;font-weight:650}
-    .details p{margin:0;color:#596572;font-size:14px;line-height:1.75}
-    .code{display:inline-block;margin-top:28px;padding:9px 12px;border:1px solid #dfe3e7;border-radius:5px;background:#fff;color:#5d6874;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}
-    footer{margin-top:48px;padding-top:20px;border-top:1px solid #dfe3e7;color:#78838e;font-size:12px;line-height:1.7}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .detail-card{display:flex;gap:15px;align-items:flex-start;padding:22px;border:1px solid #e0e4e8;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(30,42,54,.035)}
+    .detail-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:#f1f4f7;color:#586675}
+    .detail-card h2{margin:1px 0 8px;color:#293440;font-size:15px;font-weight:700}
+    .detail-card p{margin:0;color:#596572;font-size:13px;line-height:1.7}
+    .code{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin-top:28px;padding:11px 14px;border:1px solid #dfe3e7;border-radius:7px;background:#fff;color:#5d6874;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.035em}
+    footer{display:flex;align-items:center;gap:12px;margin-top:48px;padding-top:20px;border-top:1px solid #dfe3e7;color:#78838e;font-size:12px;line-height:1.7}
+    .footer-icon{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#e9edf1;color:#697582}
     footer strong{color:#596572;font-weight:650}
-    @media(max-width:600px){header{height:66px}.header-inner,main{width:calc(100% - 36px)}.header-label{display:none}main{padding-top:54px}.details{grid-template-columns:1fr;gap:24px}.rule{margin:32px 0 25px}.lead{font-size:16px}}
+    @media(max-width:600px){header{height:66px}.header-inner,main{width:calc(100% - 36px)}.header-label{display:none}main{padding-top:46px}.hero{gap:15px}.hero-icon{flex-basis:54px;width:54px;height:54px;border-radius:14px}.hero-icon svg{width:30px;height:30px}.details{grid-template-columns:1fr;gap:12px}.detail-card{padding:18px}.rule{margin:32px 0 25px}.lead{font-size:16px}.code{font-size:10px}footer{align-items:flex-start}}
   </style>
 </head>
 <body>
@@ -43,22 +49,27 @@ const BLOCKED_HTML = `<!doctype html>
     </div>
   </header>
   <main role="alert" aria-labelledby="blocked-title">
-    <div class="status"><span class="status-dot"></span>Access denied · HTTP 403</div>
-    <h1 id="blocked-title">Η πρόσβαση αποκλείστηκε</h1>
-    <p class="lead">Δεν μπορείτε να αποκτήσετε πρόσβαση στο <strong>mosweb.gr</strong>, επειδή η σύνδεσή σας αναγνωρίστηκε ως VPN, Proxy, Tor, δίκτυο φιλοξενίας (Datacenter) ή πηγή κακόβουλης δραστηριότητας. Το σύστημα ασφαλείας του MOSWEB απέκλεισε το αίτημά σας.</p>
+    <div class="hero">
+      <div class="hero-icon" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.3c0 4.5-3.1 7.8-8 9.9-4.9-2.1-8-5.4-8-9.9V6l8-3.2Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="M12 7.5v5.2m0 3.2h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+      <div class="hero-copy">
+        <div class="status"><span class="status-dot"></span>Access denied · HTTP 403</div>
+        <h1 id="blocked-title">Η πρόσβαση αποκλείστηκε</h1>
+        <p class="lead">Δεν μπορείτε να αποκτήσετε πρόσβαση στο <strong>mosweb.gr</strong>, επειδή η σύνδεσή σας αναγνωρίστηκε ως VPN, Proxy, Tor, δίκτυο φιλοξενίας (Datacenter) ή πηγή κακόβουλης δραστηριότητας. Το σύστημα ασφαλείας του MOSWEB απέκλεισε το αίτημά σας.</p>
+      </div>
+    </div>
     <div class="rule"></div>
     <section class="details" aria-label="Πληροφορίες αποκλεισμού">
-      <div>
-        <h2>Γιατί αποκλείστηκα;</h2>
-        <p>Η διεύθυνση IP ή το δίκτυο από το οποίο συνδέεστε αντιστοιχεί σε υπηρεσία ανωνυμοποίησης ή σε κατηγορία δικτύου που δεν επιτρέπεται από την πολιτική ασφαλείας της ιστοσελίδας.</p>
-      </div>
-      <div>
-        <h2>Τι μπορώ να κάνω;</h2>
-        <p>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά μέσω της κανονικής σύνδεσης internet. Αν θεωρείτε ότι ο αποκλεισμός είναι λανθασμένος, επικοινωνήστε με την ομάδα του MOSWEB.</p>
-      </div>
+      <article class="detail-card">
+        <div class="detail-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="m16.2 16.2 4 4M8 11h6m-3-3v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+        <div><h2>Γιατί αποκλείστηκα;</h2><p>Η διεύθυνση IP ή το δίκτυο από το οποίο συνδέεστε αντιστοιχεί σε υπηρεσία ανωνυμοποίησης ή σε κατηγορία δικτύου που δεν επιτρέπεται από την πολιτική ασφαλείας της ιστοσελίδας.</p></div>
+      </article>
+      <article class="detail-card">
+        <div class="detail-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg></div>
+        <div><h2>Τι μπορώ να κάνω;</h2><p>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά μέσω της κανονικής σύνδεσης internet. Αν θεωρείτε ότι ο αποκλεισμός είναι λανθασμένος, επικοινωνήστε με την ομάδα του MOSWEB.</p></div>
+      </article>
     </section>
-    <div class="code">MOSWEB SECURITY GATEWAY · ERROR 403</div>
-    <footer><strong>Ελέγχεται από το MOSWEB Security.</strong><br>Η προστασία της ιστοσελίδας βρίσκεται σε λειτουργία. © MOSWEB</footer>
+    <div class="code"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>MOSWEB SECURITY GATEWAY · ERROR 403</div>
+    <footer><span class="footer-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6.5v5.2c0 4.2-3.1 7.2-8 9.3-4.9-2.1-8-5.1-8-9.3V6.5L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Ελέγχεται από το MOSWEB Security.</strong><br>Η προστασία της ιστοσελίδας βρίσκεται σε λειτουργία. © MOSWEB</span></footer>
   </main>
 </body>
 </html>`;
