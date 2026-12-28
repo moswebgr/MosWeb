@@ -1557,7 +1557,7 @@ function Site() {
             <div className="contact-hero-content">
               <span className="contact-eyebrow">MOSWEB / GET IN TOUCH</span>
               <h1>Η συζήτηση<br />ξεκινά <span>εδώ.</span></h1>
-              <p>Έχεις κάποια ερώτηση, πρόταση ή παρατήρηση; Η ομάδα του MOSWEB είναι διαθέσιμη μέσω email.</p>
+              <p>Έχεις κάποια ερώτηση, πρόταση ή παρατήρηση; Ο διαχειριστής του MOSWEB είναι διαθέσιμος μέσω email.</p>
               <a className="contact-main-cta" href="mailto:moswebgr@gmail.com">Στείλτε μας email <span aria-hidden="true">↗</span></a>
             </div>
             <div className="contact-graphic" aria-hidden="true"><div className="contact-graphic-ring"></div><span>@</span><i>✳</i></div>
