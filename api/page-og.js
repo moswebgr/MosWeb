@@ -189,7 +189,7 @@ export default async function handler(req, res) {
     (category && !hasSearchQuery ? '&category=' + encodeURIComponent(category) : '');
 
   try {
-    const siteResponse = await fetch(SITE + '/index.html', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0' } });
+    const siteResponse = await fetch(SITE + '/index.html', { headers: { 'User-Agent': 'MOSWEB-Page-Metadata/1.0', ...(process.env.ANTI_VPN_INTERNAL_KEY ? { 'x-mosweb-internal-key': process.env.ANTI_VPN_INTERNAL_KEY } : {}) } });
     if (!siteResponse.ok) throw new Error('Site template unavailable: ' + siteResponse.status);
     let html = await siteResponse.text();
     const crawlerContent = await buildCrawlerContent(page, category);
