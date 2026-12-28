@@ -135,14 +135,23 @@ export default async function middleware(request) {
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
-    // ipapi.is can identify a VPN both with its top-level verdict and with a
-    // provider object. Treat either signal as a VPN match.
-    const vpnDetected = Boolean(result.is_vpn) || Boolean(result.vpn) || Boolean(result.vpn?.is_vpn);
-    const proxyDetected = Boolean(result.is_proxy);
+    // Combine ipapi.is intelligence with Vercel's own trusted WAF classification
+    // when the project/plan exposes it. Vercel strips client-supplied values for
+    // this header, so visitors cannot forge a VPN/proxy verdict.
+    const wafSources = new Set(
+      (request.headers.get("x-vercel-waf-source") || "")
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean)
+    );
+
+    // ipapi.is may signal a VPN through is_vpn or a named provider object.
+    const vpnDetected = Boolean(result.is_vpn) || Boolean(result.vpn) || Boolean(result.vpn?.is_vpn) || wafSources.has("vpn");
+    const proxyDetected = Boolean(result.is_proxy) || wafSources.has("res-proxy");
     const torDetected = Boolean(result.is_tor);
     const datacenterDetected = Boolean(result.is_datacenter) ||
       result.asn?.type === "hosting" || result.company?.type === "hosting";
-    const abuserDetected = Boolean(result.is_abuser);
+    const abuserDetected = Boolean(result.is_abuser) || wafSources.has("abuse");
 
     const shouldBlock =
       (settings.block_vpn !== false && vpnDetected) ||
@@ -158,7 +167,8 @@ export default async function middleware(request) {
       maskedIp, providerIpMatches: result.ip === ip,
       vpn: vpnDetected, vpnProvider: result.vpn?.service || null,
       proxy: proxyDetected, tor: torDetected,
-      datacenter: datacenterDetected, abuser: abuserDetected, blocked: shouldBlock,
+      datacenter: datacenterDetected, abuser: abuserDetected,
+      vercelWafSources: [...wafSources], blocked: shouldBlock,
     });
     if (shouldBlock) return htmlResponse(BLOCKED_HTML, 403);
     return next();
