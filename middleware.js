@@ -106,13 +106,11 @@ export default async function middleware(request) {
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
-    // Resolve the visitor IP from Vercel's forwarded headers, with the platform helper as fallback.
-    const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-vercel-forwarded-for") || "";
-    const forwardedIp = forwardedFor.split(",")[0].trim();
-    const realIp = (request.headers.get("x-real-ip") || "").trim();
-    const ip = forwardedIp || realIp || ipAddress(request);
+    // Use Vercel's trusted platform resolver. Do not trust client-supplied
+    // forwarded headers: a visitor can prepend a forged address to X-Forwarded-For.
+    const ip = ipAddress(request);
     if (!ip) {
-      console.error("[MosWeb Anti-VPN] Client IP could not be resolved.");
+      console.error("[MosWeb Anti-VPN] Client IP could not be resolved by Vercel.");
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
@@ -153,8 +151,13 @@ export default async function middleware(request) {
       (settings.block_datacenter !== false && datacenterDetected) ||
       (settings.block_abuser !== false && abuserDetected);
 
+    // Log a masked address and provider verdict to diagnose false negatives without
+    // retaining visitors' full IP addresses in application logs.
+    const maskedIp = ip.includes(":") ? ip.split(":").slice(0, 3).join(":") + "::" : ip.replace(/\.\d+$/, ".x");
     console.info("[MosWeb Anti-VPN] Verdict", {
-      vpn: vpnDetected, proxy: proxyDetected, tor: torDetected,
+      maskedIp, providerIpMatches: result.ip === ip,
+      vpn: vpnDetected, vpnProvider: result.vpn?.service || null,
+      proxy: proxyDetected, tor: torDetected,
       datacenter: datacenterDetected, abuser: abuserDetected, blocked: shouldBlock,
     });
     if (shouldBlock) return htmlResponse(BLOCKED_HTML, 403);
