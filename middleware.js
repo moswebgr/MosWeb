@@ -37,13 +37,13 @@ const BLOCKED_HTML = `<!doctype html>
     <div class="status" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3M5.5 10h13v10h-13V10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m9.5 14 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
     <p class="eyebrow">ACCESS RESTRICTED · 403</p>
     <h1 id="blocked-title">Η πρόσβαση αποκλείστηκε</h1>
-    <p class="lead">Εντοπίσαμε ότι η σύνδεσή σας χρησιμοποιεί VPN, Proxy ή Tor. Για λόγους ασφάλειας, η πρόσβαση στο MOSWEB δεν είναι διαθέσιμη μέσω αυτών των υπηρεσιών.</p>
+    <p class="lead">Η διεύθυνση σύνδεσής σας έχει αναγνωριστεί ως VPN, Proxy, Tor, δίκτυο φιλοξενίας (Datacenter) ή πηγή κακόβουλης δραστηριότητας. Για λόγους ασφάλειας, η πρόσβαση στο MOSWEB αποκλείστηκε.</p>
     <div class="divider"></div>
     <div class="instruction">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <p><strong>Τι μπορείτε να κάνετε;</strong><br>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά να επισκεφθείτε την ιστοσελίδα χρησιμοποιώντας την κανονική σύνδεσή σας.</p>
+      <p><strong>Τι μπορείτε να κάνετε;</strong><br>Απενεργοποιήστε VPN, Proxy, Tor ή υπηρεσίες ανωνυμοποίησης και δοκιμάστε ξανά από την κανονική σύνδεση του παρόχου internet σας. Αν πιστεύετε ότι έγινε λάθος, επικοινωνήστε με το MOSWEB.</p>
     </div>
-    <div class="english"><strong>Access blocked</strong>Your connection appears to be using a VPN, proxy or Tor. Disable the anonymization service and try again using your regular internet connection.</div>
+    <div class="english"><strong>Access blocked</strong>Your connection was identified as VPN, proxy, Tor, datacenter hosting or an abusive source. Disable anonymization services and retry from your regular ISP connection.</div>
     <footer>© MOSWEB · SECURITY GATEWAY</footer>
   </main>
 </body>
@@ -94,16 +94,14 @@ export default async function middleware(request) {
     }
 
     const result = await response.json();
-    if (
-      typeof result.is_vpn !== "boolean" ||
-      typeof result.is_proxy !== "boolean" ||
-      typeof result.is_tor !== "boolean"
-    ) {
+    const requiredFlags = ["is_vpn", "is_proxy", "is_tor", "is_datacenter", "is_abuser"];
+    if (requiredFlags.some((flag) => !Object.prototype.hasOwnProperty.call(result, flag))) {
       console.error("[MosWeb Anti-VPN] Provider response missing security verdicts.");
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
-    if (result.is_vpn || result.is_proxy || result.is_tor) {
+    // ipapi.is may return a truthy non-boolean VPN verdict for some VPN records.
+    if (result.is_vpn || result.is_proxy || result.is_tor || result.is_datacenter || result.is_abuser) {
       return htmlResponse(BLOCKED_HTML, 403);
     }
 
