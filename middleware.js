@@ -106,7 +106,11 @@ export default async function middleware(request) {
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
-    const ip = ipAddress(request);
+    // Resolve the visitor IP from Vercel's forwarded headers, with the platform helper as fallback.
+    const forwardedFor = request.headers.get("x-forwarded-for") || request.headers.get("x-vercel-forwarded-for") || "";
+    const forwardedIp = forwardedFor.split(",")[0].trim();
+    const realIp = (request.headers.get("x-real-ip") || "").trim();
+    const ip = forwardedIp || realIp || ipAddress(request);
     if (!ip) {
       console.error("[MosWeb Anti-VPN] Client IP could not be resolved.");
       return htmlResponse(UNAVAILABLE_HTML, 503);
@@ -128,18 +132,31 @@ export default async function middleware(request) {
 
     const result = await response.json();
     const requiredFlags = ["is_vpn", "is_proxy", "is_tor", "is_datacenter", "is_abuser"];
-    if (requiredFlags.some((flag) => !Object.prototype.hasOwnProperty.call(result, flag))) {
+    if (!result || typeof result !== "object" || requiredFlags.some((flag) => !Object.prototype.hasOwnProperty.call(result, flag))) {
       console.error("[MosWeb Anti-VPN] Provider response missing security verdicts.");
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
 
-    const shouldBlock =
-      (settings.block_vpn !== false && result.is_vpn) ||
-      (settings.block_proxy !== false && result.is_proxy) ||
-      (settings.block_tor !== false && result.is_tor) ||
-      (settings.block_datacenter !== false && result.is_datacenter) ||
-      (settings.block_abuser !== false && result.is_abuser);
+    // ipapi.is can identify a VPN both with its top-level verdict and with a
+    // provider object. Treat either signal as a VPN match.
+    const vpnDetected = Boolean(result.is_vpn) || Boolean(result.vpn) || Boolean(result.vpn?.is_vpn);
+    const proxyDetected = Boolean(result.is_proxy);
+    const torDetected = Boolean(result.is_tor);
+    const datacenterDetected = Boolean(result.is_datacenter) ||
+      result.asn?.type === "hosting" || result.company?.type === "hosting";
+    const abuserDetected = Boolean(result.is_abuser);
 
+    const shouldBlock =
+      (settings.block_vpn !== false && vpnDetected) ||
+      (settings.block_proxy !== false && proxyDetected) ||
+      (settings.block_tor !== false && torDetected) ||
+      (settings.block_datacenter !== false && datacenterDetected) ||
+      (settings.block_abuser !== false && abuserDetected);
+
+    console.info("[MosWeb Anti-VPN] Verdict", {
+      vpn: vpnDetected, proxy: proxyDetected, tor: torDetected,
+      datacenter: datacenterDetected, abuser: abuserDetected, blocked: shouldBlock,
+    });
     if (shouldBlock) return htmlResponse(BLOCKED_HTML, 403);
     return next();
   } catch (error) {
