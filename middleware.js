@@ -90,6 +90,92 @@ function htmlResponse(html, status) {
   });
 }
 
+
+// A crawler User-Agent is never trusted on its own. Exempt a request only
+// after reverse DNS identifies an official crawler domain and forward DNS
+// resolves that hostname back to the exact Vercel-observed client IP.
+const VERIFIED_CRAWLER_DOMAINS = [
+  { pattern: /Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|GoogleOther/i, domains: ["googlebot.com", "google.com"] },
+  { pattern: /bingbot/i, domains: ["search.msn.com"] },
+  { pattern: /facebookexternalhit|Facebot/i, domains: ["facebook.com", "fbsv.net"] },
+  { pattern: /Twitterbot/i, domains: ["twttr.com", "twitter.com"] },
+  { pattern: /LinkedInBot/i, domains: ["linkedin.com"] },
+  { pattern: /DuckDuckBot/i, domains: ["duckduckgo.com"] },
+  { pattern: /Slurp/i, domains: ["yahoo.com"] },
+  { pattern: /Baiduspider/i, domains: ["baidu.com"] },
+  { pattern: /YandexBot/i, domains: ["yandex.ru", "yandex.net"] },
+];
+
+function reverseDnsName(ip) {
+  if (!ip.includes(":")) {
+    const octets = ip.split(".");
+    if (octets.length !== 4 || octets.some((part) => !/^\\d{1,3}$/.test(part) || Number(part) > 255)) return null;
+    return octets.reverse().join(".") + ".in-addr.arpa";
+  }
+
+  const halves = ip.toLowerCase().split("::");
+  if (halves.length > 2) return null;
+  const expand = (part) => part ? part.split(":") : [];
+  const left = expand(halves[0]);
+  const right = expand(halves[1] || "");
+  const missing = 8 - left.length - right.length;
+  if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 1)) return null;
+  const groups = [...left, ...Array(missing).fill("0"), ...right];
+  if (groups.length !== 8 || groups.some((group) => !/^[0-9a-f]{1,4}$/.test(group))) return null;
+  return groups.map((group) => group.padStart(4, "0")).join("").split("").reverse().join(".") + ".ip6.arpa";
+}
+
+function normalizeIp(ip) {
+  if (!ip.includes(":")) return ip.split(".").map((part) => String(Number(part))).join(".");
+  const halves = ip.toLowerCase().split("::");
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves[1] ? halves[1].split(":") : [];
+  const groups = halves.length === 2 ? [...left, ...Array(8 - left.length - right.length).fill("0"), ...right] : left;
+  return groups.map((part) => parseInt(part || "0", 16).toString(16)).join(":");
+}
+
+async function dnsAnswers(name, type) {
+  const url = new URL("https://dns.google/resolve");
+  url.searchParams.set("name", name);
+  url.searchParams.set("type", type);
+  const response = await fetch(url, {
+    headers: { accept: "application/dns-json" },
+    signal: AbortSignal.timeout(1800),
+    cache: "no-store",
+  });
+  if (!response.ok) return [];
+  const data = await response.json();
+  return data.Status === 0 && Array.isArray(data.Answer) ? data.Answer.map((answer) => answer.data) : [];
+}
+
+async function isVerifiedCrawler(request, ip) {
+  const userAgent = request.headers.get("user-agent") || "";
+  const crawler = VERIFIED_CRAWLER_DOMAINS.find((entry) => entry.pattern.test(userAgent));
+  if (!crawler) return false;
+
+  try {
+    const ptrName = reverseDnsName(ip);
+    if (!ptrName) return false;
+    const ptrRecords = await dnsAnswers(ptrName, "PTR");
+    for (const record of ptrRecords) {
+      const hostname = String(record).replace(/\\.$/, "").toLowerCase();
+      const official = crawler.domains.some((domain) => hostname === domain || hostname.endsWith("." + domain));
+      if (!official) continue;
+      const forwardRecords = await Promise.all([
+        dnsAnswers(hostname, ip.includes(":") ? "AAAA" : "A"),
+      ]);
+      if (forwardRecords.flat().some((address) => normalizeIp(String(address)) === normalizeIp(ip))) {
+        console.info("[MosWeb Anti-VPN] Verified official crawler allowed:", hostname);
+        return true;
+      }
+    }
+  } catch (error) {
+    // Fail closed: DNS verification errors do not grant an exemption.
+    console.warn("[MosWeb Anti-VPN] Crawler identity verification failed.");
+  }
+  return false;
+}
+
 export default async function middleware(request) {
   // Permit only the authenticated server-side metadata template fetch; all visitor requests remain subject to Anti-VPN.
   const internalKey = process.env.ANTI_VPN_INTERNAL_KEY;
@@ -138,6 +224,10 @@ export default async function middleware(request) {
       console.error("[MosWeb Anti-VPN] Client IP could not be resolved by Vercel.");
       return htmlResponse(UNAVAILABLE_HTML, 503);
     }
+
+    // Allow only crawlers whose claimed identity is proven by reverse + forward DNS.
+    // Spoofed User-Agents and failed DNS checks continue through normal Anti-VPN checks.
+    if (await isVerifiedCrawler(request, ip)) return next();
 
     const endpoint = new URL("https://api.ipapi.is/");
     endpoint.searchParams.set("q", ip);
