@@ -65,7 +65,7 @@ const BLOCKED_HTML = `<!doctype html>
       </article>
       <article class="detail-card">
         <div class="detail-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg></div>
-        <div><h2>Τι μπορώ να κάνω;</h2><p>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά μέσω της κανονικής σύνδεσης internet. Αν θεωρείτε ότι ο αποκλεισμός είναι λανθασμένος, επικοινωνήστε με την ομάδα του MOSWEB.</p></div>
+        <div><h2>Τι μπορώ να κάνω;</h2><p>Απενεργοποιήστε το VPN, Proxy ή Tor και δοκιμάστε ξανά μέσω της κανονικής σύνδεσης internet. Αν θεωρείτε ότι ο αποκλεισμός είναι λανθασμένος, επικοινωνήστε με τον διαχειριστή του MOSWEB στο <a href="mailto:moswebgr@gmail.com">moswebgr@gmail.com</a>.</p></div>
       </article>
     </section>
     <div class="code"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>MOSWEB SECURITY GATEWAY · ERROR 403</div>
