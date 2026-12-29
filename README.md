@@ -1,63 +1,10 @@
-# MosWeb
+Το MOSWEB είναι ανεξάρτητο ελληνικό ψηφιακό μέσο ενημέρωσης για την τεχνολογία, την κυβερνοασφάλεια, το gaming, τα κρυπτονομίσματα και τις σημαντικές εξελίξεις του ψηφιακού κόσμου. Στόχος του είναι να εξηγεί τι συνέβη, γιατί έχει σημασία και τι γνωρίζουμε — αλλά και τι παραμένει ανεπιβεβαίωτο.
+Δημιουργία και συντακτική ευθύνη
 
-MosWeb is an independent technology blog featuring practical guides, tutorials, and explainers about Windows, Windows PE (WinPE), Linux, software, and web development.
+Το MOSWEB λειτουργεί ως ανεξάρτητο ψηφιακό μέσο ενημέρωσης. Η συντακτική ευθύνη περιλαμβάνει την επιλογή θεμάτων, τη διασταύρωση πληροφοριών, την επιμέλεια των κειμένων και την ενημέρωση των άρθρων όταν προκύπτουν νεότερα δεδομένα.
+Τι δημοσιεύουμε
 
-## Website
+Δημοσιεύουμε ειδήσεις, επεξηγηματικά άρθρα, αναλύσεις και πρακτικούς οδηγούς. Προτεραιότητα έχουν η χρησιμότητα για τον αναγνώστη, η σαφής παρουσίαση των γεγονότων και η σύνδεση με πρωτογενείς ή αξιόπιστες πηγές. Δεν θεωρούμε την απλή αναδιατύπωση μιας ανακοίνωσης επαρκή προστιθέμενη αξία.
+Διαφάνεια και διορθώσεις
 
-https://mosweb.gr
-
-## Topics
-
-- **Windows & WinPE** — Windows Preinstallation Environment, bootable media, customization, deployment, and troubleshooting.
-- **Linux** — Live USBs, distributions, and getting started.
-- **Web Development** — JavaScript, frameworks, and modern web concepts.
-- **WordPress** — Website maintenance and security.
-- **Mobile** — Android and iOS development topics.
-
-## Technology
-
-- React
-- Vite
-- JavaScript
-- HTML5
-- CSS3
-
-## Local development
-
-```bash
-git clone https://github.com/moswebgr/MosWeb.git
-cd MosWeb
-npm install
-npm run dev
-```
-
-## Production build
-
-```bash
-npm run build
-```
-
-## Author
-
-Vasilis Moskofidis
-
-Website: https://mosweb.gr
-
-
-## Content management system
-
-The admin panel is available at `/admin`. It uses Supabase Auth, Postgres and Storage.
-
-### Required setup
-
-1. Create a Supabase project and copy its Project URL and publishable API key.
-2. Run `supabase/migrations/20261201000100_create_blog_cms.sql` in the Supabase SQL Editor.
-3. Create the first administrator in Supabase Authentication. In that user's **app_metadata**, set `role` to `admin`. Do not put this role in user metadata.
-4. Add these environment variables to Vercel for Production, Preview and Development:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`
-5. Redeploy the Vercel project.
-
-For local development, copy `.env.example` to `.env.local` and fill in the same values.
-
-The public blog continues to show its built-in starter articles and automatically adds published CMS articles. Drafts are visible only inside the authenticated admin panel. Never add a Supabase service-role key to frontend environment variables.
+Διαχωρίζουμε τα επιβεβαιωμένα γεγονότα από τις εκτιμήσεις και τις πληροφορίες που αποδίδονται σε τρίτες πηγές. Όταν εντοπίζεται ουσιαστικό λάθος, διορθώνουμε το άρθρο και, όπου χρειάζεται, διευκρινίζουμε τι άλλαξε. Για παρατηρήσεις, τεκμηριωμένες διορθώσεις ή ερωτήσεις, χρησιμοποιήστε τη σελίδα επικοινωνίας.
